@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation';
 import { AstronomicalCalculator } from './AstronomicalCalculator';
-import { MathUtils } from '../polyfills/Utils';
+import { UnsupportedError } from '../polyfills/errors';
 
 /**
  * Implementation of sunrise and sunset methods to calculate astronomical times. This calculator uses the Java algorithm
@@ -11,10 +11,30 @@ import { MathUtils } from '../polyfills/Utils';
  * href="https://aa.usno.navy.mil/publications/asa">Astronomical Almanac</a> and used with his permission. Added to Kevin's
  * code is adjustment of the zenith to account for elevation. This algorithm returns the same time every year and does not
  * account for leap years. It is not as accurate as the Jean Meeus based {@link NOAACalculator} that is the default calculator
- * use by the KosherJava <em>zmanim</em> library.
+ * use by the KosherJava <em>zmanim</em> library, and is certainly not as accurate as some newer calculators such as the {@link
+ * MeeusCalculator} ot the {@link SPACalculator}. It also does not have an implementation of some solar calculation methods as
+ * detailed in the deprecation notes.
  *
- * @author &copy; Eliyahu Hershfeld 2004 - 2023
- * @author &copy; Kevin Boone 2000
+ * @deprecated This calculator implements the legacy <em><a href=
+ *         "https://www.google.com/books/edition/Almanac_for_Computers/4f8TAQAAIAAJ">Almanac for Computers</a></em> procedure of the
+ *         US Naval Observatory, a deliberately simplified solar model (a single-term equation of center, fixed mean obliquity, and
+ *         no nutation or aberration) that was designed for roughly one-minute accuracy on early calculators and personal computers.
+ *         It is the least accurate of the calculators in this library by about an order of magnitude: in a grid study over latitudes
+ *         60°S to 60°N for all of 2024, its sunrise and sunset differed from an exact ephemeris by a median of approximately 8
+ *         seconds, compared with roughly 1 second for {@link NOAACalculator} and under 1 second for {@link MeeusCalculator} and
+ *         {@link SPACalculator}, with worst cases of tens of seconds and far larger errors at high latitudes and for deep (18°)
+ *         twilight. In addition, this calculator does not compute a true solar transit: {@link #getUTCNoon(LocalDate, GeoLocation)}
+ *         returns the midpoint of its own sunrise and sunset, {@link #getUTCMidnight(LocalDate, GeoLocation)} returns that value
+ *         plus twelve hours, and {@link #getSolarElevation(Instant, GeoLocation)} is not implemented. It is retained only for
+ *         backward compatibility and for cases where its simplicity is preferred over accuracy. For new code use
+ *         {@link SPACalculator} (the NREL Solar Position Algorithm, the most accurate option) or {@link MeeusCalculator} (the
+ *         high-accuracy method of Jean Meeus); where a lighter NOAA-family calculator is sufficient, {@link NOAACalculator} is the
+ *         library default and is already substantially more accurate than this class. There are no current plans on removing this
+ *         calculator. There is value on using it as a reference for various reasons, key among them is to compare and validate
+ *         historically calculates astronomical times.
+ *
+ * @author © Eliyahu Hershfeld 2004 - 2026
+ * @author © Kevin Boone 2000
  */
 export class SunTimesCalculator extends AstronomicalCalculator {
   /**
@@ -34,23 +54,23 @@ export class SunTimesCalculator extends AstronomicalCalculator {
   }
 
   /**
-   * @see AstronomicalCalculator#getUTCSunrise(Calendar, GeoLocation, double, boolean)
+   * @see AstronomicalCalculator#getUTCSunrise(LocalDate, GeoLocation, double, boolean)
    */
-  public getUTCSunrise(date: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
+  public getUTCSunrise(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
     const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
-    const adjustedZenith: number = this.adjustZenith(zenith, elevation);
+    const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
 
-    return SunTimesCalculator.getTimeUTC(date, geoLocation, adjustedZenith, true);
+    return SunTimesCalculator.getTimeUTC(localDate, geoLocation, adjustedZenith, true);
   }
 
   /**
-   * @see AstronomicalCalculator#getUTCSunset(Calendar, GeoLocation, double, boolean)
+   * @see AstronomicalCalculator#getUTCSunset(LocalDate, GeoLocation, double, boolean)
    */
-  public getUTCSunset(date: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
+  public getUTCSunset(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
     const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
-    const adjustedZenith: number = this.adjustZenith(zenith, elevation);
+    const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
 
-    return SunTimesCalculator.getTimeUTC(date, geoLocation, adjustedZenith, false);
+    return SunTimesCalculator.getTimeUTC(localDate, geoLocation, adjustedZenith, false);
   }
 
   /**
@@ -59,61 +79,11 @@ export class SunTimesCalculator extends AstronomicalCalculator {
   private static readonly DEG_PER_HOUR: number = 360 / 24;
 
   /**
-   * The sine in degrees.
-   * @param deg the degrees
-   * @return sin of the angle in degrees
-   */
-  private static sinDeg(deg: number): number {
-    // return Math.sin(deg * 2 * Math.PI / 360);
-    return Math.sin(MathUtils.degreesToRadians(deg));
-  }
-
-  /**
-   * Return the arc cosine in degrees.
-   * @param x angle
-   * @return acos of the angle in degrees
-   */
-  private static acosDeg(x: number): number {
-    // return Math.acos(x) * 360 / (2 * Math.PI);
-    return MathUtils.radiansToDegrees(Math.acos(x));
-  }
-
-  /**
-   * Return the arc sine in degrees.
-   * @param x angle
-   * @return asin of the angle in degrees
-   */
-  private static asinDeg(x: number): number {
-    // return Math.asin(x) * 360 / (2 * Math.PI);
-    return MathUtils.radiansToDegrees(Math.asin(x));
-  }
-
-  /**
-   * Return the tangent in degrees.
-   * @param deg degrees
-   * @return tan of the angle in degrees
-   */
-  private static tanDeg(deg: number): number {
-    // return Math.tan(deg * 2 * Math.PI / 360);
-    return Math.tan(MathUtils.degreesToRadians(deg));
-  }
-
-  /**
-   * Calculate cosine of the angle in degrees
-   *
-   * @param deg degrees
-   * @return cosine of the angle in degrees
-   */
-  private static cosDeg(deg: number): number {
-    // return Math.cos(deg * 2 * Math.PI / 360);
-    return Math.cos(MathUtils.degreesToRadians(deg));
-  }
-
-  /**
    * Get time difference between location's longitude and the Meridian, in hours.
    *
    * @param longitude the longitude
-   * @return time difference between the location's longitude and the Meridian, in hours. West of Meridian has a negative time difference
+   * @return time difference between the location's longitude and the Meridian, in hours. West of Meridian has a negative
+   *         time difference
    */
   private static getHoursFromMeridian(longitude: number): number {
     return longitude / SunTimesCalculator.DEG_PER_HOUR;
@@ -126,7 +96,6 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @param dayOfYear the day of year
    * @param hoursFromMeridian hours from the meridian
    * @param isSunrise true for sunrise and false for sunset
-   *
    * @return the approximate time of sunset or sunrise in days since midnight Jan 1st, assuming 6am and 6pm events. We
    * need this figure to derive the Sun's mean anomaly.
    */
@@ -156,16 +125,8 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @return the Sun's true longitude in degrees. The result is an angle &gt;= 0 and &lt;= 360.
    */
   private static getSunTrueLongitude(sunMeanAnomaly: number): number {
-    let l: number = sunMeanAnomaly + (1.916 * SunTimesCalculator.sinDeg(sunMeanAnomaly)) + (0.020 * SunTimesCalculator.sinDeg(2 * sunMeanAnomaly)) + 282.634;
-
-    // get longitude into 0-360 degree range
-    if (l >= 360) {
-      l = l - 360;
-    }
-    if (l < 0) {
-      l = l + 360;
-    }
-    return l;
+    const l: number = sunMeanAnomaly + (1.916 * AstronomicalCalculator.sinDegrees(sunMeanAnomaly)) + (0.02 * AstronomicalCalculator.sinDegrees(2 * sunMeanAnomaly)) + 282.634;
+    return (l % 360 + 360) % 360; // return longitude as a 0-360 degree range
   }
 
   /**
@@ -174,7 +135,7 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @return the Sun's right ascension in hours in angles &gt; 0 and &lt; 360.
    */
   private static getSunRightAscensionHours(sunTrueLongitude: number): number {
-    const a: number = 0.91764 * SunTimesCalculator.tanDeg(sunTrueLongitude);
+    const a: number = 0.91764 * AstronomicalCalculator.tanDegrees(sunTrueLongitude);
     let ra: number = 360 / (2 * Math.PI) * Math.atan(a);
 
     const lQuadrant: number = Math.floor(sunTrueLongitude / 90) * 90;
@@ -193,9 +154,9 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @return the cosine of the Sun's local hour angle
    */
   private static getCosLocalHourAngle(sunTrueLongitude: number, latitude: number, zenith: number): number {
-    const sinDec: number = 0.39782 * SunTimesCalculator.sinDeg(sunTrueLongitude);
-    const cosDec: number = SunTimesCalculator.cosDeg(SunTimesCalculator.asinDeg(sinDec));
-    return (SunTimesCalculator.cosDeg(zenith) - (sinDec * SunTimesCalculator.sinDeg(latitude))) / (cosDec * SunTimesCalculator.cosDeg(latitude));
+    const sinDec: number = 0.39782 * AstronomicalCalculator.sinDegrees(sunTrueLongitude);
+    const cosDec: number = AstronomicalCalculator.cosDegrees(AstronomicalCalculator.asinDegrees(sinDec));
+    return (AstronomicalCalculator.cosDegrees(zenith) - (sinDec * AstronomicalCalculator.sinDegrees(latitude))) / (cosDec * AstronomicalCalculator.cosDegrees(latitude));
   }
 
   /**
@@ -215,23 +176,17 @@ export class SunTimesCalculator extends AstronomicalCalculator {
   }
 
   /**
-   * Get sunrise or sunset time in UTC, according to flag. This time is returned as
-   * a double and is not adjusted for time-zone.
+   * Get sunrise or sunset time in UTC, according to flag. This time is returned as a double and is not adjusted for time-zone.
    *
-   * @param calendar
-   *            the Calendar object to extract the day of year for calculation
-   * @param geoLocation
-   *            the GeoLocation object that contains the latitude and longitude
-   * @param zenith
-   *            Sun's zenith, in degrees
-   * @param isSunrise
-   *            True for sunrise and false for sunset.
-   * @return the time as a double. If an error was encountered in the calculation
-   *         (expected behavior for some locations such as near the poles,
-   *         {@link Double#NaN} will be returned.
+   * @param localDate the {@code LocalDate} object to extract the day of year for calculation
+   * @param geoLocation The location information used for astronomical calculation of solar times.
+   * @param zenith Sun's zenith in degrees
+   * @param isSunrise {@code true} for sunrise and false for sunset.
+   * @return the time as a double. If an error was encountered in the calculation (expected behavior for some locations such as
+   *         near the poles, {@link Double#NaN} will be returned.
    */
-  private static getTimeUTC(date: DateTime, geoLocation: GeoLocation, zenith: number, isSunrise: boolean): number {
-    const dayOfYear: number = date.ordinal;
+  private static getTimeUTC(localDate: DateTime, geoLocation: GeoLocation, zenith: number, isSunrise: boolean): number {
+    const dayOfYear: number = localDate.ordinal;
     const sunMeanAnomaly: number = SunTimesCalculator.getMeanAnomaly(dayOfYear, geoLocation.getLongitude(), isSunrise);
     const sunTrueLong: number = SunTimesCalculator.getSunTrueLongitude(sunMeanAnomaly);
     const sunRightAscensionHours: number = SunTimesCalculator.getSunRightAscensionHours(sunTrueLong);
@@ -239,65 +194,63 @@ export class SunTimesCalculator extends AstronomicalCalculator {
 
     let localHourAngle: number;
     if (isSunrise) {
-      localHourAngle = 360 - SunTimesCalculator.acosDeg(cosLocalHourAngle);
+      localHourAngle = 360 - AstronomicalCalculator.acosDegrees(cosLocalHourAngle);
     } else { // sunset
-      localHourAngle = SunTimesCalculator.acosDeg(cosLocalHourAngle);
+      localHourAngle = AstronomicalCalculator.acosDegrees(cosLocalHourAngle);
     }
     const localHour: number = localHourAngle / SunTimesCalculator.DEG_PER_HOUR;
 
     const localMeanTime: number = SunTimesCalculator.getLocalMeanTime(localHour, sunRightAscensionHours,
-        SunTimesCalculator.getApproxTimeDays(dayOfYear, SunTimesCalculator.getHoursFromMeridian(geoLocation.getLatitude()), isSunrise));
+        SunTimesCalculator.getApproxTimeDays(dayOfYear, SunTimesCalculator.getHoursFromMeridian(geoLocation.getLongitude()), isSunrise));
     const processedTime = localMeanTime - SunTimesCalculator.getHoursFromMeridian(geoLocation.getLongitude());
 
-    return processedTime > 0 ? processedTime % 24 : (processedTime % 24) + 24; // ensure that the time is >= 0 and < 24
+    return (processedTime % 24 + 24) % 24; // ensure that the time is >= 0 and < 24
   }
 
-  /**
-   * Return the <a href="https://en.wikipedia.org/wiki/Universal_Coordinated_Time">Universal Coordinated Time</a> (UTC)
-   * of <a href="https://en.wikipedia.org/wiki/Noon#Solar_noon">solar noon</a> for the given day at the given location
-   * on earth. This implementation returns solar noon as the time halfway between sunrise and sunset.
-   * {@link NOAACalculator}, the default calculator, returns true solar noon. See <a href=
-   * "https://kosherjava.com/2020/07/02/definition-of-chatzos/">The Definition of Chatzos</a> for details on solar
-   * noon calculations.
-   * @see com.kosherjava.zmanim.util.AstronomicalCalculator#getUTCNoon(Calendar, GeoLocation)
-   * @see NOAACalculator
-   *
-   * @param date
-   *            The Calendar representing the date to calculate solar noon for
-   * @param geoLocation
-   *            The location information used for astronomical calculating sun times.
-   * @return the time in minutes from zero UTC. If an error was encountered in the calculation (expected behavior for
-   *         some locations such as near the poles, {@link Double#NaN} will be returned.
-   */
-  public getUTCNoon(date: DateTime, geoLocation: GeoLocation): number {
-    const sunrise: number = this.getUTCSunrise(date, geoLocation, 90, false);
-    const sunset: number = this.getUTCSunset(date, geoLocation, 90, false);
+  public getUTCNoon(localDate: DateTime, geoLocation: GeoLocation): number {
+    const sunrise: number = this.getUTCSunrise(localDate, geoLocation, 90, false);
+    const sunset: number = this.getUTCSunset(localDate, geoLocation, 90, false);
 
     let noon: number = (sunrise + ((sunset - sunrise) / 2));
-    if (noon < 0) noon += 12;
     if (noon < sunrise) noon -= 12;
 
-    return noon;
+    return (noon % 24 + 24) % 24; // ensure that the time is >= 0 and < 24
+  }
+
+  public getUTCMidnight(date: DateTime, geoLocation: GeoLocation): number {
+    return (this.getUTCNoon(date, geoLocation) + 12) % 24;
   }
 
   /**
-   * Return the <a href="https://en.wikipedia.org/wiki/Universal_Coordinated_Time">Universal Coordinated Time</a> (UTC)
-   * of midnight for the given day at the given location on earth. This implementation returns solar midnight as 12 hours
-   * after utc noon that is  halfway between sunrise and sunset.
-   * {@link NOAACalculator}, the default calculator, returns true solar noon. See <a href=
-   * "https://kosherjava.com/2020/07/02/definition-of-chatzos/">The Definition of Chatzos</a> for details on solar
-   * noon calculations.
-   * @see com.kosherjava.zmanim.util.AstronomicalCalculator#getUTCNoon(Calendar, GeoLocation)
-   * @see NOAACalculator
-   *
-   * @param calendar
-   *            The Calendar representing the date to calculate solar noon for
-   * @param geoLocation
-   *            The location information used for astronomical calculating sun times.
-   * @return the time in minutes from zero UTC. If an error was encountered in the calculation (expected behavior for
-   *         some locations such as near the poles, {@link Double#NaN} will be returned.
+   * <b>This calculator class does not implement the getSolarAzimuth method, and throws a {@link UnsupportedOperationException}.
+   * Use the {@link NOAACalculator}if this method is required</b>.
+   * <br>{@inheritDoc}
+   * @throws UnsupportedOperationException This calculator class does not implement the getSolarAzimuth method. Use the
+   *         {@link NOAACalculator} instead.
    */
-  public getUTCMidnight(date: DateTime, geoLocation: GeoLocation): number {
-    return this.getUTCNoon(date, geoLocation) + 12;
+  public getSolarAzimuth(localDate: DateTime, geoLocation: GeoLocation): number {
+    throw new UnsupportedError('The SunTimesCalculator class does not implement the getSolarAzimuth method. Use the {@link NOAACalculator} instead.');
+  }
+
+  /**
+   * <b>This calculator class does not implement the getSolarElevation method, and throws a {@link UnsupportedOperationException}.
+   * Use the {@link NOAACalculator}if this method is required</b>.
+   * <br>{@inheritDoc}
+   * @throws UnsupportedOperationException This calculator class does not implement the getSolarElevation method. Use the
+   *         {@link NOAACalculator} instead.
+   */
+  public getSolarElevation(localDate: DateTime, geoLocation: GeoLocation): number {
+    throw new UnsupportedError('The SunTimesCalculator class does not implement the getSolarElevation method. Use the NOAACalculator instead.');
+  }
+
+  /**
+   * <b>This calculator class does not implement the getTimeAtAzimuth method, and throws a {@link UnsupportedOperationException}.
+   * Use the {@link NOAACalculator}if this method is required</b>.
+   * <br>{@inheritDoc}
+   * @throws UnsupportedOperationException This calculator class does not implement the getTimeAtAzimuth method. Use the
+   *         {@link NOAACalculator} instead.
+   */
+  public getTimeAtAzimuth(localDate: DateTime, geoLocation: GeoLocation, azimuth: number): number {
+    throw new UnsupportedError('The SunTimesCalculator class does not implement the getTimeAtAzimuth method. Use the {@link NOAACalculator} instead.');
   }
 }

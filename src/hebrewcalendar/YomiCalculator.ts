@@ -1,6 +1,5 @@
 import { DateTime } from 'luxon';
 
-import { Calendar } from '../polyfills/Utils';
 import { Daf } from './Daf';
 import { JewishCalendar } from './JewishCalendar';
 import { IllegalArgumentException } from '../polyfills/errors';
@@ -9,19 +8,14 @@ import { IllegalArgumentException } from '../polyfills/errors';
  * This class calculates the Daf Yomi Bavli page (daf) for a given date. To calculate Daf Yomi Yerushalmi
  * use the {@link YerushalmiYomiCalculator}. The library may cover Mishna Yomi etc. at some point in the future.
  *
- * @author &copy; Bob Newell (original C code)
- * @author &copy; Eliyahu Hershfeld 2011 - 2019
- * @version 0.0.1
+ * @author © Bob Newell (original C code)
+ * @author © Eliyahu Hershfeld 2011 - 2026
  */
 export class YomiCalculator {
   /**
    * The start date of the first Daf Yomi Bavli cycle of September 11, 1923 / Rosh Hashana 5684.
    */
-  private static readonly dafYomiStartDate: DateTime = DateTime.fromObject({
-    year: 1923,
-    month: Calendar.SEPTEMBER + 1,
-    day: 11,
-  });
+  private static readonly dafYomiStartDate: DateTime = DateTime.utc(1923, 9, 11);
 
   /** The start date of the first Daf Yomi Bavli cycle in the Julian calendar. Used internally for calculations. */
   private static readonly dafYomiJulianStartDay: number = YomiCalculator.getJulianDay(YomiCalculator.dafYomiStartDate);
@@ -30,7 +24,7 @@ export class YomiCalculator {
    * The date that the pagination for the Daf Yomi <em>Maseches Shekalim</em> changed to use the commonly used Vilna
    * Shas pagination from the no longer commonly available Zhitomir / Slavuta Shas used by Rabbi Meir Shapiro.
    */
-  private static readonly shekalimChangeDate: DateTime = DateTime.fromObject({ year: 1975, month: Calendar.JUNE + 1, day: 24 });
+  private static readonly shekalimChangeDate: DateTime = DateTime.utc(1975, 6, 24);
 
   /** The Julian date that the cycle for Shekalim changed.
    * @see #getDafYomiBavli(JewishCalendar) for details.
@@ -40,11 +34,11 @@ export class YomiCalculator {
   /**
    * Default constructor.
    */
-/*
-  public YomiCalculator() {
-    // nothing here
-  }
-*/
+  /*
+    public YomiCalculator() {
+      // nothing here
+    }
+  */
 
   /**
    * Returns the <a href="https://en.wikipedia.org/wiki/Daf_yomi">Daf Yomi</a> <a
@@ -78,7 +72,7 @@ export class YomiCalculator {
     const blattPerMasechta: number[] = [64, 157, 105, 121, 22, 88, 56, 40, 35, 31, 32, 29, 27, 122, 112, 91, 66, 49, 90, 82,
       119, 119, 176, 113, 24, 49, 76, 14, 120, 110, 142, 61, 34, 34, 28, 22, 4, 9, 5, 73];
 
-    const date: DateTime = calendar.getDate();
+    const date: DateTime = calendar.getLocalDate();
 
     let dafYomi: Daf;
     const julianDay: number = this.getJulianDay(date);
@@ -86,7 +80,7 @@ export class YomiCalculator {
     let dafNo: number;
     if (date < YomiCalculator.dafYomiStartDate) {
       // TODO: should we return a null or throw an IllegalArgumentException?
-      throw new IllegalArgumentException(`${calendar} is prior to organized Daf Yomi Bavli cycles that started on ${YomiCalculator.dafYomiStartDate}`);
+      throw new IllegalArgumentException(`${date.toISODate()} is prior to organized Daf Yomi Bavli cycles that started on ${YomiCalculator.dafYomiStartDate.toISODate()}`);
     }
     if ((date > YomiCalculator.shekalimChangeDate) || date.equals(YomiCalculator.shekalimChangeDate)) {
       cycleNo = 8 + ((julianDay - YomiCalculator.shekalimJulianChangeDay) / 2711);
@@ -128,10 +122,10 @@ export class YomiCalculator {
   }
 
   /**
-   * Return the <a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a> from a Java Date.
+   * Return the <a href="http://en.wikipedia.org/wiki/Julian_day">Julian day</a> from a Java Calendar.
    *
-   * @param date
-   *            The Java Date
+   * @param localDate
+   *            The Java {@link java.time.LocalDate} of the date to be calculated
    * @return the Julian day number corresponding to the date
    */
   private static getJulianDay(date: DateTime): number {

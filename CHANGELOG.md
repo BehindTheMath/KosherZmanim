@@ -1,3 +1,13 @@
+# Unreleased
+This release brings KosherZmanim up to date with newer KosherJava commits (the 3.0 modernization).
+### Breaking changes:
+* `ComplexZmanimCalendar` has been renamed to `ComprehensiveZmanimCalendar` to mirror KosherJava. Update your imports accordingly.
+* The deprecated `GeoLocationUtils` class has been removed.
+* `ComprehensiveZmanimCalendar`: The deprecated misspelled `getBainHasmashos*` aliases and `getSofZmanTfilahAteretTorah()` have been removed. Use the correctly-spelled `getBainHashmashos*` and `getSofZmanTfilaAteretTorah()`.
+* `ComprehensiveZmanimCalendar`: Removed the deprecated `getSofZmanShmaKolEliyahu()`, `getSofZmanShmaFixedLocal()`, `getSofZmanTfilaFixedLocal()`, `getTzaisGeonim3Point65Degrees()`, `getTzaisGeonim3Point676Degrees()`, and `getFixedLocalChatzosBasedZmanim()` methods.
+### Features:
+* `getZmanimJson()`: Added a `comprehensiveZmanim` option. The existing `complexZmanim` option is now a deprecated alias that behaves identically.
+
 # v0.9.0
 ### Breaking changes:
 * `Daf.masechtosBavliTransliterated`: The order of `Makkos` and `Sanhedrin` have been switched.

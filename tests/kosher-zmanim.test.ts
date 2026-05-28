@@ -65,7 +65,7 @@ describe('Test kosher-zmanim', function () {
       location: null,
       longitude: longitude.toString(),
       timeZoneID: timeZoneId,
-      type: 'com.kosherjava.zmanim.ComplexZmanimCalendar',
+      type: 'com.kosherjava.zmanim.ComprehensiveZmanimCalendar',
     };
 
     assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);

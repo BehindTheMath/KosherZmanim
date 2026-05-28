@@ -1,26 +1,35 @@
 import { DateTime } from 'luxon';
 
-import { Calendar, IntegerUtils } from '../polyfills/Utils';
+import { IntegerUtils } from '../polyfills/Utils';
 import { IllegalArgumentException } from '../polyfills/errors';
 
 /**
- * The JewishDate is the base calendar class, that supports maintenance of a {@link java.util.GregorianCalendar}
+ * The default transliterated month names, duplicated from {@link HebrewDateFormatter#getTransliteratedMonthList()}
+ * to avoid a circular dependency between {@link JewishDate} and {@link HebrewDateFormatter}. Used only to build an
+ * error message in  and for {@link JewishDate.toString}.
+ */
+const TRANSLITERATED_MONTHS: string[] = ['Nissan', 'Iyar', 'Sivan', 'Tammuz', 'Av', 'Elul', 'Tishrei', 'Cheshvan',
+  'Kislev', 'Teves', 'Shevat', 'Adar', 'Adar II', 'Adar I'];
+
+/**
+ * The JewishDate is the base calendar class, that supports maintenance of a {@link LocalDate}
  * instance along with the corresponding Jewish date. This class can use the standard Java Date and Calendar
  * classes for setting and maintaining the dates, but it does not subclass these classes or use them internally
  * in any calculations. This class also does not have a concept of a time (which the Date class does). Please
  * note that the calendar does not currently support dates prior to 1/1/1 Gregorian. Also keep in mind that the
  * Gregorian calendar started on October 15, 1582, so any calculations prior to that are suspect (at least from
  * a Gregorian perspective). While 1/1/1 Gregorian and forward are technically supported, any calculations prior to <a
- * href="https://en.wikipedia.org/wiki/Hillel_II">Hillel II's (Hakatan's</a>) calendar (4119 in the Jewish Calendar / 359
- * CE Julian as recorded by <a href="https://en.wikipedia.org/wiki/Hai_Gaon">Rav Hai Gaon</a>) would be just an
+ * href="http://en.wikipedia.org/wiki/Hillel_II">Hillel II's (Hakatan's</a>) calendar (4119 in the Jewish Calendar / 359
+ * CE Julian as recorded by <a href="http://en.wikipedia.org/wiki/Hai_Gaon">Rav Hai Gaon</a>) would be just an
  * approximation.
  *
- * This open source Java code was written by <a href="https://www.facebook.com/avromf">Avrom Finkelstien</a> from his C++
+ * This open source Java code was written by <a href="https://www.linkedin.com/in/avromf/">Avrom Finkelstein</a> from his C++
  * code. It was refactored to fit the KosherJava Zmanim API with simplification of the code, enhancements and some bug
  * fixing.
  *
- * Some of Avrom's original C++ code was translated from <a href="https://web.archive.org/web/20120124134148/http://emr.cs.uiuc.edu/~reingold/calendar.C">C/C++
- * code</a> in <a href="http://www.calendarists.com">Calendrical Calculations</a> by Nachum Dershowitz and Edward M.
+ * Some of Avrom's original C++ code was translated from
+ * <a href="https://web.archive.org/web/20120124134148/http://emr.cs.uiuc.edu/~reingold/calendar.C">C/C++ code</a> in
+ * <a href="http://www.calendarists.com">Calendrical Calculations</a> by Nachum Dershowitz and Edward M.
  * Reingold, Software-- Practice &amp; Experience, vol. 20, no. 9 (September, 1990), pp. 899- 928. Any method with the mark
  * "ND+ER" indicates that the method was taken from this source with minor modifications.
  *
@@ -32,67 +41,64 @@ import { IllegalArgumentException } from '../polyfills/errors';
  * @see HebrewDateFormatter
  * @see java.util.Date
  * @see java.util.Calendar
- * @author &copy; Avrom Finkelstien 2002
- * @author &copy; Eliyahu Hershfeld 2011 - 2015
+ * @author © Avrom Finkelstein 2002
+ * @author © Moshe Dicker 2026
+ * @author © Eliyahu Hershfeld 2011 - 2026
  */
 export class JewishDate {
   /**
-   * Value of the month field indicating Nissan, the first numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 7th (or 8th in a {@link #isJewishLeapYear() leap
-   * year}) month of the year.
+   * Value of the month field indicating Nissan, the first numeric month of the year in the Jewish calendar. With the year
+   * starting at {@link #TISHREI}, it would actually be the 7th (or 8th in a {@link #isJewishLeapYear() leap year}) month of
+   * the year.
    */
   public static readonly NISSAN: number = 1;
 
   /**
-   * Value of the month field indicating Iyar, the second numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 8th (or 9th in a {@link #isJewishLeapYear() leap
-   * year}) month of the year.
+   * Value of the month field indicating Iyar, the second numeric month of the year in the Jewish calendar. With the year starting
+   * at {@link #TISHREI}, it would actually be the 8th (or 9th in a {@link #isJewishLeapYear() leap year}) month of the year.
    */
   public static readonly IYAR: number = 2;
 
   /**
-   * Value of the month field indicating Sivan, the third numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 9th (or 10th in a {@link #isJewishLeapYear() leap
-   * year}) month of the year.
+   * Value of the month field indicating Sivan, the third numeric month of the year in the Jewish calendar. With the year starting
+   * at {@link #TISHREI}, it would actually be the 9th (or 10th in a {@link #isJewishLeapYear() leap year}) month of the year.
    */
   public static readonly SIVAN: number = 3;
 
   /**
-   * Value of the month field indicating Tammuz, the fourth numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 10th (or 11th in a {@link #isJewishLeapYear() leap
-   * year}) month of the year.
+   * Value of the month field indicating Tammuz, the fourth numeric month of the year in the Jewish calendar. With the year
+   * starting at {@link #TISHREI}, it would actually be the 10th (or 11th in a {@link #isJewishLeapYear() leap year}) month of the
+   * year.
    */
   public static readonly TAMMUZ: number = 4;
 
   /**
-   * Value of the month field indicating Av, the fifth numeric month of the year in the Jewish calendar. With the year
-   * starting at {@link #TISHREI}, it would actually be the 11th (or 12th in a {@link #isJewishLeapYear() leap year})
-   * month of the year.
+   * Value of the month field indicating Av, the fifth numeric month of the year in the Jewish calendar. With the year starting at
+   * {@link #TISHREI}, it would actually be the 11th (or 12th in a {@link #isJewishLeapYear() leap year}) month of the year.
    */
   public static readonly AV: number = 5;
 
   /**
-   * Value of the month field indicating Elul, the sixth numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 12th (or 13th in a {@link #isJewishLeapYear() leap
-   * year}) month of the year.
+   * Value of the month field indicating Elul, the sixth numeric month of the year in the Jewish calendar. With the year starting
+   * at {@link #TISHREI}, it would actually be the 12th (or 13th in a {@link #isJewishLeapYear() leap year}) month of the year.
    */
   public static readonly ELUL: number = 6;
 
   /**
-   * Value of the month field indicating Tishrei, the seventh numeric month of the year in the Jewish calendar. With
-   * the year starting at this month, it would actually be the 1st month of the year.
+   * Value of the month field indicating Tishrei, the seventh numeric month of the year in the Jewish calendar. With the year
+   * starting at this month, it would actually be the 1st month of the year.
    */
   public static readonly TISHREI: number = 7;
 
   /**
-   * Value of the month field indicating Cheshvan/marcheshvan, the eighth numeric month of the year in the Jewish
-   * calendar. With the year starting at {@link #TISHREI}, it would actually be the 2nd month of the year.
+   * Value of the month field indicating Cheshvan/marcheshvan, the eighth numeric month of the year in the Jewish calendar. With
+   * the year starting at {@link #TISHREI}, it would actually be the 2nd month of the year.
    */
   public static readonly CHESHVAN: number = 8;
 
   /**
-   * Value of the month field indicating Kislev, the ninth numeric month of the year in the Jewish calendar. With the
-   * year starting at {@link #TISHREI}, it would actually be the 3rd month of the year.
+   * Value of the month field indicating Kislev, the ninth numeric month of the year in the Jewish calendar. With the year starting
+   * at {@link #TISHREI}, it would actually be the 3rd month of the year.
    */
   public static readonly KISLEV: number = 9;
 
@@ -207,8 +213,7 @@ export class JewishDate {
   /**
    * Sets the <em>molad</em> hours.
    *
-   * @param moladHours
-   *            the <em>molad</em> hours to set
+   * @param moladHours the <em>molad</em> hours to set
    * @see #getMoladHours()
    * @see #getMolad()
    * @see #setJewishDate(int, int, int, int, int, int)
@@ -220,8 +225,8 @@ export class JewishDate {
 
   /**
    * Returns the <em>molad</em> minutes. Only an object populated with {@link #getMolad()},
-   * {@link #setJewishDate(int, int, int, int, int, int)} or or {@link #setMoladMinutes(int)} will have these fields
-   * populated. A regular JewishDate object will have this field set to 0.
+   * {@link #setJewishDate(int, int, int, int, int, int)} or {@link #setMoladMinutes(int)} will have these fields populated.
+   * A regular JewishDate object will have this field set to 0.
    *
    * @return the <em>molad</em> minutes
    * @see #setMoladMinutes(int)
@@ -233,12 +238,11 @@ export class JewishDate {
   }
 
   /**
-   * Sets the <em>molad</em> minutes. The expectation is that the traditional minute-less chalakim will be broken out to
-   * minutes and {@link #setMoladChalakim(int) chalakim/parts}, so 793 (TaShTZaG) parts would have the minutes set to
-   * 44 and chalakim to 1.
+   * Sets the <em>molad</em> minutes. The expectation is that the traditional minute-less <em>chalakim</em> will be broken out to
+   * minutes and {@link #setMoladChalakim(int) <em>chalakim</em> / parts} , so 793 (TaShTZaG) parts would have the minutes set to
+   * 44 and <em>chalakim</em> to 1.
    *
-   * @param moladMinutes
-   *            the molad minutes to set
+   * @param moladMinutes the molad minutes to set
    * @see #getMoladMinutes()
    * @see #setMoladChalakim(int)
    * @see #getMolad()
@@ -250,12 +254,11 @@ export class JewishDate {
   }
 
   /**
-   * Sets the <em>molad chalakim</em> / parts. The expectation is that the traditional minute-less <em>chalakim</em> will be broken
+   * Sets the <em>molad</em> chalakim/parts. The expectation is that the traditional minute-less <em>chalakim</em> will be broken
    * out to {@link #setMoladMinutes(int) minutes} and chalakim, so 793 (TaShTZaG) parts would have the minutes set to 44 and
    * <em>chalakim</em> to 1.
    *
-   * @param moladChalakim
-   *            the <em>molad chalakim</em> / parts to set
+   * @param moladChalakim the <em>molad chalakim</em> / parts to set
    * @see #getMoladChalakim()
    * @see #setMoladMinutes(int)
    * @see #getMolad()
@@ -280,91 +283,44 @@ export class JewishDate {
     return this.moladChalakim;
   }
 
-  /**
-   * Returns the last day in a gregorian month
-   *
-   * @param month
-   *            the Gregorian month
-   * @return the last day of the Gregorian month
-   */
-  public getLastDayOfGregorianMonth(month: number): number {
-    return JewishDate.getLastDayOfGregorianMonth(month, this.gregorianYear);
-  }
-
-  /**
-   * Returns is the year passed in is a <a href=
-   * "https://en.wikipedia.org/wiki/Leap_year#Gregorian_calendar">Gregorian leap year</a>.
-   * @param year the Gregorian year
-   * @return if the year in question is a leap year.
-   */
-  isGregorianLeapYear(year: number): boolean {
-    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-  }
-
-  /**
-   * The month, where 1 == January, 2 == February, etc... Note that this is different than Java's Calendar class
-   * where January == 0.
-   */
-  private gregorianMonth!: number;
-
-  /** The day of the Gregorian month */
-  private gregorianDayOfMonth!: number;
-
-  /** The Gregorian year */
-  private gregorianYear!: number;
-
   /** 1 == Sunday, 2 == Monday, etc... */
   private dayOfWeek!: number;
 
   /** Returns the absolute date (days since January 1, 0001 of the Gregorian calendar).
    * @see #getAbsDate()
-   * @see #absDateToJewishDate()
+   * @see #setAbsDate(int)
    */
   private gregorianAbsDate!: number;
 
   /**
-   * Returns the number of days in a given month in a given month and year.
+   * Returns the number of days in a given month in a given year and month.
    *
-   * @param month
-   *            the month. As with other cases in this class, this is 1-based, not zero-based.
-   * @param year
-   *            the year (only impacts February)
+   * @param year the year (only impacts February)
+   * @param month the month. As with other cases in this class, this is 1-based, not zero-based.
    * @return the number of days in the month in the given year
    */
-  private static getLastDayOfGregorianMonth(month: number, year: number): number {
-    switch (month) {
-      case 2:
-        if ((year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)) {
-          return 29;
-        }
-        return 28;
-      case 4:
-      case 6:
-      case 9:
-      case 11:
-        return 30;
-      default:
-        return 31;
-    }
+  private static getLastDayOfGregorianMonth(year: number, month: number): number {
+    return DateTime.utc(year, month).daysInMonth;
   }
 
   /**
    * Computes the Gregorian date from the absolute date. ND+ER
-   * @param absDate - the absolute date
+   * @param absDate the absolute date
+   * @return the {@code LocalDate}.
    */
-  private absDateToDate(absDate: number): void {
+  private static absDateToDate(absDate: number): DateTime {
     let year: number = Math.trunc(absDate / 366); // Search forward year by year from approximate year
     while (absDate >= JewishDate.gregorianDateToAbsDate(year + 1, 1, 1)) {
       year++;
     }
 
     let month: number = 1; // Search forward month by month from January
-    while (absDate > JewishDate.gregorianDateToAbsDate(year, month, JewishDate.getLastDayOfGregorianMonth(month, year))) {
+    while (absDate > JewishDate.gregorianDateToAbsDate(year, month, JewishDate.getLastDayOfGregorianMonth(year, month))) {
       month++;
     }
 
     const dayOfMonth: number = absDate - JewishDate.gregorianDateToAbsDate(year, month, 1) + 1;
-    this.setInternalGregorianDate(year, month, dayOfMonth);
+    return DateTime.utc(year, month, dayOfMonth);
   }
 
   /**
@@ -379,36 +335,33 @@ export class JewishDate {
   /**
    * Computes the absolute date from a Gregorian date. ND+ER
    *
-   * @param year
-   *            the Gregorian year
-   * @param month
-   *            the Gregorian month. Unlike the Java Calendar where January has the value of 0,This expects a 1 for
-   *            January
-   * @param dayOfMonth
-   *            the day of the month (1st, 2nd, etc...)
+   * @param year the Gregorian year
+   * @param month the Gregorian month. Unlike the Java Calendar where January has the value of 0,This expects a 1 for January
+   * @param dayOfMonth the day of the month (1st, 2nd, etc...)
    * @return the absolute Gregorian day
    */
   private static gregorianDateToAbsDate(year: number, month: number, dayOfMonth: number): number {
     let absDate: number = dayOfMonth;
     for (let m: number = month - 1; m > 0; m--) {
-      absDate += JewishDate.getLastDayOfGregorianMonth(m, year); // days in prior months of the year
+      absDate += JewishDate.getLastDayOfGregorianMonth(year, m); // days in prior months of the year
     }
+
+    const y = year - 1;
     return (absDate // days this year
-      + 365 * (year - 1) // days in previous years ignoring leap days
-      + Math.trunc((year - 1) / 4) // Julian leap days before this year
-      - Math.trunc((year - 1) / 100) // minus prior century years
-      + Math.trunc((year - 1) / 400)); // plus prior years divisible by 400
+      + 365 * y // days in previous years ignoring leap days
+      + Math.trunc(y / 4) // Julian leap days before this year
+      - Math.trunc(y / 100) // minus prior century years
+      + Math.trunc(y / 400)); // plus prior years divisible by 400
   }
 
   /**
    * Returns if the year is a Jewish leap year. Years 3, 6, 8, 11, 14, 17 and 19 in the 19-year cycle are leap years.
    *
-   * @param year
-   *            the Jewish year.
+   * @param year the Jewish year.
    * @return true if it is a leap year
    * @see #isJewishLeapYear()
    */
-  private static isJewishLeapYear(year: number): boolean {
+  public static isJewishLeapYear(year: number): boolean {
     return ((7 * year) + 1) % 19 < 7;
   }
 
@@ -427,8 +380,7 @@ export class JewishDate {
    * Returns the last month of a given Jewish year. This will be 12 on a non {@link #isJewishLeapYear(int) leap year}
    * or 13 on a leap year.
    *
-   * @param year
-   *            the Jewish year.
+   * @param year the Jewish year.
    * @return 12 on a non leap year or 13 on a leap year
    * @see #isJewishLeapYear(int)
    */
@@ -440,8 +392,7 @@ export class JewishDate {
    * Returns the number of days elapsed from the Sunday prior to the start of the Jewish calendar to the mean
    * conjunction of Tishri of the Jewish year.
    *
-   * @param year
-   *            the Jewish year
+   * @param year the Jewish year
    * @return the number of days elapsed from prior to the <em>molad Tohu BaHaRaD</em> (Be = Monday, <em>Ha</em> = 5
    *         hours and <em>RaD</em> = 204 <em>chalakim</em> / parts) prior to the start of the Jewish calendar, to
    *         the mean conjunction of Tishri of the Jewish year. BeHaRaD is 23:11:20 on Sunday night(5 hours 204/1080
@@ -499,20 +450,19 @@ export class JewishDate {
    * Returns the number of <em>chalakim</em> (parts - 1080 to the hour) from the original hypothetical <em>Molad Tohu</em>
    * to the year and month passed in.
    *
-   * @param year
-   *            the Jewish year
-   * @param month
-   *            the Jewish month the Jewish month, with the month numbers starting from Nissan. Use the JewishDate
-   *            constants such as {@link JewishDate#TISHREI}.
+   * @param year the Jewish year
+   * @param month the Jewish month the Jewish month, with the month numbers starting from Nissan. Use the JewishDate constants such
+   *         as {@link JewishDate#TISHREI}.
    * @return the number of <em>chalakim</em> (parts - 1080 to the hour) from the original hypothetical <em>Molad Tohu</em>
    */
   private static getChalakimSinceMoladTohu(year: number, month: number): number {
+    const y = year - 1;
     // Jewish lunar month = 29 days, 12 hours and 793 chalakim
     // chalakim since Molad Tohu BeHaRaD - 1 day, 5 hours and 204 chalakim
     const monthOfYear: number = JewishDate.getJewishMonthOfYear(year, month);
-    const monthsElapsed: number = (235 * Math.trunc((year - 1) / 19)) // Months in complete 19-year lunar (Metonic) cycles so far
-      + (12 * ((year - 1) % 19)) // Regular months in this cycle
-      + Math.trunc((7 * ((year - 1) % 19) + 1) / 19) // Leap months this cycle
+    const monthsElapsed: number = (235 * Math.trunc(y / 19)) // Months in complete 19-year lunar (Metonic) cycles so far
+      + (12 * (y % 19)) // Regular months in this cycle
+      + Math.trunc((7 * (y % 19) + 1) / 19) // Leap months this cycle
       + (monthOfYear - 1); // add elapsed months till the start of the molad of the month
     // return chalakim prior to BeHaRaD + number of chalakim since
     return JewishDate.CHALAKIM_MOLAD_TOHU + (JewishDate.CHALAKIM_PER_MONTH * monthsElapsed);
@@ -532,10 +482,8 @@ export class JewishDate {
    * Converts the {@link JewishDate#NISSAN} based constants used by this class to numeric month starting from
    * {@link JewishDate#TISHREI}. This is required for <em>molad</em> calculations.
    *
-   * @param year
-   *            The Jewish year
-   * @param month
-   *            The Jewish Month
+   * @param year The Jewish year
+   * @param month The Jewish Month
    * @return the Jewish month of the year starting with Tishrei
    */
   private static getJewishMonthOfYear(year: number, month: number): number {
@@ -551,35 +499,30 @@ export class JewishDate {
    * <em>chalakim</em> into minutes (18 <em>chalakim</em> per minutes, so it would be 44 minutes and 1 <em>chelek</em> in the
    * case of 793 / <em>TaShTzaG</em>).
    *
-   * @param year
-   *            the Jewish year to validate. It will reject any year <= 3761 (lower than the year 1 Gregorian).
-   * @param month
-   *            the Jewish month to validate. It will reject a month < 1 or > 12 (or 13 on a leap year) .
-   * @param dayOfMonth
-   *            the day of the Jewish month to validate. It will reject any value < 1 or > 30 TODO: check calling
-   *            methods to see if there is any reason that the class can validate that 30 is invalid for some months.
-   * @param hours
-   *            the hours (for <em>molad</em> calculations). It will reject an hour &lt; 0 or &gt; 23
-   * @param minutes
-   *            the minutes (for <em>molad</em> calculations). It will reject a minute &lt; 0 or &gt; 59
-   * @param chalakim
-   *            the <em>chalakim</em> / parts (for <em>molad</em> calculations). It will reject a <em>chalakim</em> &lt; 0 or &gt;
-   *            17. For larger numbers such as 793 (<em>TaShTzaG</em>) break the <em>chalakim</em> into minutes (18 <em>chalakim</em>
-   *            per minutes, so it would be 44  minutes and 1 <em>chelek</em> in the case of 793 / <em>TaShTzaG</em>)
+   * @param year the Jewish year to validate. It will reject any year &lt;= 3761 (lower than the year 1 Gregorian).
+   * @param month the Jewish month to validate. It will reject a month &lt; 1 or &gt; 12 (or 13 on a leap year) .
+   * @param dayOfMonth the day of the Jewish month to validate. It will reject any value &lt; 1 or &gt; 30 TODO: check calling
+   *         methods to see if there is any reason that the class can validate that 30 is invalid for some months.
+   * @param hours the hours (for <em>molad</em> calculations). It will reject an hour &lt; 0 or &gt; 23
+   * @param minutes the minutes (for <em>molad</em> calculations). It will reject a minute &lt; 0 or &gt; 59
+   * @param chalakim the <em>chalakim</em> / parts (for <em>molad</em> calculations). It will reject a <em>chalakim</em> &lt; 0 or
+   *         &gt; 17. For larger numbers such as 793 (<em>TaShTzaG</em>) break the <em>chalakim</em> into minutes (18
+   *         <em>chalakim</em> per minutes, so it would be 44  minutes and 1 <em>chelek</em> in the case of 793 / <em>TaShTzaG</em>)
    *
-   * @throws IllegalArgumentException
-   *             if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12 (or 13 on a leap year),
-   *             the day of month is &lt; 1 or &gt; 30, an hour &lt; 0 or &gt; 23, a minute &lt; 0 or &gt; 59 or <em>chalakim</em>
-   *             &lt; 0 or &gt; 17. For larger a larger number of <em>chalakim</em> such as 793 (<em>TaShTzaG</em>) break the
-   *             </em>chalakim</em> into minutes (18 <em>chalakim</em> per minutes, so it would be 44 minutes and 1 <em>chelek</em>
-   *             in the case of 793 (<em>TaShTzaG</em>).
+   * @throws IllegalArgumentException if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12 (or
+   *         13 on a leap year), the day of month is &lt; 1 or &gt; 30, an hour &lt; 0 or &gt; 23, a minute &lt; 0 or &gt; 59 or
+   *         <em>chalakim</em> &lt; 0 or &gt; 17. For larger a larger number of <em>chalakim</em> such as 793 (<em>TaShTzaG</em>)
+   *         break the <em>chalakim</em> into minutes (18 <em>chalakim</em> per minutes, so it would be 44 minutes and 1
+   *         <em>chelek</em> in the case of 793 (<em>TaShTzaG</em>).
    */
   private static validateJewishDate(year: number, month: number, dayOfMonth: number, hours: number, minutes: number, chalakim: number): void {
     if (month < JewishDate.NISSAN || month > JewishDate.getLastMonthOfJewishYear(year)) {
       throw new IllegalArgumentException(`The Jewish month has to be between 1 and 12 (or 13 on a leap year). ${month} is invalid for the year ${year}.`);
     }
-    if (dayOfMonth < 1 || dayOfMonth > 30) {
-      throw new IllegalArgumentException(`The Jewish day of month can't be < 1 or > 30. ${dayOfMonth} is invalid.`);
+    const monthLength: number = JewishDate.getDaysInJewishMonth(year, month);
+    if (dayOfMonth < 1 || dayOfMonth > monthLength) {
+      const monthName: string = TRANSLITERATED_MONTHS[month]!;
+      throw new IllegalArgumentException(`The Jewish day of month can't be < 1 or > ${monthLength} for the month index ${monthName}, day  ${dayOfMonth} is invalid.`);
     }
     // reject dates prior to 18 Teves, 3761 (1/1/1 AD). This restriction can be relaxed if the date coding is
     // changed/corrected
@@ -601,74 +544,9 @@ export class JewishDate {
   }
 
   /**
-   * Validates the components of a Gregorian date for validity. It will throw an {@link IllegalArgumentException} if a
-   * year of < 1, a month < 0 or > 11 or a day of month < 1 is passed in.
-   *
-   * @param year
-   *            the Gregorian year to validate. It will reject any year < 1.
-   * @param month
-   *            the Gregorian month number to validate. It will enforce that the month is between 0 - 11 like a
-   *            {@link GregorianCalendar}, where {@link Calendar#JANUARY} has a value of 0.
-   * @param dayOfMonth
-   *            the day of the Gregorian month to validate. It will reject any value < 1, but will allow values > 31
-   *            since calling methods will simply set it to the maximum for that month. TODO: check calling methods to
-   *            see if there is any reason that the class needs days > the maximum.
-   * @throws IllegalArgumentException
-   *             if a year of < 1, a month < 0 or > 11 or a day of month < 1 is passed in
-   * @see #validateGregorianYear(int)
-   * @see #validateGregorianMonth(int)
-   * @see #validateGregorianDayOfMonth(int)
-   */
-  private static validateGregorianDate(year: number, month: number, dayOfMonth: number): void {
-    JewishDate.validateGregorianMonth(month);
-    JewishDate.validateGregorianDayOfMonth(dayOfMonth);
-    JewishDate.validateGregorianYear(year);
-  }
-
-  /**
-   * Validates a Gregorian month for validity.
-   *
-   * @param month
-   *            the Gregorian month number to validate. It will enforce that the month is between 0 - 11 like a
-   *            {@link GregorianCalendar}, where {@link Calendar#JANUARY} has a value of 0.
-   */
-  private static validateGregorianMonth(month: number): void {
-    if (month > 11 || month < 0) {
-      throw new IllegalArgumentException(`The Gregorian month has to be between 0 - 11. ${month} is invalid.`);
-    }
-  }
-
-  /**
-   * Validates a Gregorian day of month for validity.
-   *
-   * @param dayOfMonth
-   *            the day of the Gregorian month to validate. It will reject any value < 1, but will allow values > 31
-   *            since calling methods will simply set it to the maximum for that month. TODO: check calling methods to
-   *            see if there is any reason that the class needs days > the maximum.
-   */
-  private static validateGregorianDayOfMonth(dayOfMonth: number): void {
-    if (dayOfMonth <= 0) {
-      throw new IllegalArgumentException(`The day of month can't be less than 1. ${dayOfMonth} is invalid.`);
-    }
-  }
-
-  /**
-   * Validates a Gregorian year for validity.
-   *
-   * @param year
-   *            the Gregorian year to validate. It will reject any year < 1.
-   */
-  private static validateGregorianYear(year: number): void {
-    if (year < 1) {
-      throw new IllegalArgumentException(`Years < 1 can't be calculated. ${year} is invalid.`);
-    }
-  }
-
-  /**
    * Returns the number of days for a given Jewish year. ND+ER
    *
-   * @param year
-   *            the Jewish year
+   * @param year the Jewish year
    * @return the number of days for a given Jewish year.
    * @see #isCheshvanLong()
    * @see #isKislevShort()
@@ -693,8 +571,7 @@ export class JewishDate {
    * Returns if Cheshvan is long in a given Jewish year. The method name isLong is done since in a Kesidran (ordered)
    * year Cheshvan is short. ND+ER
    *
-   * @param year
-   *            the year
+   * @param year the year
    * @return true if Cheshvan is long in Jewish year.
    * @see #isCheshvanLong()
    * @see #getCheshvanKislevKviah()
@@ -718,8 +595,7 @@ export class JewishDate {
    * Returns if Kislev is short (29 days VS 30 days) in a given Jewish year. The method name isShort is done since in
    * a Kesidran (ordered) year Kislev is long. ND+ER
    *
-   * @param year
-   *            the Jewish year
+   * @param year the Jewish year
    * @return true if Kislev is short for the given Jewish year.
    * @see #isKislevShort()
    * @see #getCheshvanKislevKviah()
@@ -760,13 +636,11 @@ export class JewishDate {
   /**
    * Returns the number of days of a Jewish month for a given month and year.
    *
-   * @param month
-   *            the Jewish month
-   * @param year
-   *            the Jewish Year
+   * @param year the Jewish Year
+   * @param month the Jewish month
    * @return the number of days for a given Jewish month
    */
-  private static getDaysInJewishMonth(month: number, year: number): number {
+  private static getDaysInJewishMonth(year: number, month: number): number {
     const shortMonths = [
       JewishDate.IYAR,
       JewishDate.TAMMUZ,
@@ -788,13 +662,18 @@ export class JewishDate {
    * @return the number of days for the Jewish month that the calendar is currently set to.
    */
   public getDaysInJewishMonth(): number {
-    return JewishDate.getDaysInJewishMonth(this.getJewishMonth(), this.getJewishYear());
+    return JewishDate.getDaysInJewishMonth(this.getJewishYear(), this.getJewishMonth());
   }
 
   /**
-   * Computes the Jewish date from the absolute date.
+   * Computes and sets the Jewish date fields based on the provided absolute (Gregorian) date.
+   * @param gregorianAbsDate the Gregorian absolute date.
    */
-  private absDateToJewishDate(): void {
+  private setAbsDate(gregorianAbsDate: number): void {
+    if (gregorianAbsDate <= 0) {
+      throw new IllegalArgumentException('Dates in the BC era are not supported');
+    }
+    this.gregorianAbsDate = gregorianAbsDate;
     // Approximation from below
     this.jewishYear = Math.trunc((this.gregorianAbsDate - JewishDate.JEWISH_EPOCH) / 366);
     // Search forward for year from the approximation
@@ -812,20 +691,19 @@ export class JewishDate {
     }
     // Calculate the day by subtraction
     this.jewishDay = this.gregorianAbsDate - JewishDate.jewishDateToAbsDate(this.jewishYear, this.jewishMonth, 1) + 1;
+
+    // day of week (same calculation as original)
+    this.dayOfWeek = Math.abs(this.gregorianAbsDate % 7) + 1;
   }
 
   /**
    * Returns the absolute date of Jewish date. ND+ER
    *
-   * @param year
-   *            the Jewish year. The year can't be negative
-   * @param month
-   *            the Jewish month starting with Nissan. Nissan expects a value of 1 etc. until Adar with a value of 12.
-   *            For a leap year, 13 will be the expected value for Adar II. Use the constants {@link JewishDate#NISSAN}
-   *            etc.
-   * @param dayOfMonth
-   *            the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
-   *            has 29 days, the day will be set as 29.
+   * @param year the Jewish year. The year can't be negative
+   * @param month the Jewish month starting with Nissan. Nissan expects a value of 1 etc. until Adar with a value of 12. For a
+   *         leap year, 13 will be the expected value for Adar II. Use the constants {@link JewishDate#NISSAN} etc.
+   * @param dayOfMonth the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
+   *         has 29 days, the day will be set as 29.
    * @return the absolute date of the Jewish date.
    */
   private static jewishDateToAbsDate(year: number, month: number, dayOfMonth: number): number {
@@ -847,17 +725,16 @@ export class JewishDate {
   public getMolad(): JewishDate {
     const moladDate: JewishDate = new JewishDate(this.getChalakimSinceMoladTohu());
     if (moladDate.getMoladHours() >= 6) {
-      moladDate.forward(Calendar.DATE, 1);
+      moladDate.plusDays(1);
     }
     moladDate.setMoladHours((moladDate.getMoladHours() + 18) % 24);
     return moladDate;
   }
 
   /**
-   * Returns the number of days from the Jewish epoch from the number of chalakim from the epoch passed in.
+   * Returns the number of days from the Jewish epoch from the number of <em>chalakim</em> from the epoch passed in.
    *
-   * @param chalakim
-   *            the number of <em>chalakim</em> since the beginning of Sunday prior to BaHaRaD
+   * @param chalakim the number of <em>chalakim</em> since the beginning of Sunday prior to BaHaRaD
    * @return the number of days from the Jewish epoch
    */
   private static moladToAbsDate(chalakim: number): number {
@@ -866,36 +743,24 @@ export class JewishDate {
 
   /**
    * Constructor that creates a JewishDate based on a <em>molad</em> passed in. The <em>molad</em> would be the number of
-   * <em>chalakim</em> / parts starting at the beginning of Sunday prior to the <em>Molad Tohu BeHaRaD</em> (</em>Be</em> =
-   * Monday, <em>Ha</em> = 5 hours and <em>Rad</em> = 204 <em>chalakim</em> / parts) - prior to the start of the Jewish
-   * calendar. <em>BeHaRaD</em> is 23:11:20 on Sunday night(5 hours 204/1080  </em>chalakim</em> after sunset on Sunday evening).
+   * <em>chalakim</em> / parts starting at the beginning of Sunday prior to the <em>Molad Tohu BeHaRaD</em> (<em>Be</em> =
+   * Monday, <em>Ha</em> = 5 hours and <em>RaD</em> = 204 <em>chalakim</em> / parts) - prior to the start of the Jewish
+   * calendar. <em>BeHaRaD</em> is 23:11:20 on Sunday night(5 hours 204/1080 <em>chalakim</em> after sunset on Sunday evening).
    *
    * @param molad the number of <em>chalakim</em> since the beginning of Sunday prior to BaHaRaD
    */
 
   /*
       public JewishDate(molad: number) {
-          this.absDateToDate(JewishDate.moladToAbsDate(molad));
-          // long chalakimSince = getChalakimSinceMoladTohu(year, JewishDate.TISHREI);// tishrei
+          this.setAbsDate(JewishDate.moladToAbsDate(molad));
           const conjunctionDay: number = Math.trunc(molad / JewishDate.CHALAKIM_PER_DAY);
-          const conjunctionParts: number = Math.trunc(molad - conjunctionDay * JewishDate.CHALAKIM_PER_DAY);
-          this.setMoladTime(conjunctionParts);
+          let chalakim: number = Math.trunc(molad - conjunctionDay * JewishDate.CHALAKIM_PER_DAY);
+          this.setMoladHours(Math.trunc(chalakim / JewishDate.CHALAKIM_PER_HOUR));
+          chalakim = chalakim - (this.getMoladHours() * JewishDate.CHALAKIM_PER_HOUR);
+          this.setMoladMinutes(Math.trunc(chalakim / JewishDate.CHALAKIM_PER_MINUTE));
+          this.setMoladChalakim(chalakim - this.moladMinutes * JewishDate.CHALAKIM_PER_MINUTE);
       }
   */
-
-  /**
-   * Sets the <em>molad</em> time (hours minutes and chalakim) based on the number of <em>chalakim</em> since the start of the day.
-   *
-   * @param chalakim
-   *            the number of <em>chalakim</em> since the start of the day.
-   */
-  private setMoladTime(chalakim: number): void {
-    let adjustedChalakim: number = chalakim;
-    this.setMoladHours(Math.trunc(adjustedChalakim / JewishDate.CHALAKIM_PER_HOUR));
-    adjustedChalakim = adjustedChalakim - (this.getMoladHours() * JewishDate.CHALAKIM_PER_HOUR);
-    this.setMoladMinutes(Math.trunc(adjustedChalakim / JewishDate.CHALAKIM_PER_MINUTE));
-    this.setMoladChalakim(adjustedChalakim - this.moladMinutes * JewishDate.CHALAKIM_PER_MINUTE);
-  }
 
   /**
    * returns the number of days from Rosh Hashana of the date passed in, to the full date passed in.
@@ -909,12 +774,9 @@ export class JewishDate {
   /**
    * returns the number of days from Rosh Hashana of the date passed in, to the full date passed in.
    *
-   * @param year
-   *            the Jewish year
-   * @param month
-   *            the Jewish month
-   * @param dayOfMonth
-   *            the day in the Jewish month
+   * @param year the Jewish year
+   * @param month the Jewish month
+   * @param dayOfMonth the day in the Jewish month
    * @return the number of days
    */
   private static getDaysSinceStartOfJewishYear(year: number, month: number, dayOfMonth: number): number {
@@ -923,58 +785,54 @@ export class JewishDate {
     if (month < JewishDate.TISHREI) {
       // this year before and after Nissan.
       for (let m: number = JewishDate.TISHREI; m <= JewishDate.getLastMonthOfJewishYear(year); m++) {
-        elapsedDays += JewishDate.getDaysInJewishMonth(m, year);
+        elapsedDays += JewishDate.getDaysInJewishMonth(year, m);
       }
       for (let m: number = JewishDate.NISSAN; m < month; m++) {
-        elapsedDays += JewishDate.getDaysInJewishMonth(m, year);
+        elapsedDays += JewishDate.getDaysInJewishMonth(year, m);
       }
     } else { // Add days in prior months this year
       for (let m: number = JewishDate.TISHREI; m < month; m++) {
-        elapsedDays += JewishDate.getDaysInJewishMonth(m, year);
+        elapsedDays += JewishDate.getDaysInJewishMonth(year, m);
       }
     }
     return elapsedDays;
   }
 
-  constructor(jewishYear: number, jewishMonth: number, jewishDayOfMonth: number)
-  constructor(molad: number)
-  constructor(date: Date)
-  constructor(date: DateTime)
-  constructor()
+  constructor(jewishYear: number, jewishMonth: number, jewishDayOfMonth: number);
+  constructor(molad: number);
+  constructor(date: Date);
+  constructor(date: DateTime);
+  constructor();
   constructor(jewishYearOrDateTimeOrDateOrMolad?: number | Date | DateTime, jewishMonth?: number, jewishDayOfMonth?: number) {
     if (!jewishYearOrDateTimeOrDateOrMolad) {
       this.resetDate();
     } else if (jewishMonth) {
       this.setJewishDate(jewishYearOrDateTimeOrDateOrMolad as number, jewishMonth, jewishDayOfMonth!);
     } else if (jewishYearOrDateTimeOrDateOrMolad instanceof Date) {
-      this.setDate(DateTime.fromJSDate(jewishYearOrDateTimeOrDateOrMolad as Date));
+      this.setGregorianDate(DateTime.fromJSDate(jewishYearOrDateTimeOrDateOrMolad as Date));
     } else if (DateTime.isDateTime(jewishYearOrDateTimeOrDateOrMolad)) {
-      this.setDate(jewishYearOrDateTimeOrDateOrMolad as DateTime);
+      this.setGregorianDate(jewishYearOrDateTimeOrDateOrMolad as DateTime);
     } else if (typeof jewishYearOrDateTimeOrDateOrMolad === 'number') {
       const molad = jewishYearOrDateTimeOrDateOrMolad as number;
-      this.absDateToDate(JewishDate.moladToAbsDate(molad));
-      // long chalakimSince = getChalakimSinceMoladTohu(year, JewishDate.TISHREI);// tishrei
+      this.setAbsDate(JewishDate.moladToAbsDate(molad));
       const conjunctionDay: number = Math.trunc(molad / JewishDate.CHALAKIM_PER_DAY);
-      const conjunctionParts: number = Math.trunc(molad - conjunctionDay * JewishDate.CHALAKIM_PER_DAY);
-      this.setMoladTime(conjunctionParts);
+      let chalakim: number = Math.trunc(molad - conjunctionDay * JewishDate.CHALAKIM_PER_DAY);
+      this.setMoladHours(Math.trunc(chalakim / JewishDate.CHALAKIM_PER_HOUR));
+      chalakim -= this.getMoladHours() * JewishDate.CHALAKIM_PER_HOUR;
+      this.setMoladMinutes(Math.trunc(chalakim / JewishDate.CHALAKIM_PER_MINUTE));
+      this.setMoladChalakim(chalakim - this.moladMinutes * JewishDate.CHALAKIM_PER_MINUTE);
     }
   }
 
   /**
    * Creates a Jewish date based on a Jewish year, month and day of month.
    *
-   * @param jewishYear
-   *            the Jewish year
-   * @param jewishMonth
-   *            the Jewish month. The method expects a 1 for Nissan ... 12 for Adar and 13 for Adar II. Use the
-   *            constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any
-   *            confusion.
-   * @param jewishDayOfMonth
-   *            the Jewish day of month. If 30 is passed in for a month with only 29 days (for example {@link #IYAR},
-   *            or {@link #KISLEV} in a year that {@link #isKislevShort()}), the 29th (last valid date of the month)
-   *            will be set
-   * @throws IllegalArgumentException
-   *             if the day of month is &lt; 1 or &gt; 30, or a year of &lt; 0 is passed in.
+   * @param jewishYear the Jewish year
+   * @param jewishMonth the Jewish month. The method expects a 1 for Nissan ... 12 for Adar and 13 for Adar II. Use the constants
+   *         {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any confusion.
+   * @param jewishDayOfMonth the Jewish day of month. If 30 is passed in for a month with only 29 days (for example {@link #IYAR},
+   *         or {@link #KISLEV} in a year that {@link #isKislevShort()}), the 29th (last valid date of the month) will be set.
+   * @throws IllegalArgumentException if the day of month is &lt; 1 or &gt; 30, or a year of &lt; 0 is passed in.
    */
   /*
       public JewishDate(jewishYear: number, jewishMonth: number, jewishDayOfMonth: number) {
@@ -992,135 +850,61 @@ export class JewishDate {
   */
 
   /**
-   * A constructor that initializes the date to the {@link java.util.Date Date} parameter.
+   * A constructor that initializes the date to the {@link ZonedDateTime} parameter.
    *
-   * @param date
-   *            the <code>Date</code> to set the calendar to
-   * @throws IllegalArgumentException
-   *             if the date would fall prior to the January 1, 1 AD
+   * @param zonedDateTime the <code>ZonedDateTime</code> to set the calendar to
    */
-  /*
-      public JewishDate(date: Date) {
-          this.setDate(date);
-      }
-  */
-
-  /**
-   * A constructor that initializes the date to the {@link java.util.Calendar Calendar}parameter.
-   *
-   * @param calendar
-   *            the <code>Calendar</code> to set the calendar to
-   * @throws IllegalArgumentException
-   *             if the {@link Calendar#ERA} is {@link GregorianCalendar#BC}
-   */
-
-  /*
-      public JewishDate(calendar: GregorianCalendar) {
-          this.setDate(calendar);
-      }
-  */
-
-  /**
-   * Sets the date based on a {@link java.util.Calendar Calendar} object. Modifies the Jewish date as well.
-   *
-   * @param date
-   *            the <code>Calendar</code> to set the calendar to
-   * @throws IllegalArgumentException
-   *             if the {@link Calendar#ERA} is {@link GregorianCalendar#BC}
-   */
-  public setDate(date: DateTime): void {
-    if (date.year < 1) {
-      throw new IllegalArgumentException(`Dates with a BC era are not supported. The year ${date.year} is invalid.`);
-    }
-
-    this.gregorianMonth = date.month;
-    this.gregorianDayOfMonth = date.day;
-    this.gregorianYear = date.year;
-    this.gregorianAbsDate = JewishDate.gregorianDateToAbsDate(this.gregorianYear, this.gregorianMonth, this.gregorianDayOfMonth); // init the date
-    this.absDateToJewishDate();
-
-    this.dayOfWeek = Math.abs(this.gregorianAbsDate % 7) + 1; // set day of week
+/*
+  public JewishDate(ZonedDateTime zonedDateTime) {
+    setGregorianDate(zonedDateTime);
   }
+*/
 
   /**
-   * Sets the date based on a {@link java.util.Date Date} object. Modifies the Jewish date as well.
+   * A constructor that initializes the date to the {@link LocalDate} parameter.
    *
-   * @param date
-   *            the <code>Date</code> to set the calendar to
-   * @throws IllegalArgumentException
-   *             if the date would fall prior to the year 1 AD
+   * @param localDate the <code>LocalDate</code> to set the calendar to
    */
+/*
+  public JewishDate(LocalDate localDate) {
+    setGregorianDate(localDate);
+  }
+*/
 
+  /**
+   * Sets the date based on a {@link ZonedDateTime} object. Modifies the Jewish date as well.
+   *
+   * @param zonedDateTime the {@link ZonedDateTime} to set the calendar to
+   */
   /*
-      public setDate(date: Date): void {
-          const cal: GregorianCalendar = new GregorianCalendar();
-          cal.setTime(date);
-          this.setDate(cal);
+      public setGregorianDate(zonedDateTime: ZonedDateTime): void {
+        this.setGregorianDate(zonedDateTime.toLocalDate());
       }
   */
 
   /**
-   * Sets the Gregorian Date, and updates the Jewish date accordingly. Like the Java Calendar A value of 0 is expected
-   * for January.
+   * Sets the date based on a {@link LocalDate} object. Modifies the Jewish date as well.
    *
-   * @param year
-   *            the Gregorian year
-   * @param month
-   *            the Gregorian month. Like the Java Calendar, this class expects 0 for January
-   * @param dayOfMonth
-   *            the Gregorian day of month. If this is &gt; the number of days in the month/year, the last valid date of
-   *            the month will be set
-   * @throws IllegalArgumentException
-   *             if a year of &lt; 1, a month &lt; 0 or &gt; 11 or a day of month &lt; 1 is passed in
+   * @param localDate the <code>LocalDate</code> to set the calendar to
+   * @throws IllegalArgumentException if the date would fall prior to the year 1 AD
    */
-  public setGregorianDate(year: number, month: number, dayOfMonth: number): void {
-    JewishDate.validateGregorianDate(year, month, dayOfMonth);
-    this.setInternalGregorianDate(year, month + 1, dayOfMonth);
-  }
-
-  /**
-   * Sets the hidden internal representation of the Gregorian date , and updates the Jewish date accordingly. While
-   * public getters and setters have 0 based months matching the Java Calendar classes, This class internally
-   * represents the Gregorian month starting at 1. When this is called it will not adjust the month to match the Java
-   * Calendar classes.
-   *
-   * @param year - the year
-   * @param month - the month
-   * @param dayOfMonth - the day of month
-   */
-  private setInternalGregorianDate(year: number, month: number, dayOfMonth: number): void {
-    // make sure date is a valid date for the given month, if not, set to last day of month
-    if (dayOfMonth > JewishDate.getLastDayOfGregorianMonth(month, year)) {
-      dayOfMonth = JewishDate.getLastDayOfGregorianMonth(month, year);
-    }
-    // init month, date, year
-    this.gregorianMonth = month;
-    this.gregorianDayOfMonth = dayOfMonth;
-    this.gregorianYear = year;
-
-    this.gregorianAbsDate = JewishDate.gregorianDateToAbsDate(this.gregorianYear, this.gregorianMonth, this.gregorianDayOfMonth); // init date
-    this.absDateToJewishDate();
-
-    this.dayOfWeek = Math.abs(this.gregorianAbsDate % 7) + 1; // set day of week
+  public setGregorianDate(localDate: DateTime): void {
+    const absDate: number = JewishDate.gregorianDateToAbsDate(localDate.year, localDate.month, localDate.day);
+    this.setAbsDate(absDate); // convert to Jewish date
   }
 
   /**
    * Sets the Jewish Date and updates the Gregorian date accordingly.
    *
-   * @param year
-   *            the Jewish year. The year can't be negative
-   * @param month
-   *            the Jewish month starting with Nissan. A value of 1 is expected for Nissan ... 12 for Adar and 13 for
-   *            Adar II. Use the constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar
-   *            II) to avoid any confusion.
-   * @param dayOfMonth
-   *            the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
-   *            has 29 days, the day will be set as 29.
-   * @throws IllegalArgumentException
-   *             if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12 (or 13 on a
-   *             leap year) or the day of month is &lt; 1 or &gt; 30 is passed in
+   * @param year the Jewish year. The year can't be negative
+   * @param month the Jewish month starting with Nissan. A value of 1 is expected for Nissan ... 12 for Adar and 13 for Adar II.
+   *         Use the constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any
+   *         confusion.
+   * @param dayOfMonth the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
+   *         has 29 days, the day will be set as 29.
+   * @throws IllegalArgumentException if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12
+   *         (or 13 on a leap year) or the day of month is &lt; 1 or &gt; 30 is passed in
    */
-
   /*
       public setJewishDate(year: number, month: number, dayOfMonth: number): void {
           this.setJewishDate(year, month, dayOfMonth, 0, 0, 0);
@@ -1130,72 +914,58 @@ export class JewishDate {
   /**
    * Sets the Jewish Date and updates the Gregorian date accordingly.
    *
-   * @param year
-   *            the Jewish year. The year can't be negative
-   * @param month
-   *            the Jewish month starting with Nissan. A value of 1 is expected for Nissan ... 12 for Adar and 13 for
-   *            Adar II. Use the constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar
-   *            II) to avoid any confusion.
-   * @param dayOfMonth
-   *            the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
-   *            has 29 days, the day will be set as 29.
+   * @param year the Jewish year. The year can't be negative
+   * @param month the Jewish month starting with Nissan. A value of 1 is expected for Nissan ... 12 for Adar and 13 for Adar II.
+   *         Use the constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any
+   *         confusion.
+   * @param dayOfMonth the Jewish day of month. valid values are 1-30. If the day of month is set to 30 for a month that only
+   *         has 29 days, the day will be set as 29.
+   * @param hours the hour of the day. Used for <em>molad</em> calculations
+   * @param minutes the minutes. Used for <em>molad</em> calculations
+   * @param chalakim the <em>chalakim</em> / parts. Used for <em>molad</em> calculations. The <em>chalakim</em> should not exceed
+   *         17. Minutes should be used for larger numbers.
    *
-   * @param hours
-   *            the hour of the day. Used for <em>molad</em> calculations
-   * @param minutes
-   *            the minutes. Used for <em>molad</em> calculations
-   * @param chalakim
-   *            the <em>chalakim</em> / parts. Used for <em>molad</em> calculations. The <em>chalakim</em> should not
-   *            exceed 17. Minutes should be used for larger numbers.
-   *
-   * @throws IllegalArgumentException
-   *             if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12 (or 13 on a leap year), the day
-   *             of month is &lt; 1 or &gt; 30, an hour &lt; 0 or &gt; 23, a minute &lt; 0 &gt; 59 or <em>chalakim</em> &lt; 0 &gt; 17. For
-   *             larger a larger number of <em>chalakim</em> such as 793 (<em>TaShTzaG</em>) break the <em>chalakim</em> into minutes (18
-   *             <em>chalakim</em> per minutes, so it would be 44 minutes and 1 <em>chelek</em> in the case of 793 (<em>TaShTzaG</em>).
+   * @throws IllegalArgumentException if a Jewish date earlier than 18 Teves, 3761 (1/1/1 Gregorian), a month &lt; 1 or &gt; 12 (or
+   *         13 on a leap year), the day of month is &lt; 1 or &gt; 30, an hour &lt; 0 or &gt; 23, a minute &lt; 0 &gt; 59 or
+   *         <em>chalakim</em> &lt; 0 &gt; 17. For larger a larger number of <em>chalakim</em> such as 793 (<em>TaShTzaG</em>)
+   *         break the <em>chalakim</em> into minutes (18 <em>chalakim</em> per minutes, so it would be 44 minutes and 1
+   *         <em>chelek</em> in the case of 793 (<em>TaShTzaG</em>).
    */
   public setJewishDate(year: number, month: number, dayOfMonth: number, hours: number, minutes: number, chalakim: number): void;
   public setJewishDate(year: number, month: number, dayOfMonth: number): void;
-  public setJewishDate(year: number, month: number, dayOfMonth: number, hours: number = 0, minutes: number = 0, chalakim: number = 0): void {
+  public setJewishDate(year: number, month: number, dayOfMonth: number, hours: number = this.getMoladHours(),
+                       minutes: number = this.getMoladMinutes(), chalakim: number = this.getMoladChalakim()): void {
     JewishDate.validateJewishDate(year, month, dayOfMonth, hours, minutes, chalakim);
 
-    // if 30 is passed for a month that only has 29 days (for example by rolling the month from a month that had 30
-    // days to a month that only has 29) set the date to 29th
-    if (dayOfMonth > JewishDate.getDaysInJewishMonth(month, year)) {
-      dayOfMonth = JewishDate.getDaysInJewishMonth(month, year);
-    }
-
+    this.jewishYear = year;
     this.jewishMonth = month;
     this.jewishDay = dayOfMonth;
-    this.jewishYear = year;
     this.moladHours = hours;
     this.moladMinutes = minutes;
     this.moladChalakim = chalakim;
 
     this.gregorianAbsDate = JewishDate.jewishDateToAbsDate(this.jewishYear, this.jewishMonth, this.jewishDay); // reset Gregorian date
-    this.absDateToDate(this.gregorianAbsDate);
 
     this.dayOfWeek = Math.abs(this.gregorianAbsDate % 7) + 1; // reset day of week
   }
 
   /**
-   * Returns this object's date as a {@link java.util.Calendar} object.
+   * Returns this object's date as a {@link LocalDate} object.
    *
-   * @return The {@link java.util.Calendar}
+   * <em>Note:</em> Luxon has no zoneless <code>LocalDate</code> equivalent, so the date is returned as a UTC
+   * {@link DateTime} at midnight. Only the year, month and day are meaningful.
+   *
+   * @return The {@link LocalDate}
    */
-  public getDate(): DateTime {
-    return DateTime.fromObject({
-      year: this.gregorianYear,
-      month: this.gregorianMonth,
-      day: this.gregorianDayOfMonth,
-    });
+  public getLocalDate(): DateTime {
+    return JewishDate.absDateToDate(this.getAbsDate());
   }
 
   /**
    * Resets this date to the current system date.
    */
   public resetDate(): void {
-    this.setDate(DateTime.local());
+    this.setGregorianDate(DateTime.local());
   }
 
   /**
@@ -1208,181 +978,169 @@ export class JewishDate {
    * @see HebrewDateFormatter#format(JewishDate)
    */
   public toString(): string {
-    const transliteratedMonths: string[] = ['Nissan', 'Iyar', 'Sivan', 'Tammuz', 'Av', 'Elul', 'Tishrei', 'Cheshvan',
-      'Kislev', 'Teves', 'Shevat', 'Adar', 'Adar II', 'Adar I'];
-
     let formattedMonth: string;
     if (this.isJewishLeapYear() && this.jewishMonth === JewishDate.ADAR) {
-      formattedMonth = transliteratedMonths[13]; // return Adar I, not Adar in a leap year
+      formattedMonth = TRANSLITERATED_MONTHS[13]!; // return Adar I, not Adar in a leap year
     } else {
-      formattedMonth = transliteratedMonths[this.jewishMonth - 1];
+      formattedMonth = TRANSLITERATED_MONTHS[this.jewishMonth - 1]!;
     }
 
     return `${this.getJewishDayOfMonth()} ${formattedMonth}, ${this.getJewishYear()}`;
   }
 
   /**
-   * Rolls the date, month or year forward by the amount passed in. It modifies both the Gregorian and Jewish dates
-   * accordingly. If manipulation beyond the fields supported here is required, use the {@link Calendar} class
-   * {@link Calendar#add(int, int)} or {@link Calendar#roll(int, int)} methods in the following manner.
-   *
-   * <pre>
-   * <code>
-   *     Calendar cal = jewishDate.getTime(); // get a java.util.Calendar representation of the JewishDate
-   *     cal.add(Calendar.MONTH, 3); // add 3 Gregorian months
-   *     jewishDate.setDate(cal); // set the updated calendar back to this class
-   * </code>
-   * </pre>
-   *
-   * @param field the calendar field to be forwarded. The must be {@link Calendar#DATE}, {@link Calendar#MONTH} or {@link Calendar#YEAR}
-   * @param amount the positive amount to move forward
-   * @throws IllegalArgumentException if the field is anything besides {@link Calendar#DATE}, {@link Calendar#MONTH}
-   * or {@link Calendar#YEAR} or if the amount is less than 1
-   *
-   * @see #back()
-   * @see Calendar#add(int, int)
-   * @see Calendar#roll(int, int)
+   * Subtracts the number of days passed in from the currently set date.
+   * @param days the number of days to subtract.
+   * @see plusDays(int)
    */
-  public forward(field: number, amount: number): void {
-    if (field !== Calendar.DATE && field !== Calendar.MONTH && field !== Calendar.YEAR) {
-      throw new IllegalArgumentException('Unsupported field was passed to Forward. Only Calendar.DATE, Calendar.MONTH or Calendar.YEAR are supported.');
+  public minusDays(days: number): void {
+    if (days < 1) {
+      throw new IllegalArgumentException('The number of days to subtract must be greater than zero.');
     }
-    if (amount < 1) {
-      throw new IllegalArgumentException('JewishDate.forward() does not support amounts less than 1. See JewishDate.back()');
-    }
-    if (field === Calendar.DATE) {
-      // Change Gregorian date
-      for (let i = 0; i < amount; i++) {
-        if (this.gregorianDayOfMonth === JewishDate.getLastDayOfGregorianMonth(this.gregorianMonth, this.gregorianYear)) {
-          this.gregorianDayOfMonth = 1;
-
-          // if last day of year
-          if (this.gregorianMonth === 12) {
-            this.gregorianYear++;
-            this.gregorianMonth = 1;
-          } else {
-            this.gregorianMonth++;
-          }
-        } else {
-          // if not last day of month
-          this.gregorianDayOfMonth++;
-        }
-
-        // Change the Jewish Date
-        if (this.jewishDay === this.getDaysInJewishMonth()) {
-          // if it last day of elul (i.e. last day of Jewish year)
-          if (this.jewishMonth === JewishDate.ELUL) {
-            this.jewishYear++;
-            this.jewishMonth++;
-            this.jewishDay = 1;
-          } else if (this.jewishMonth === JewishDate.getLastMonthOfJewishYear(this.jewishYear)) {
-            // if it is the last day of Adar, or Adar II as case may be
-            this.jewishMonth = JewishDate.NISSAN;
-            this.jewishDay = 1;
-          } else {
-            this.jewishMonth++;
-            this.jewishDay = 1;
-          }
-        } else {
-          // if not last date of month
-          this.jewishDay++;
-        }
-
-        if (this.dayOfWeek === Calendar.SATURDAY) {
-          // if last day of week, loop back to Sunday
-          this.dayOfWeek = 1;
-        } else {
-          this.dayOfWeek++;
-        }
-
-        // increment the absolute date
-        this.gregorianAbsDate++;
-      }
-    } else if (field === Calendar.MONTH) {
-      this.forwardJewishMonth(amount);
-    } else if (field === Calendar.YEAR) {
-      this.setJewishYear(this.getJewishYear() + amount);
-    }
+    this.setAbsDate(this.getAbsDate() - days);
   }
 
   /**
-   * Forward the Jewish date by the number of months passed in.
-   * FIXME: Deal with forwarding a date such as 30 Nissan by a month. 30 Iyar does not exist. This should be dealt with similar to
-   * the way that the Java Calendar behaves (not that simple since there is a difference between add() or roll().
-   *
-   * @throws IllegalArgumentException if the amount is less than 1
-   * @param amount the number of months to roll the month forward
+   * Add the number of days passed in to the currently set date.
+   * @param days the number of days to add.
+   * @see minusDays(int)
    */
-  private forwardJewishMonth(amount: number): void {
-    if (amount < 1) {
-      throw new IllegalArgumentException('the amount of months to forward has to be greater than zero.');
+  public plusDays(days: number): void {
+    if (days < 1) {
+      throw new IllegalArgumentException('The number of days to add must be greater than zero. Use minusDays(int) to subtract days.');
     }
-    for (let i = 0; i < amount; i++) {
-      if (this.getJewishMonth() === JewishDate.ELUL) {
-        this.setJewishMonth(JewishDate.TISHREI);
-        this.setJewishYear(this.getJewishYear() + 1);
-      } else if ((!this.isJewishLeapYear() && this.getJewishMonth() === JewishDate.ADAR)
-        || (this.isJewishLeapYear() && this.getJewishMonth() === JewishDate.ADAR_II)) {
-        this.setJewishMonth(JewishDate.NISSAN);
-      } else {
-        this.setJewishMonth(this.getJewishMonth() + 1);
-      }
-    }
+    this.setAbsDate(this.getAbsDate() + days);
   }
 
   /**
-   * Rolls the date back by 1 day. It modifies both the Gregorian and Jewish dates accordingly. The API does not
-   * currently offer the ability to forward more than one day at a time, or to forward by month or year. If such
-   * manipulation is required use the {@link Calendar} class {@link Calendar#add(int, int)} or
-   * {@link Calendar#roll(int, int)} methods in the following manner.
-   *
-   * <pre>
-   * <code>
-   *     Calendar cal = jewishDate.getTime(); // get a java.util.Calendar representation of the JewishDate
-   *     cal.add(Calendar.MONTH, -3); // subtract 3 Gregorian months
-   *     jewishDate.setDate(cal); // set the updated calendar back to this class
-   * </code>
-   * </pre>
-   *
-   * @see #back()
-   * @see Calendar#add(int, int)
-   * @see Calendar#roll(int, int)
+   * Add the number of months passed in to the currently set date. If the day of the month prior to addition is the 30th, and
+   * the target month only has 29 days, the date will be clamped to the 29th.
+   * @param months the number of months to add.
+   * @see minusMonths(int)
    */
-  public back(): void {
-    // Change Gregorian date
-    if (this.gregorianDayOfMonth === 1) { // if first day of month
-      if (this.gregorianMonth === 1) { // if first day of year
-        this.gregorianMonth = 12;
-        this.gregorianYear--;
-      } else {
-        this.gregorianMonth--;
-      }
-      // change to last day of previous month
-      this.gregorianDayOfMonth = JewishDate.getLastDayOfGregorianMonth(this.gregorianMonth, this.gregorianYear);
-    } else {
-      this.gregorianDayOfMonth--;
+  public plusMonths(months: number): void {
+    if (months < 1) {
+      throw new IllegalArgumentException('The number of months to add must be greater than zero. Use minusMonths(int) to subtract months.');
     }
-    // change Jewish date
-    if (this.jewishDay === 1) { // if first day of the Jewish month
-      if (this.jewishMonth === JewishDate.NISSAN) {
-        this.jewishMonth = JewishDate.getLastMonthOfJewishYear(this.jewishYear);
-      } else if (this.jewishMonth === JewishDate.TISHREI) { // if Rosh Hashana
-        this.jewishYear--;
-        this.jewishMonth--;
+    let year: number = this.getJewishYear();
+    let month: number = this.getJewishMonth();
+    for (let i: number = 0; i < months; i++) {
+      if (month === JewishDate.ELUL) {
+        month = JewishDate.TISHREI;
+        year++;
+      } else if ((!JewishDate.isJewishLeapYear(year) && month === JewishDate.ADAR)
+        || (JewishDate.isJewishLeapYear(year) && month === JewishDate.ADAR_II)) {
+        month = JewishDate.NISSAN;
       } else {
-        this.jewishMonth--;
+        month++;
       }
-      this.jewishDay = this.getDaysInJewishMonth();
-    } else {
-      this.jewishDay--;
+    }
+    const day: number = Math.min(this.getJewishDayOfMonth(), JewishDate.getDaysInJewishMonth(year, month));
+    this.setJewishDate(year, month, day);
+  }
+
+  /**
+   * Subtracts the number of months passed in to the currently set date. If the day of the month prior to subtraction
+   * is the 30th, and the target month only has 29 days, the date will be clamped to the 29th.
+   * @param months the number of months to subtract.
+   * @see plusMonths(int)
+   */
+  public minusMonths(months: number): void {
+    if (months < 1) {
+      throw new IllegalArgumentException('The number of months to subtract must be greater than zero.');
     }
 
-    if (this.dayOfWeek === Calendar.SUNDAY) { // if first day of week, loop back to Saturday
-      this.dayOfWeek = 7;
-    } else {
-      this.dayOfWeek--;
+    let year: number = this.getJewishYear();
+    let month: number = this.getJewishMonth();
+    for (let i: number = 0; i < months; i++) {
+      if (month === JewishDate.TISHREI) {
+        month = JewishDate.ELUL;
+        year--;
+      } else if (month === JewishDate.NISSAN) {
+        month = JewishDate.getLastMonthOfJewishYear(year);
+      } else if (!JewishDate.isJewishLeapYear(year) && month === JewishDate.ADAR) {
+        month = JewishDate.SHEVAT;
+      } else {
+        month--;
+      }
     }
-    this.gregorianAbsDate--; // change the absolute date
+    const day: number = Math.min(this.getJewishDayOfMonth(), JewishDate.getDaysInJewishMonth(year, month));
+    this.setJewishDate(year, month, day);
+  }
+
+  /**
+   * Add the number of years passed in to the currently set date. If the current month is Adar on a non-leap year,
+   * and the year after the addition will be a leap year, passing <code>true</code> to the useAdarAlephForLeapYear
+   * parameter will set the month to Adar I, and passing <code>false</code> will forward it to Adar II. The
+   * useAdarAlephForLeapYear will be ignored if the month is not Adar. If the current year is a leap year and it is
+   * currently Adar I or Adar II and the year it is being increased to is also a leap year, the same Adar will be used.
+   * If it is being increased to a non-leap year, the month will be set to Adar. It is important to keep in mind when
+   * calculating <em>yahrzits</em> that are on the 30th and the target year only has 29 days, that the date will be set
+   * to the 29th, something that may nt be desirable.
+   * @param years the number of years to add
+   * @param useAdarAlephForLeapYear if set to true and the current month is Adar on a non-leap year and it is being moved
+   *         forward to a leap year, it will be set to Adar I, and if set to false it will set to Adar II. This will be ignored if
+   *         the month is not set to Adar.
+   * @see minusYears(int, boolean)
+   */
+  public plusYears(years: number, useAdarAlephForLeapYear: boolean): void {
+    if (years < 1) {
+      throw new IllegalArgumentException('The number of years to add has to be greater than zero. Use minusYears(int, boolean) to subtract years.');
+    }
+
+    const targetYear: number = this.getJewishYear() + years;
+    // If we are in the month of Adar in a non-leap year and we are skipping
+    // to a year that is a leap year, we will use useAdarAlephForLeapYear to
+    // decide which month to skip to.
+    let month: number;
+    if (this.getJewishMonth() === JewishDate.ADAR && !JewishDate.isJewishLeapYear(this.getJewishYear())
+      && JewishDate.isJewishLeapYear(targetYear)) {
+      month = useAdarAlephForLeapYear ? JewishDate.ADAR : JewishDate.ADAR_II;
+    } else {
+      // If we are in JewishDate.ADAR_II, this will clamp the month to 12 (JewishDate.ADAR)
+      month = Math.min(this.getJewishMonth(), JewishDate.getLastMonthOfJewishYear(targetYear));
+    }
+    // Clamp to final day of the month
+    const day: number = Math.min(this.getJewishDayOfMonth(), JewishDate.getDaysInJewishMonth(targetYear, month));
+    this.setJewishDate(targetYear, month, day);
+  }
+
+  /**
+   * Subtract the number of years passed in to the currently set date. If the current month is Adar on a non-leap year,
+   * and the year after the subtraction will be a leap year, passing <code>true</code> to the useAdarAlephForLeapYear
+   * parameter will set the month to Adar I, and passing <code>false</code> will set it to Adar II. The
+   * useAdarAlephForLeapYear will be ignored if the current month is not Adar on a non-leap year. If the current year
+   * is a leap year and it is currently Adar I or Adar II and the year it is being decreased to is also a leap year,
+   * the same Adar will be used. If it is being decreased to a non-leap year, the month will be set to Adar.
+   * @param years the number of years to subtract
+   * @param useAdarAlephForLeapYear if set to true and the current month is Adar on a non-leap year and it is being
+   *         subtracted to a leap year, it will be set to Adar I, and if set to false it will set to Adar II. This will
+   *         be ignored if the month is not set to Adar.
+   * @see plusYears(int, boolean)
+   */
+  public minusYears(years: number, useAdarAlephForLeapYear: boolean): void {
+    if (years < 1) {
+      throw new IllegalArgumentException('The number of years to subtract has to be greater than zero.');
+    }
+
+    const targetYear: number = this.getJewishYear() - years;
+    // If we are in the month of Adar in a non-leap year and we are skipping
+    // to a year that is a leap year, we will use useAdarAlephInYear do
+    // decide which month to skip to.
+    let month: number;
+    if (this.getJewishMonth() === JewishDate.ADAR && !JewishDate.isJewishLeapYear(this.getJewishYear()) && JewishDate.isJewishLeapYear(targetYear)) {
+      if (useAdarAlephForLeapYear) {
+        month = JewishDate.ADAR;
+      } else {
+        month = JewishDate.ADAR_II;
+      }
+    } else {
+      // If we are in JewishDate.ADAR_II, this will clamp the month to 12 (JewishDate.ADAR)
+      month = Math.min(this.getJewishMonth(), JewishDate.getLastMonthOfJewishYear(targetYear));
+    }
+    // Clamp to final day of the month
+    const day: number = Math.min(this.getJewishDayOfMonth(), JewishDate.getDaysInJewishMonth(targetYear, month));
+    this.setJewishDate(targetYear, month, day);
   }
 
   /**
@@ -1393,7 +1151,7 @@ export class JewishDate {
     if (this === object as JewishDate) {
       return true;
     }
-    if (!(object instanceof JewishDate)) {
+    if (object == null || this.constructor !== object.constructor) {
       return false;
     }
     const jewishDate: JewishDate = object as JewishDate;
@@ -1407,33 +1165,6 @@ export class JewishDate {
    */
   public compareTo(jewishDate: JewishDate): number {
     return IntegerUtils.compare(this.gregorianAbsDate, jewishDate.getAbsDate());
-  }
-
-  /**
-   * Returns the Gregorian month (between 0-11).
-   *
-   * @return the Gregorian month (between 0-11). Like the java.util.Calendar, months are 0 based.
-   */
-  public getGregorianMonth(): number {
-    return this.gregorianMonth - 1;
-  }
-
-  /**
-   * Returns the Gregorian day of the month.
-   *
-   * @return the Gregorian day of the mont
-   */
-  public getGregorianDayOfMonth(): number {
-    return this.gregorianDayOfMonth;
-  }
-
-  /**
-   * Returns the Gregorian year.
-   *
-   * @return the Gregorian year
-   */
-  public getGregorianYear(): number {
-    return this.gregorianYear;
   }
 
   /**
@@ -1475,81 +1206,41 @@ export class JewishDate {
   }
 
   /**
-   * Sets the Gregorian month.
-   *
-   * @param month
-   *            the Gregorian month
-   *
-   * @throws IllegalArgumentException
-   *             if a month &lt; 0 or &gt; 11 is passed in
-   */
-  public setGregorianMonth(month: number): void {
-    JewishDate.validateGregorianMonth(month);
-    this.setInternalGregorianDate(this.gregorianYear, month + 1, this.gregorianDayOfMonth);
-  }
-
-  /**
-   * sets the Gregorian year.
-   *
-   * @param year
-   *            the Gregorian year.
-   * @throws IllegalArgumentException
-   *             if a year of &lt; 1 is passed in
-   */
-  public setGregorianYear(year: number): void {
-    JewishDate.validateGregorianYear(year);
-    this.setInternalGregorianDate(year, this.gregorianMonth, this.gregorianDayOfMonth);
-  }
-
-  /**
-   * sets the Gregorian Day of month.
-   *
-   * @param dayOfMonth
-   *            the Gregorian Day of month.
-   * @throws IllegalArgumentException
-   *             if the day of month of &lt; 1 is passed in
-   */
-  public setGregorianDayOfMonth(dayOfMonth: number): void {
-    JewishDate.validateGregorianDayOfMonth(dayOfMonth);
-    this.setInternalGregorianDate(this.gregorianYear, this.gregorianMonth, dayOfMonth);
-  }
-
-  /**
-   * sets the Jewish month.
-   *
-   * @param month
-   *            the Jewish month from 1 to 12 (or 13 years in a leap year). The month count starts with 1 for Nissan
-   *            and goes to 13 for Adar II
-   * @throws IllegalArgumentException
-   *             if a month &lt; 1 or &gt; 12 (or 13 on a leap year) is passed in
+   * Setter for the Jewish month that is passed in. If the day of month is currently the 30th and the month is being set to
+   * a month that only has 29 days, the day of month will be <a href="https://en.wikipedia.org/wiki/Clamp_(function)"
+   * >clamped</a> to the 29th of the month.
+   * @param month the month to be set
    */
   public setJewishMonth(month: number): void {
-    this.setJewishDate(this.jewishYear, month, this.jewishDay);
+    const year: number = this.getJewishYear();
+    const day: number = Math.min(JewishDate.getDaysInJewishMonth(year, month), this.getJewishDayOfMonth());
+    this.setJewishDate(year, month, day);
   }
 
   /**
-   * sets the Jewish year.
+   * Setter for the Jewish year of the passed in that will <a href="https://en.wikipedia.org/wiki/Clamp_(function)"
+   * >clamp</a> the day to the month to the lesser of the current day and the max number of days in the month (if set
+   * to the 30th).
    *
-   * @param year
-   *            the Jewish year
-   * @throws IllegalArgumentException
-   *             if a year of &lt; 3761 is passed in. The same will happen if the year is 3761 and the month and day
-   *             previously set are &lt; 18 Teves (prior to Jan 1, 1 AD)
+   * Note that if you are using this for a yahrzeit (or any other reason)on the 30th of the month that will not always have
+   * 30 days, such as {@link #CHESHVAN} or {@link #KISLEV} or {@link #ADAR ADAR I} on a leap year and the next year is a
+   * non-leap year, you must clone your date or once it is set to the 29th, the next time you forward it to a year that has
+   * 30 days, the calendar will incorrectly be forwarded a year from the 29th to the 29th and not the 30th that you may expect.
+   * @param year teh year to set.
    */
   public setJewishYear(year: number): void {
-    this.setJewishDate(year, this.jewishMonth, this.jewishDay);
+    const month: number = Math.min(this.getJewishMonth(), JewishDate.getLastMonthOfJewishYear(year));
+    const day: number = Math.min(this.getJewishDayOfMonth(), JewishDate.getDaysInJewishMonth(year, month));
+    this.setJewishDate(year, month, day);
   }
 
   /**
-   * sets the Jewish day of month.
-   *
-   * @param dayOfMonth
-   *            the Jewish day of month
-   * @throws IllegalArgumentException
-   *             if the day of month is &lt; 1 or &gt; 30 is passed in
+   * Setter for the Jewish day of the month that will be <a href="https://en.wikipedia.org/wiki/Clamp_(function)"
+   * >clamped</a> to the lesser of the number passed in or the max number of days in the month.
+   * @param dayOfMonth the day of the month to set the date to.
    */
   public setJewishDayOfMonth(dayOfMonth: number): void {
-    this.setJewishDate(this.jewishYear, this.jewishMonth, dayOfMonth);
+    this.setJewishDate(this.getJewishYear(), this.getJewishMonth(), dayOfMonth);
   }
 
   /**
@@ -1558,10 +1249,13 @@ export class JewishDate {
    * @see Object#clone()
    */
   public clone(): JewishDate {
-    const clone: JewishDate = new JewishDate(this.jewishYear, this.jewishMonth, this.jewishDay);
-    clone.setMoladHours(this.moladHours);
-    clone.setMoladMinutes(this.moladMinutes);
-    clone.setMoladChalakim(this.moladChalakim);
+    // Mirrors Java's Object#clone(): a shallow field copy that preserves the runtime class, so that cloning a
+    // subclass (such as JewishCalendar) returns an instance of that subclass along with its own state.
+    const clone: JewishDate = Object.assign(Object.create(Object.getPrototypeOf(this)) as JewishDate, this);
+    clone.setAbsDate(this.getAbsDate());
+    clone.setMoladHours(this.getMoladHours());
+    clone.setMoladMinutes(this.getMoladMinutes());
+    clone.setMoladChalakim(this.getMoladChalakim());
 
     return clone;
   }

@@ -17,7 +17,6 @@ export class GeoLocation {
    * The latitude, for example 40.096 for Lakewood, NJ.
    * @see #getLatitude()
    * @see #setLatitude(double)
-   * @see #setLatitude(int, int, double, String)
    */
   private latitude!: number;
 
@@ -25,7 +24,6 @@ export class GeoLocation {
    * The longitude, for example -74.222 for Lakewood, NJ.
    * @see #getLongitude()
    * @see #setLongitude(double)
-   * @see #setLongitude(int, int, double, String)
    */
   private longitude!: number;
 
@@ -38,10 +36,10 @@ export class GeoLocation {
 
   /**
    * The location's time zone.
-   * @see #getTimeZone()
+   * @see #getZoneId()
    * @see #setTimeZone(TimeZone)
    */
-  private timeZoneId!: string;
+  private zoneId!: string;
 
   /**
    * The elevation in Meters <b>above</b> sea level.
@@ -85,11 +83,10 @@ export class GeoLocation {
   }
 
   /**
-   * Method to set the elevation in Meters <b>above </b> sea level.
+   * Method to set the elevation in Meters <b>above</b> sea level.
    *
-   * @param elevation
-   *            The elevation to set in Meters. An IllegalArgumentException will be thrown if the value is a negative,
-   *            {@link java.lang.Double#isNaN(double) NaN}  or {@link java.lang.Double#isInfinite(double) infinite}.
+   * @param elevation The elevation to set in Meters. An IllegalArgumentException will be thrown if the value is a negative,
+   *         {@link java.lang.Double#isNaN(double)}  or {@link java.lang.Double#isInfinite(double)}.
    */
   public setElevation(elevation: number): void {
     if (elevation < 0) {
@@ -104,65 +101,57 @@ export class GeoLocation {
   /**
    * GeoLocation constructor with parameters for all required fields.
    *
-   * @param name
-   *            The location name for display, for example "Lakewood, NJ".
-   * @param latitude
-   *            the latitude as a <code>double</code>, for example 40.096 for Lakewood, NJ.
-   *            <b>Note:</b> For latitudes south of the equator, a negative value should be used.
-   * @param longitude
-   *            the longitude as a <code>double</code>, for example -74.222 for Lakewood, NJ. <b>Note:</b> For longitudes
-   *            east of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich),
-   *            a negative value should be used.
-   * @param timeZone
-   *            the <code>TimeZone</code> for the location.
+   * @param name The location name for display, for example "Lakewood, NJ".
+   * @param latitude the latitude as a {@code double}, for example 40.096 for Lakewood, NJ. <b>Note:</b> For latitudes south of
+   *         the equator, a negative value should be used.
+   * @param longitude the longitude as a {@code double}, for example -74.222 for Lakewood, NJ. <b>Note:</b> For longitudes west
+   *         of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich), a negative value should
+   *         be used.
+   * @param zoneId the {@code ZoneId} for the location.
    */
-
   /*
-      public GeoLocation(String name, double latitude, double longitude, TimeZone timeZone) {
-          this(name, latitude, longitude, 0, timeZone);
+      public GeoLocation(String name, double latitude, double longitude, TimeZone zoneId) {
+          this(name, latitude, longitude, 0, zoneId);
       }
   */
 
   /**
    * GeoLocation constructor with parameters for all required fields.
    *
-   * @param name
-   *            The location name for display, for example "Lakewood, NJ".
-   * @param latitude
-   *            the latitude as a <code>double</code>, for example 40.096 for Lakewood, NJ.
-   *            <b>Note:</b> For latitudes south of the equator, a negative value should be used.
-   * @param longitude
-   *            double the longitude as a <code>double</code>, for example -74.222 for Lakewood, NJ.
-   *            <b>Note:</b> For longitudes east of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime
-   *            Meridian</a> (Greenwich), a negative value should be used.
-   * @param elevation
-   *            the elevation above sea level in Meters.
-   * @param timeZoneId
-   *            the <code>TimeZone</code> for the location.
+   * @param name The location name for display, for example "Lakewood, NJ".
+   * @param latitude the latitude as a {@code double}, for example 40.096 for Lakewood, NJ. <b>Note:</b> For latitudes south of
+   *         the equator, a negative value should be used.
+   * @param longitude the longitude as a {@code double}, for example -74.222 for Lakewood, NJ. <b>Note:</b> For longitudes west
+   *         of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich), a negative value should
+   *         be used.
+   * @param elevation the elevation above sea level in Meters.
+   * @param zoneId the {@code ZoneId} for the location.
    */
-  constructor(name: string | null, latitude: number, longitude: number, elevation: number, timeZoneId?: string)
-  constructor(name: string | null, latitude: number, longitude: number, timeZoneId: string)
-  constructor()
+  constructor(name: string | null, latitude: number, longitude: number, elevation: number, zoneId?: string);
+  constructor(name: string | null, latitude: number, longitude: number, zoneId: string);
+  constructor();
   constructor(name: string | null = 'Greenwich, England', latitude: number = 51.4772,
-              longitude: number = 0, elevationOrTimeZoneId?: number | string, timeZoneId?: string) {
+              longitude: number = 0, elevationOrZoneId?: number | string, zoneId?: string) {
     let elevation: number = 0;
-    if (timeZoneId) {
-      elevation = elevationOrTimeZoneId as number;
-    } else {
-      timeZoneId = elevationOrTimeZoneId as string;
-    }
+    let _zoneId: string = 'GMT';
+    if (zoneId) {
+      elevation = elevationOrZoneId as number;
+      _zoneId = zoneId;
+    } else if (elevationOrZoneId !== undefined) {
+      _zoneId = elevationOrZoneId as string;
+    } // else: no zone supplied (default constructor) — keep the GMT default
 
     this.setLocationName(name);
     this.setLatitude(latitude);
     this.setLongitude(longitude);
     this.setElevation(elevation);
-    this.setTimeZone(timeZoneId);
+    this.setZoneId(_zoneId);
   }
 
   /**
-   * Default GeoLocation constructor will set location to the Prime Meridian at Greenwich, England and a TimeZone of
-   * GMT. The longitude will be set to 0 and the latitude will be 51.4772 to match the location of the <a
-   * href="https://www.rog.nmm.ac.uk">Royal Observatory, Greenwich </a>. No daylight savings time will be used.
+   * Default GeoLocation constructor will set location to the Prime Meridian at Greenwich, England and a {@code ZoneId}
+   * of GMT. The longitude will be set to 0 and the latitude will be 51.4772 to match the location of the <a
+   * href="https://www.rmg.co.uk/royal-observatory">Royal Observatory, Greenwich</a>. No daylight savings time will be used.
    */
   /*
       public GeoLocation() {
@@ -174,69 +163,24 @@ export class GeoLocation {
   */
 
   /**
-   * Method to set the latitude as a <code>double</code>, for example 40.096 for Lakewood, NJ.
+   * Method to set the latitude as a {@code double}, for example 40.096 for Lakewood, NJ.
    *
-   * @param latitude
-   *            The degrees of latitude to set. The values should be between -90&deg; and 90&deg;. For example 40.096
-   *            would be used for Lakewood, NJ. <b>Note:</b> For latitudes south of the equator, a negative value
-   *            should be used. An IllegalArgumentException will be thrown if the value exceeds the limits.
+   * @param latitude The degrees of latitude to set. The values should be between -90° and 90°. For example 40.096 would be
+   *         used for Lakewood, NJ. <b>Note:</b> For latitudes south of the equator, a negative value should be used. An
+   *         IllegalArgumentException will be thrown if the value exceeds the limits.
+   * @throws IllegalArgumentException if the latitude is not between -90 and 90.
    */
-
-  /*
-      public setLatitude(latitude: number): void {
-          if (latitude > 90 || latitude < -90 || Number.isNaN(latitude)) {
-              throw new IllegalArgumentException("Latitude must be between -90 and  90");
-          }
-          this.latitude = latitude;
-      }
-  */
-
-  /**
-   * Method to set the latitude in degrees, minutes and seconds. For example, set the degrees to 40, minutes to 5,
-   * seconds to 45.6 and direction to "N" for Lakewood, NJ.
-   *
-   * @param degrees
-   *            The degrees of latitude to set between 0&deg; and 90&deg;, for example 40 would be used for Lakewood, NJ.
-   *            An IllegalArgumentException will be thrown if the value exceeds the limit.
-   * @param minutes
-   *            <a href="https://en.wikipedia.org/wiki/Minute_of_arc#Cartography">minutes of arc</a>, for example 5
-   *            would be used for Lakewood, NJ.
-   * @param seconds
-   *            <a href="https://en.wikipedia.org/wiki/Minute_of_arc#Cartography">seconds of arc</a>, for example 45.6
-   *             would be used for Lakewood, NJ.
-   * @param direction
-   *            "N" for north and "S" for south,  for example "N" would be used for Lakewood, NJ. An
-   *            IllegalArgumentException will be thrown if the value is not "S" or "N".
-   */
-  public setLatitude(degrees: number, minutes: number, seconds: number, direction: 'N' | 'S'): void;
-  public setLatitude(latitude: number): void;
-  public setLatitude(degreesOrLatitude: number, minutes?: number, seconds?: number, direction?: 'N' | 'S'): void {
-    if (minutes === undefined) {
-      const latitude: number = degreesOrLatitude;
-
-      if (latitude > 90 || latitude < -90 || Number.isNaN(latitude)) {
-        throw new IllegalArgumentException('Latitude must be between -90 and  90');
-      }
-
-      this.latitude = latitude;
-    } else {
-      const degrees: number = degreesOrLatitude;
-
-      let tempLat: number = degrees + ((minutes + (seconds! / 60)) / 60);
-      if (tempLat > 90 || tempLat < 0 || Number.isNaN(tempLat)) { // FIXME An exception should be thrown if degrees, minutes or seconds are negative
-        throw new IllegalArgumentException('Latitude must be between 0 and  90. Use direction of S instead of negative.');
-      }
-      if (direction === 'S') {
-        tempLat *= -1;
-      } else if (!(direction === 'N')) {
-        throw new IllegalArgumentException('Latitude direction must be N or S');
-      }
-      this.latitude = tempLat;
+  public setLatitude(latitude: number): void {
+    if (latitude > 90 || latitude < -90 || Number.isNaN(latitude)) {
+      throw new IllegalArgumentException('Latitude must be between -90 and  90');
     }
+
+    this.latitude = latitude;
   }
 
   /**
-   * @return Returns the latitude as a <code>double</code>, for example 40.096 for Lakewood, NJ.
+   * Method to return the latitude as a {@code double}, for example 40.096 for Lakewood, NJ.
+   * @return Returns the latitude.
    */
   public getLatitude(): number {
     return this.latitude;
@@ -262,52 +206,24 @@ export class GeoLocation {
   */
 
   /**
-   * Method to set the longitude in degrees, minutes and seconds. For example, set the degrees to 74, minutes to 13,
-   * seconds to 19.2 and direction to "W" for Lakewood, NJ.
+   * Method to set the longitude as a {@code double}, for example -74.222 for Lakewood, NJ
    *
-   * @param degrees
-   *            The degrees of longitude to set between 0&deg; and 180&deg;. For example 74 would be set for Lakewood, NJ.
-   *            An IllegalArgumentException will be thrown if the value exceeds the limits.
-   * @param minutes
-   *            <a href="https://en.wikipedia.org/wiki/Minute_of_arc#Cartography">minutes of arc</a>. For example 13
-   *            would be set for Lakewood, NJ.
-   * @param seconds
-   *            <a href="https://en.wikipedia.org/wiki/Minute_of_arc#Cartography">seconds of arc</a>. For example 19.2
-   *            would be set for Lakewood, NJ.
-   * @param direction
-   *            "E" for east of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a>
-   *            or "W"for west of it. For example, "W" would be set for Lakewood, NJ.
-   *            An IllegalArgumentException will be thrown if the value is not E or W.
+   * @param longitude The degrees of longitude to set as a {@code double} between -180.0° and 180.0°. For example
+   *         -74.222 would be used for Lakewood, NJ. Note: for longitudes west of the <a href=
+   *         "https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich) a negative value should be used. An
+   *         {@code IllegalArgumentException} will be thrown if the value exceeds the limit.
+   * @throws IllegalArgumentException if the longitude is not between -180 and 180.
    */
-  public setLongitude(degrees: number, minutes: number, seconds: number, direction: 'E' | 'W'): void;
-  public setLongitude(longitude: number): void;
-  public setLongitude(degreesOrLongitude: number, minutes?: number, seconds?: number, direction?: 'E' | 'W'): void {
-    if (minutes === undefined) {
-      const longitude: number = degreesOrLongitude;
-
-      if (longitude > 180 || longitude < -180 || Number.isNaN(longitude)) {
-        throw new IllegalArgumentException('Longitude must be between -180 and  180');
-      }
-
-      this.longitude = longitude;
-    } else {
-      const degrees: number = degreesOrLongitude;
-
-      let longTemp: number = degrees + ((minutes + (seconds! / 60)) / 60);
-      if (longTemp > 180 || this.longitude < 0 || Number.isNaN(longTemp)) { // FIXME An exception should be thrown if degrees, minutes or seconds are negative
-        throw new IllegalArgumentException('Longitude must be between 0 and  180.  Use a direction of W instead of negative.');
-      }
-      if (direction === 'W') {
-        longTemp *= -1;
-      } else if (!(direction === 'E')) {
-        throw new IllegalArgumentException('Longitude direction must be E or W');
-      }
-      this.longitude = longTemp;
+  public setLongitude(longitude: number): void {
+    if (longitude > 180 || longitude < -180 || Number.isNaN(longitude)) {
+      throw new IllegalArgumentException('Longitude must be between -180 and  180');
     }
+
+    this.longitude = longitude;
   }
 
   /**
-   * Method to return the longitude as a <code>double</code>, for example -74.222 for Lakewood, NJ.
+   * Method to return the longitude as a {@code double}, for example -74.222 for Lakewood, NJ.
    * @return Returns the longitude.
    */
   public getLongitude(): number {
@@ -324,75 +240,71 @@ export class GeoLocation {
 
   /**
    * Setter for the location name (for display), for example "Lakewood, NJ".
-   * @param name
-   *            The setter method for the display name.
+   * @param name the display name to be set.
    */
   public setLocationName(name: string | null): void {
     this.locationName = name;
   }
 
   /**
-   * Method to return the time zone.
-   * @return Returns the timeZone.
+   * Method to return the {@code ZoneId}.
+   * @return Returns the zoneId.
    */
-  public getTimeZone(): string {
-    return this.timeZoneId;
+  public getZoneId(): string {
+    return this.zoneId;
   }
 
   /**
-   * Method to set the TimeZone. If this is ever set after the GeoLocation is set in the
-   * {@link AstronomicalCalendar}, it is critical that
-   * {@link AstronomicalCalendar#getCalendar()}.
-   * {@link java.util.Calendar#setTimeZone(TimeZone) setTimeZone(TimeZone)} be called in order for the
+   * Method to set the zoneId. If this is ever set after the GeoLocation is set in the
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar}, it is critical that
+   * {@link java.time.ZonedDateTime #setZoneId(ZoneId) setZoneId(ZoneId)} be called in order for the
    * AstronomicalCalendar to output times in the expected offset. This situation will arise if the
-   * AstronomicalCalendar is ever {@link AstronomicalCalendar#clone() cloned}.
+   * AstronomicalCalendar is ever {@link com.kosherjava.zmanim.AstronomicalCalendar#clone() cloned}.
    *
-   * @param timeZone
-   *            The timeZone to set.
+   * @param zoneId The zoneId to set.
    */
-  public setTimeZone(timeZoneId: string): void {
-    this.timeZoneId = timeZoneId;
+  public setZoneId(timeZoneId: string): void {
+    this.zoneId = timeZoneId;
   }
 
   /**
-   * A method that will return the location's local mean time offset in milliseconds from local <a
-   * href="https://en.wikipedia.org/wiki/Standard_time">standard time</a>. The globe is split into 360&deg;, with
-   * 15&deg; per hour of the day. For a local that is at a longitude that is evenly divisible by 15 (longitude % 15 ==
-   * 0), at solar {@link AstronomicalCalendar#getSunTransit() noon} (with adjustment for the <a
-   * href="https://en.wikipedia.org/wiki/Equation_of_time">equation of time</a>) the sun should be directly overhead,
-   * so a user who is 1&deg; west of this will have noon at 4 minutes after standard time noon, and conversely, a user
-   * who is 1&deg; east of the 15&deg; longitude will have noon at 11:56 AM. Lakewood, N.J., whose longitude is
-   * -74.222, is 0.778 away from the closest multiple of 15 at -75&deg;. This is multiplied by 4 to yield 3 minutes
-   * and 10 seconds earlier than standard time. The offset returned does not account for the <a
-   * href="https://en.wikipedia.org/wiki/Daylight_saving_time">Daylight saving time</a> offset since this class is
-   * unaware of dates.
+   * A method that will return the location's local mean time offset in milliseconds from the local clock time defined by the time
+   * zone offset in effect for the supplied {@code Instant}. The globe is split into 360°, with 15° per hour of the day. For
+   * a local that is at a longitude that is evenly divisible by 15 (longitude % 15 == 0), at solar {@link
+   * com.kosherjava.zmanim.AstronomicalCalendar#getSunTransit() noon} (with adjustment for the <a
+   * href="https://en.wikipedia.org/wiki/Equation_of_time">equation of time</a>) the sun should be directly overhead, so a user who
+   * is 1° west of this will have noon at 4 minutes after local clock noon, and conversely, a user who is 1° east of the 15°
+   * longitude will have noon at 11:56 AM local clock time. Lakewood, N.J., whose longitude is -74.222, is 0.778 away from the
+   * closest multiple of 15 at -75°. This is multiplied by 4 to yield 3 minutes and 10 seconds earlier than the local clock tim
+   *  derived from the zone offset in effect for the supplied instant, including any applicable <a href=
+   *  "https://en.wikipedia.org/wiki/Daylight_saving_time">Daylight saving time</a> adjustment.
    *
-   * @return the offset in milliseconds not accounting for Daylight saving time. A positive value will be returned
-   *         East of the 15&deg; timezone line, and a negative value West of it.
+   * @param instant the {@code Instant} used to calculate the local mean offset for the date in question.
+   * @return the offset in milliseconds relative to the time zone offset in effect at the supplied instant. A positive value will
+   *         be returned East of the 15° timezone line, and a negative value West of it.
    */
-  public getLocalMeanTimeOffset(): number {
-    return this.getLongitude() * 4 * GeoLocation.MINUTE_MILLIS - TimeZone.getRawOffset(this.getTimeZone());
+  public getLocalMeanTimeOffset(dateTime: DateTime): number {
+    const zonedDateTime: DateTime = dateTime.setZone(this.zoneId);
+    const timezoneOffsetMillis = zonedDateTime.offset * 60 * 1000;
+    return this.getLongitude() * 4 * GeoLocation.MINUTE_MILLIS - timezoneOffsetMillis;
   }
 
   /**
    * Adjust the date for <a href="https://en.wikipedia.org/wiki/180th_meridian">antimeridian</a> crossover. This is
    * needed to deal with edge cases such as Samoa that use a different calendar date than expected based on their
-   * geographic location.
+   * geographic location. The actual Time Zone offset may deviate from the expected offset based on the longitude. Since the
+   * "absolute time" calculations are always based on longitudinal offset from UTC for a given date, the date is presumed to only
+   * increase East of the Prime Meridian, and to only decrease West of it. For Time Zones that cross the antimeridian, the date
+   * will be artificially adjusted before calculation to conform with this presumption. For example, Apia, Samoa with a longitude
+   * of -171.75 uses a local offset of +14:00.  When calculating sunrise for 2018-02-03, the calculator should operate using
+   * 2018-02-02 since the expected zone is -11.  After determining the UTC time, the local DST offset of <a href=
+   * "https://en.wikipedia.org/wiki/UTC%2B14:00">UTC+14:00</a> should be applied to bring the date back to 2018-02-03.
    *
-   * The actual Time Zone offset may deviate from the expected offset based on the longitude. Since the 'absolute time'
-   * calculations are always based on longitudinal offset from UTC for a given date, the date is presumed to only
-   * increase East of the Prime Meridian, and to only decrease West of it. For Time Zones that cross the antimeridian,
-   * the date will be artificially adjusted before calculation to conform with this presumption.
-   *
-   * For example, Apia, Samoa with a longitude of -171.75 uses a local offset of +14:00.  When calculating sunrise for
-   * 2018-02-03, the calculator should operate using 2018-02-02 since the expected zone is -11.  After determining the
-   * UTC time, the local DST offset of <a href="https://en.wikipedia.org/wiki/UTC%2B14:00">UTC+14:00</a> should be applied
-   * to bring the date back to 2018-02-03.
-   *
+   * @param instant the {@code Instant} required for the local mean time offset calculation
    * @return the number of days to adjust the date This will typically be 0 unless the date crosses the antimeridian
    */
-  public getAntimeridianAdjustment(): -1 | 1 | 0 {
-    const localHoursOffset: number = this.getLocalMeanTimeOffset() / GeoLocation.HOUR_MILLIS;
+  public getAntimeridianAdjustment(dateTime: DateTime): -1 | 1 | 0 {
+    const localHoursOffset: number = this.getLocalMeanTimeOffset(dateTime) / GeoLocation.HOUR_MILLIS;
 
     // if the offset is 20 hours or more in the future (never expected anywhere other
     // than a location using a timezone across the antimeridian to the east such as Samoa)
@@ -410,14 +322,12 @@ export class GeoLocation {
   }
 
   /**
-   * Calculate the initial <a href="https://en.wikipedia.org/wiki/Great_circle">geodesic</a> bearing between this
-   * Object and a second Object passed to this method using <a
-   * href="https://en.wikipedia.org/wiki/Thaddeus_Vincenty">Thaddeus Vincenty's</a> inverse formula See T Vincenty, "<a
-   * href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Direct and Inverse Solutions of Geodesics on the Ellipsoid
-   * with application of nested equations</a>", Survey Review, vol XXII no 176, 1975
+   * Calculate the initial <a href="https://en.wikipedia.org/wiki/Great_circle">geodesic</a> bearing between this and another
+   * {@code GeoLocation} passed to this method using <a href="https://en.wikipedia.org/wiki/Thaddeus_Vincenty">Thaddeus
+   * Vincenty's</a> inverse formula See T Vincenty, <a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">"Direct and Inverse
+   * Solutions of Geodesics on the Ellipsoid with application of nested equations"</a>, Survey Review, vol. XXII no 176, 1975
    *
-   * @param location
-   *            the destination location
+   * @param location the destination location
    * @return the initial bearing
    */
   public getGeodesicInitialBearing(location: GeoLocation): number {
@@ -425,14 +335,12 @@ export class GeoLocation {
   }
 
   /**
-   * Calculate the final <a href="https://en.wikipedia.org/wiki/Great_circle">geodesic</a> bearing between this Object
-   * and a second Object passed to this method using <a href="https://en.wikipedia.org/wiki/Thaddeus_Vincenty">Thaddeus
-   * Vincenty's</a> inverse formula See T Vincenty, "<a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Direct and
-   * Inverse Solutions of Geodesics on the Ellipsoid with application of nested equations</a>", Survey Review, vol
-   * XXII no 176, 1975
+   * Calculate the final <a href="https://en.wikipedia.org/wiki/Great_circle">geodesic</a> bearing between this and another
+   * {@code GeoLocation} passed to this method using <a href="https://en.wikipedia.org/wiki/Thaddeus_Vincenty">Thaddeus
+   * Vincenty's</a> inverse formula See T Vincenty, <a href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">"Direct and Inverse
+   * Solutions of Geodesics on the Ellipsoid with application of nested equations"</a>, Survey Review, vol. XXII no 176, 1975
    *
-   * @param location
-   *            the destination location
+   * @param location the destination location
    * @return the final bearing
    */
   public getGeodesicFinalBearing(location: GeoLocation): number {
@@ -447,8 +355,7 @@ export class GeoLocation {
    * with application of nested equations</a>", Survey Review, vol XXII no 176, 1975
    *
    * @see #vincentyInverseFormula(GeoLocation, int)
-   * @param location
-   *            the destination location
+   * @param location the destination location
    * @return the geodesic distance in Meters
    */
   public getGeodesicDistance(location: GeoLocation): number {
@@ -462,11 +369,9 @@ export class GeoLocation {
    * href="https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf">Direct and Inverse Solutions of Geodesics on the Ellipsoid
    * with application of nested equations</a>", Survey Review, vol XXII no 176, 1975
    *
-   * @param location
-   *            the destination location
-   * @param formula
-   *            This formula calculates initial bearing ({@link #INITIAL_BEARING}), final bearing (
-   *            {@link #FINAL_BEARING}) and distance ({@link #DISTANCE}).
+   * @param location the destination location
+   * @param formula This formula calculates initial bearing ({@link #INITIAL_BEARING}), final bearing ({@link #FINAL_BEARING}) and
+   *         distance ({@link #DISTANCE}).
    * @return geodesic distance in Meters
    */
   private vincentyInverseFormula(location: GeoLocation, formula: number): number {
@@ -489,7 +394,7 @@ export class GeoLocation {
     let sinSigma: number = 0;
     let cosSigma: number = 0;
     let sigma: number = 0;
-    let sinAlpha: number = 0;
+    let sinAlpha: number;
     let cosSqAlpha: number = 0;
     let cos2SigmaM: number = 0;
     let C: number;
@@ -498,7 +403,7 @@ export class GeoLocation {
       sinLambda = Math.sin(lambda);
       cosLambda = Math.cos(lambda);
       sinSigma = Math.sqrt((cosU2 * sinLambda) * (cosU2 * sinLambda)
-        + (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda) * (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda));
+          + (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda) * (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda));
       if (sinSigma === 0) return 0; // co-incident points
       cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
       sigma = Math.atan2(sinSigma, cosSigma);
@@ -509,7 +414,7 @@ export class GeoLocation {
       C = f / 16 * cosSqAlpha * (4 + f * (4 - 3 * cosSqAlpha));
       lambdaP = lambda;
       lambda = L + (1 - C) * f * sinAlpha
-        * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
+          * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
     }
     if (iterLimit === 0) return Number.NaN; // formula failed to converge
 
@@ -517,9 +422,9 @@ export class GeoLocation {
     const A: number = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
     const B: number = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
     const deltaSigma: number = B * sinSigma
-      * (cos2SigmaM + B / 4
-        * (cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) - B / 6 * cos2SigmaM
-          * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)));
+        * (cos2SigmaM + B / 4
+            * (cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) - B / 6 * cos2SigmaM
+                * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)));
     const distance: number = minorSemiAxis * A * (sigma - deltaSigma);
 
     // initial bearing
@@ -541,14 +446,13 @@ export class GeoLocation {
    * Returns the <a href="https://en.wikipedia.org/wiki/Rhumb_line">rhumb line</a> bearing from the current location to
    * the GeoLocation passed in.
    *
-   * @param location
-   *            destination location
+   * @param location destination location
    * @return the bearing in degrees
    */
   public getRhumbLineBearing(location: GeoLocation): number {
     let dLon: number = MathUtils.degreesToRadians(location.getLongitude() - this.getLongitude());
     const dPhi: number = Math.log(Math.tan(MathUtils.degreesToRadians(location.getLatitude()) / 2 + Math.PI / 4)
-      / Math.tan(MathUtils.degreesToRadians(this.getLatitude()) / 2 + Math.PI / 4));
+        / Math.tan(MathUtils.degreesToRadians(this.getLatitude()) / 2 + Math.PI / 4));
     if (Math.abs(dLon) > Math.PI) dLon = dLon > 0 ? -(2 * Math.PI - dLon) : (2 * Math.PI + dLon);
     return MathUtils.radiansToDegrees(Math.atan2(dLon, dPhi));
   }
@@ -557,8 +461,7 @@ export class GeoLocation {
    * Returns the <a href="https://en.wikipedia.org/wiki/Rhumb_line">rhumb line</a> distance from the current location
    * to the GeoLocation passed in.
    *
-   * @param location
-   *            the destination location
+   * @param location the destination location
    * @return the distance in Meters
    */
   public getRhumbLineDistance(location: GeoLocation): number {
@@ -566,7 +469,7 @@ export class GeoLocation {
     const dLat: number = MathUtils.degreesToRadians(location.getLatitude()) - MathUtils.degreesToRadians(this.getLatitude());
     let dLon: number = Math.abs(MathUtils.degreesToRadians(location.getLongitude()) - MathUtils.degreesToRadians(this.getLongitude()));
     const dPhi: number = Math.log(Math.tan(MathUtils.degreesToRadians(location.getLatitude()) / 2 + Math.PI / 4)
-      / Math.tan(MathUtils.degreesToRadians(this.getLatitude()) / 2 + Math.PI / 4));
+        / Math.tan(MathUtils.degreesToRadians(this.getLatitude()) / 2 + Math.PI / 4));
 
     let q: number = dLat / dPhi;
     if (!Number.isFinite(q)) {
@@ -582,25 +485,22 @@ export class GeoLocation {
   }
 
   /**
-   * A method that returns an XML formatted <code>String</code> representing the serialized <code>Object</code>. Very
+   * A method that returns an XML formatted {@code String} representing the serialized {@code Object}. Very
    * similar to the toString method but the return value is in an xml format. The format currently used (subject to
    * change) is:
    *
-   * <pre>
-   *   &lt;GeoLocation&gt;
-   *        &lt;LocationName&gt;Lakewood, NJ&lt;/LocationName&gt;
-   *        &lt;Latitude&gt;40.096&amp;deg&lt;/Latitude&gt;
-   *        &lt;Longitude&gt;-74.222&amp;deg&lt;/Longitude&gt;
-   *        &lt;Elevation&gt;0 Meters&lt;/Elevation&gt;
-   *        &lt;TimezoneName&gt;America/New_York&lt;/TimezoneName&gt;
-   *        &lt;TimeZoneDisplayName&gt;Eastern Standard Time&lt;/TimeZoneDisplayName&gt;
-   *        &lt;TimezoneGMTOffset&gt;-5&lt;/TimezoneGMTOffset&gt;
-   *        &lt;TimezoneDSTOffset&gt;1&lt;/TimezoneDSTOffset&gt;
-   *   &lt;/GeoLocation&gt;
-   * </pre>
+   * {@snippet lang="xml" :
+   * <GeoLocation>
+   *     <LocationName>Lakewood, NJ</LocationName>
+   *     <Latitude>40.096°</Latitude>
+   *     <Longitude>-74.222°</Longitude>
+   *     <Elevation>0 Meters</Elevation>
+   *     <TimeZoneName>America/New_York</TimeZoneName>
+   *     <TimeZoneDisplayName>Eastern Standard Time</TimeZoneDisplayName>
+   * </GeoLocation>
+   * }
    *
-   * @return The XML formatted <code>String</code>.
-   * @deprecated
+   * @return The XML formatted {@code String}.
    */
   // eslint-disable-next-line class-methods-use-this
   public toXML(): void {
@@ -612,14 +512,14 @@ export class GeoLocation {
    */
   public equals(object: object): boolean {
     if (this === object) return true;
-    if (!(object instanceof GeoLocation)) return false;
+    if (!object || !(object instanceof GeoLocation)) return false;
 
     const geo: GeoLocation = object as GeoLocation;
     return this.latitude === geo.latitude
-      && this.longitude === geo.longitude
-      && this.elevation === geo.elevation
-      && this.locationName === geo.locationName
-      && this.timeZoneId === geo.getTimeZone();
+        && this.longitude === geo.longitude
+        && this.elevation === geo.elevation
+        && this.locationName === geo.locationName
+        && this.zoneId === geo.getZoneId();
   }
 
   /**
@@ -627,26 +527,18 @@ export class GeoLocation {
    */
   public toString(): string {
     return (`Location Name:\t\t\t${this.getLocationName()}`)
-      .concat(`\nLatitude:\t\t\t${this.getLatitude().toString()}\u00B0`)
-      .concat(`\nLongitude:\t\t\t${this.getLongitude().toString()}\u00B0`)
-      .concat(`\nElevation:\t\t\t${this.getElevation().toString()} Meters`)
-      .concat(`\nTimezone ID:\t\t\t${this.getTimeZone()}`)
-      .concat(`\nTimezone Display Name:\t\t${TimeZone.getDisplayName(this.getTimeZone())}`)
-      .concat(` (${TimeZone.getDisplayName(this.getTimeZone(), DateTime.local(), true)})`)
-      .concat(`\nTimezone GMT Offset:\t\t${(TimeZone.getRawOffset(this.getTimeZone()) / GeoLocation.HOUR_MILLIS).toString()}`)
-      .concat(`\nTimezone DST Offset:\t\t${(TimeZone.getDSTSavings(this.getTimeZone()) / GeoLocation.HOUR_MILLIS).toString()}`);
+        .concat(`\nLatitude:\t\t\t${this.getLatitude().toString()}\u00B0`)
+        .concat(`\nLongitude:\t\t\t${this.getLongitude().toString()}\u00B0`)
+        .concat(`\nElevation:\t\t\t${this.getElevation().toString()} Meters`)
+        .concat(`\nTimezone ID:\t\t\t${this.getZoneId()}`)
+        .concat(`\nTimezone Display Name:\t\t${TimeZone.getDisplayName(this.getZoneId())}`);
   }
 
   /**
    * An implementation of the {@link java.lang.Object#clone()} method that creates a <a
    * href="https://en.wikipedia.org/wiki/Object_copy#Deep_copy">deep copy</a> of the object.
-   * <b>Note:</b> If the {@link java.util.TimeZone} in the clone will be changed from the original, it is critical
-   * that {@link AstronomicalCalendar#getCalendar()}.
-   * {@link java.util.Calendar#setTimeZone(TimeZone) setTimeZone(TimeZone)} is called after cloning in order for the
-   * AstronomicalCalendar to output times in the expected offset.
    *
    * @see java.lang.Object#clone()
-   * @since 1.1
    */
   public clone(): GeoLocation {
     return JSON.parse(JSON.stringify(this));

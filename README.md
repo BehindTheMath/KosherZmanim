@@ -28,7 +28,7 @@ import * as KosherZmanim from "kosher-zmanim";
 ```
 Or:
 ```javascript
-import { ComplexZmanimCalendar, getZmanimJson } from "kosher-zmanim";
+import { ComprehensiveZmanimCalendar, getZmanimJson } from "kosher-zmanim";
 ```
 
 **CommonJS modules:**
@@ -37,7 +37,7 @@ const KosherZmanim = require("kosher-zmanim");
 ```
 Or:
 ```javascript
-const { ComplexZmanimCalendar, getZmanimJson } = require("kosher-zmanim");
+const { ComprehensiveZmanimCalendar, getZmanimJson } = require("kosher-zmanim");
 ```
 
 **UMD (browser):**
@@ -73,7 +73,8 @@ The `options` object has the following structure and defaults:
     latitude: number,
     longitude: number,
     elevation?: number = 0,
-    complexZmanim?: boolean = false,
+    comprehensiveZmanim?: boolean = false,
+    complexZmanim?: boolean = false, // deprecated alias for comprehensiveZmanim
 }
 ```
 

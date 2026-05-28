@@ -1,13 +1,13 @@
-import { DateTime } from 'luxon';
+import { DateTime, Duration } from 'luxon';
 
-import { IntegerUtils, StringUtils } from '../polyfills/Utils';
+import { DurationUtils, IntegerUtils, StringUtils } from '../polyfills/Utils';
 import { UnsupportedError } from '../polyfills/errors';
 import { GeoLocation } from './GeoLocation';
 
 /**
  * A wrapper class for astronomical times / <em>zmanim</em> that is mostly intended to allow sorting collections of astronomical times.
- * It has fields for both date/time and duration based <em>zmanim</em>, name / labels as well as a longer description or explanation of a
- * <em>zman</em>.
+ * It has fields for both date/time and duration based <em>zmanim</em>, name / labels as well as a longer description or explanation
+ * of a <em>zman</em>.
  * <p>
  * Here is an example of various ways of sorting <em>zmanim</em>.
  * <p>First create the Calendar for the location you would like to calculate:
@@ -20,7 +20,7 @@ import { GeoLocation } from './GeoLocation';
  * // the String parameter in getTimeZone() has to be a valid timezone listed in {@link java.util.TimeZone#getAvailableIDs()}
  * TimeZone timeZone = TimeZone.getTimeZone(&quot;America/New_York&quot;);
  * GeoLocation location = new GeoLocation(locationName, latitude, longitude, elevation, timeZone);
- * ComplexZmanimCalendar czc = new ComplexZmanimCalendar(location);
+ * ComprehensiveZmanimCalendar czc = new ComprehensiveZmanimCalendar(location);
  * Zman sunset = new Zman(czc.getSunset(), "Sunset");
  * Zman shaah16 = new Zman(czc.getShaahZmanis16Point1Degrees(), "Shaah zmanis 16.1");
  * Zman sunrise = new Zman(czc.getSunrise(), "Sunrise");
@@ -40,7 +40,7 @@ import { GeoLocation } from './GeoLocation';
  * // will sort shaah 1.6, shaah GRA, sunrise, sunset
  * </pre>
  *
- * @author &copy; Eliyahu Hershfeld 2007-2020
+ * @author © Eliyahu Hershfeld 2007-2026
  * @todo Add secondary sorting. As of now the {@code Comparator}s in this class do not sort by secondary order. This means that when sorting a
  * {@link java.util.Collection} of <em>zmanim</em> and using the {@link #DATE_ORDER} {@code Comparator} will have the duration based <em>zmanim</em>
  * at the end, but they will not be sorted by duration. This should be N/A for label based sorting.
@@ -49,19 +49,19 @@ export class Zman {
   /**
    * The name / label of the <em>zman</em>.
    */
-  label: string | null;
+  label?: string;
 
   /**
-   * The {@link Date} of the <em>zman</em>
+   * The {@link Instant} of the <em>zman</em>
    */
   zman?: DateTime;
 
   /**
-   * The duration if the <em>zman</em> is  a {@link AstronomicalCalendar#getTemporalHour() temporal hour} (or the various
-   * <em>shaah zmanis</em> base times such as {@link ZmanimCalendar#getShaahZmanisGra()  <em>shaah Zmanis GRA</em>} or
-   * {@link ComplexZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}).
+   * The duration if the <em>zman</em> is  a {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various
+   * <em>shaah zmanis</em> base times such as {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA()  <em>shaah Zmanis GRA</em>} or
+   * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}).
    */
-  duration?: number;
+  duration?: Duration;
 
   /**
    * A longer description or explanation of a <em>zman</em>.
@@ -74,25 +74,33 @@ export class Zman {
   geoLocation?: GeoLocation;
 
   /**
-   * The constructor setting a {@link Date} based <em>zman</em> and a label.
-   * @param date the Date of the <em>zman</em>.
-   * @param label the label of the  <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
-   * @see #Zman(Date, GeoLocation, String)
+   * The constructor setting a {@link Instant} based <em>zman</em> and a label. In most cases you will likely want to call
+   * {@link #Zman(Instant, GeoLocation, String)} that also sets the location.
+   * @param instant the <code>Instant</code> of the <em>zman</em>.
+   * @param label the label of the <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
+   * @see #Zman(Instant, GeoLocation, String)
    */
-  constructor(date: DateTime, label: string | null)
+  constructor(date: DateTime, label: string);
+  /**
+   * The constructor setting a {@link Instant} based <em>zman</em> and a label. In most cases you will likely want to call
+   * {@link #Zman(Instant, GeoLocation, String)} that also sets the geo location.
+   * @param instant the <code>Instant</code> of the <em>zman</em>.
+   * @param geoLocation the {@link GeoLocation} of the <em>zman</em>.
+   * @param label the label of the  <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
+   */
+  constructor(date: DateTime, geoLocation: GeoLocation, label: string);
   /**
    * The constructor setting a duration based <em>zman</em> such as
-   * {@link AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times such as
-   * {@link ZmanimCalendar#getShaahZmanisGra() <em>shaah zmanis GRA</em>} or
-   * {@link ComplexZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}) and label.
-   * @param duration a duration based <em>zman</em> such as ({@link AstronomicalCalendar#getTemporalHour()}
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times such as
+   * {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA() <em>shaah zmanis GRA</em>} or
+   * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}) and label.
+   * @param duration a duration based <em>zman</em> such as ({@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour()}
    * @param label the label of the  <em>zman</em> such as "<em>Shaah Zmanis GRA</em>".
-   * @see #Zman(Date, String)
+   * @see #Zman(Instant, String)
    */
-  constructor(duration: number, label: string | null)
-  constructor(date: DateTime, geoLocation: GeoLocation, label: string | null)
-  constructor(dateOrDuration: number | DateTime, labelOrGeoLocation: string | GeoLocation | null, label?: string | null) {
-    this.label = label || null;
+  constructor(duration: Duration, label: string);
+  constructor(dateOrDuration: DateTime | Duration, labelOrGeoLocation: string | GeoLocation, label?: string) {
+    this.label = label;
 
     if (labelOrGeoLocation instanceof GeoLocation) {
       this.geoLocation = labelOrGeoLocation;
@@ -108,16 +116,164 @@ export class Zman {
   }
 
   /**
+   * The constructor setting a {@link Instant} based <em>zman</em> and a label. In most cases you will likely want to call
+   * {@link #Zman(Instant, GeoLocation, String)} that also sets the location.
+   * @param instant the <code>Instant</code> of the <em>zman</em>.
+   * @param label the label of the <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
+   * @see #Zman(Instant, GeoLocation, String)
+   */
+  /*
+    public Zman(Instant instant, String label) {
+      this(instant, null, label);
+    }
+  */
+
+  /**
+   * The constructor setting a {@link Instant} based <em>zman</em> and a label. In most cases you will likely want to call
+   * {@link #Zman(Instant, GeoLocation, String)} that also sets the geo location.
+   * @param instant the <code>Instant</code> of the <em>zman</em>.
+   * @param geoLocation the {@link GeoLocation} of the <em>zman</em>.
+   * @param label the label of the  <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
+   */
+  /*
+    public Zman(Instant instant, GeoLocation geoLocation, String label) {
+      this.zman = instant;
+      this.geoLocation = geoLocation;
+      this.label = label;
+    }
+  */
+
+  /**
+   * The constructor setting a duration based <em>zman</em> such as
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times such as
+   * {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGra() <em>shaah zmanis GRA</em>} or
+   * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}) and label.
+   * @param duration a duration based <em>zman</em> such as ({@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour()}
+   * @param label the label of the  <em>zman</em> such as "<em>Shaah Zmanis GRA</em>".
+   * @see #Zman(Instant, String)
+   */
+  /*
+    public Zman(long duration, String label) {
+      this.label = label;
+      this.duration = duration;
+    }
+  */
+
+  /**
+   * Returns the {@code Instant} based <em>zman</em>.
+   * @return the <code>Instant</code> of the <em>zman</em>.
+   * @see #setZman(Instant)
+   */
+  public getZman(): DateTime | undefined {
+    return this.zman;
+  }
+
+  /**
+   * Sets a {@code Instant} based <em>zman</em>.
+   * @param instant an {@code Instant} based <em>zman</em>
+   * @see #getZman()
+   */
+  public setZman(dateTime: DateTime): void {
+    this.zman = dateTime;
+  }
+
+  /**
+   * Returns the {link TimeZone} of the <em>zman</em>.
+   * @return the time zone
+   */
+  public getGeoLocation(): GeoLocation | undefined {
+    return this.geoLocation;
+  }
+
+  /**
+   * Sets the {@code GeoLocation} of the <em>zman</em>.
+   * @param geoLocation the {@code GeoLocation}  of the <em>zman</em>.
+   */
+  public setGeoLocation(geoLocation: GeoLocation): void {
+    this.geoLocation = geoLocation;
+  }
+
+  /**
+   * Returns a duration based <em>zman</em> such as {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour}
+   * (or the various <em>shaah zmanis</em> times such as {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA() <em>shaah zmanis GRA</em>}
+   * or {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}).
+   * @return the duration based <em>zman</em>.
+   * @see #setDuration(Duration)
+   */
+  public getDuration(): Duration | undefined {
+    return this.duration;
+  }
+
+  /**
+   *  Sets a duration based <em>zman</em> such as {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour}
+   * (or the various <em>shaah zmanis</em> times as {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA() <em>shaah zmanis GRA</em>} or
+   * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}).
+   * @param duration duration based <em>zman</em> such as {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour()}.
+   * @see #getDuration()
+   */
+  public setDuration(duration: Duration): void {
+    this.duration = duration;
+  }
+
+  /**
+   * Returns the name / label of the <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>". There are no automatically set labels
+   * and you must set them using {@link #setLabel(String)}.
+   * @return the name/label of the <em>zman</em>.
+   * @see #setLabel(String)
+   */
+  public getLabel(): string | undefined {
+    return this.label;
+  }
+
+  /**
+   * Sets the name / label of the <em>zman</em> such as "<em>Sof Zman Krias Shema GRA</em>".
+   * @param label the name / label to set for the <em>zman</em>.
+   * @see #getLabel()
+   */
+  public setLabel(label: string): void {
+    this.label = label;
+  }
+
+  /**
+   * Returns the longer description or explanation of a <em>zman</em>. There is no default value for this and it must be set using
+   * {@link #setDescription(String)}
+   * @return the description or explanation of a <em>zman</em>.
+   * @see #setDescription(String)
+   */
+  public getDescription(): string | undefined {
+    return this.description;
+  }
+
+  /**
+   * Sets the longer description or explanation of a <em>zman</em>.
+   * @param description the <em>zman</em> description to set.
+   * @see #getDescription()
+   */
+  public setDescription(description: string): void {
+    this.description = description;
+  }
+
+  /**
    * A {@link Comparator} that will compare and sort <em>zmanim</em> by date/time order. Compares its two arguments by the zman's date/time
    * order. Returns a negative integer, zero, or a positive integer as the first argument is less than, equal to, or greater
    * than the second.
    * Please note that this class will handle cases where either the {@code Zman} is a null or {@link #getZman()} returns a null.
    */
-  static compareDateOrder(zman1: Zman, zman2: Zman): number {
-    const firstMillis = zman1.zman?.valueOf() || 0;
-    const secondMillis = zman2.zman?.valueOf() || 0;
+  static compareDateOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
+    const zman1Millis = zman1.zman?.valueOf() || 0;
+    const zman2Millis = zman2.zman?.valueOf() || 0;
 
-    return IntegerUtils.compare(firstMillis, secondMillis);
+    if (zman1Millis && zman2Millis) return IntegerUtils.compare(zman1Millis, zman2Millis);
+    if (zman1Millis) return -1;
+    if (zman2Millis) return 1;
+
+    if (zman1.getDuration() && zman2.getDuration()) {
+      return DurationUtils.compare(zman1.getDuration()!, zman2.getDuration()!);
+    }
+    if (zman1.getDuration()) return -1;
+    if (zman2.getDuration()) return 1;
+
+    return 0;
   }
 
   /**
@@ -135,12 +291,26 @@ export class Zman {
    * A {@link Comparator} that will compare and sort duration based <em>zmanim</em>  such as
    * {@link AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times
    * such as <em>{@link ZmanimCalendar#getShaahZmanisGra() shaah zmanis GRA}</em> or
-   * {@link ComplexZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}). Returns a negative
+   * {@link ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}). Returns a negative
    * integer, zero, or a positive integer as the first argument is less than, equal to, or greater than the second.
    * Please note that this class will sort cases where {@code Zman} is a null.
    */
-  static compareDurationOrder(zman1: Zman, zman2: Zman): number {
-    return IntegerUtils.compare(zman1.duration || 0, zman2.duration || 0);
+  static compareDurationOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
+    // return IntegerUtils.compare(zman1.duration?.valueOf() || 0, zman2.duration?.valueOf() || 0);
+    if (zman1.getDuration() && zman2.getDuration()) {
+      return DurationUtils.compare(zman1.getDuration()!, zman2.getDuration()!);
+    }
+    if (zman1.getDuration()) return -1;
+    if (zman2.getDuration()) return 1;
+
+    const zman1Millis = zman1.zman?.valueOf() || 0;
+    const zman2Millis = zman2.zman?.valueOf() || 0;
+
+    if (zman1Millis && zman2Millis) return IntegerUtils.compare(zman1Millis, zman2Millis);
+    if (zman1Millis) return -1;
+    if (zman2Millis) return 1;
+
+    return 0;
   }
 
   /**
@@ -172,12 +342,12 @@ export class Zman {
 
   toString(): string {
     return (`\nLabel:\t${this.label}`)
-      .concat(`\nZman:\t${this.zman}`)
-      .concat(`\nnGeoLocation:\t${this.geoLocation?.toString().replace(/\n/g, '\n\t')}`)
-      .concat(`\nDuration:\t${this.duration}`)
-      .concat(`\nDescription:\t${this.description}`);
+        .concat(`\nZman:\t${this.zman}`)
+        .concat(`\nGeoLocation:\t${this.getGeoLocation()?.toString().replace(/\n/g, '\n\t') ?? 'null'}`)
+        .concat(`\nDuration:\t${this.duration && DurationUtils.toString(this.duration)}`)
+        .concat(`\nDescription:\t${this.description}`);
   }
 }
 
 export type ZmanWithZmanDate = Zman & { zman: DateTime };
-export type ZmanWithDuration = Zman & { duration: number };
+export type ZmanWithDuration = Zman & { duration: Duration };

@@ -2,29 +2,25 @@ import { DateTimeFormatOptions } from 'luxon';
 
 import { Daf } from './Daf';
 import { JewishDate } from './JewishDate';
-import { JewishCalendar, Parsha } from './JewishCalendar';
+import { JewishCalendar, Parshah } from './JewishCalendar';
 import { IllegalArgumentException } from '../polyfills/errors';
 
 /**
- * The HebrewDateFormatter class formats a {@link JewishDate}.
- *
- * The class formats Jewish dates, numbers, Daf Yomi</em> (<em>Bavli and Yerushalmi), the Omer</em>,
- * <em>Parshas Hashavua</em>, (including special <em>parshiyos</em> of <em>Shekalim</em>, <em>Zachor</em>, <em>Parah</em>,
- * and <em>Hachodesh</em>), Yomim Tovim and the Molad (experimental) in Hebrew or Latin chars, and has various settings.
- * Sample full date output includes (using various options):
+ * The HebrewDateFormatter class formats a {@link JewishDate}. The class formats Jewish dates, numbers, <em>Daf Yomi</em>
+ * (<em>Bavli</em> and <em>Yerushalmi</em>), the <em>Omer</em>, <em>Parshas Hashavua</em> (including the special <em>parshiyos</em>
+ * of <em>Shekalim</em>, <em>Zachor</em>, <em>Parah</em> and <em>Hachodesh</em>), <em>Yomim Tovim</em> in Hebrew or Latin chars, and
+ * has various settings. Sample full date output includes (using various options):
  * <ul>
  * <li>21 Shevat, 5729</li>
- * <li>&#x5DB;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DB;&#x5D8;</li>
- * <li>&#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5D4;&#x5F3;&#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;</li>
- * <li>&#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x05E4; or
- * &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x05E3;</li>
- * <li>&#x05DB;&#x05F3; &#x05E9;&#x05D1;&#x05D8; &#x05D5;&#x05F3; &#x05D0;&#x05DC;&#x05E4;&#x05D9;&#x05DD;</li>
+ * <li>כא שבט תשכט</li>
+ * <li>כ״א שבט ה׳תשכ״ט</li>
+ * <li>כ״א שבט תש״פ or כ״א שבט תש״ף</li>
+ * <li>כ׳ שבט ו׳ אלפים</li>
  * </ul>
  *
  * @see JewishDate
  * @see JewishCalendar
- *
- * @author &copy; Eliyahu Hershfeld 2011 - 2015
+ * @author &copy; Eliyahu Hershfeld 2011 - 2026
  */
 export class HebrewDateFormatter {
   /**
@@ -54,204 +50,176 @@ export class HebrewDateFormatter {
   private useFinalFormLetters: boolean = false;
 
   /**
-   * The internal DateFormat.&nbsp; See {@link #isLongWeekFormat()} and {@link #setLongWeekFormat(boolean)}.
+   * The internal DateFormat. See {@link #isLongWeekFormat()} and {@link #setLongWeekFormat(boolean)}.
    */
   private weekFormat: DateTimeFormatOptions | null = { weekday: 'long' };
 
   /**
-   * List of transliterated parshiyos using the default <em>Ashkenazi</em> pronounciation.&nbsp; The formatParsha method uses this
-   * for transliterated <em>parsha</em> formatting.&nbsp; This list can be overridden (for <em>Sephardi</em> English transliteration for
-   * example) by setting the {@link #setTransliteratedParshiosList(EnumMap)}.&nbsp; The list includes double and special
-   * <em>parshiyos</em> is set as "<em>Bereshis, Noach, Lech Lecha, Vayera, Chayei Sara, Toldos, Vayetzei, Vayishlach, Vayeshev, Miketz,
-   * Vayigash, Vayechi, Shemos, Vaera, Bo, Beshalach, Yisro, Mishpatim, Terumah, Tetzaveh, Ki Sisa, Vayakhel, Pekudei,
-   * Vayikra, Tzav, Shmini, Tazria, Metzora, Achrei Mos, Kedoshim, Emor, Behar, Bechukosai, Bamidbar, Nasso, Beha'aloscha,
-   * Sh'lach, Korach, Chukas, Balak, Pinchas, Matos, Masei, Devarim, Vaeschanan, Eikev, Re'eh, Shoftim, Ki Seitzei, Ki Savo,
-   * Nitzavim, Vayeilech, Ha'Azinu, Vezos Habracha, Vayakhel Pekudei, Tazria Metzora, Achrei Mos Kedoshim, Behar Bechukosai,
-   * Chukas Balak, Matos Masei, Nitzavim Vayeilech, Shekalim, Zachor, Parah, Hachodesh,Shuva, Shira, Hagadol, Chazon, Nachamu</em>".
+   * List of transliterated parshiyos using the default <em>Ashkenazi</em> pronunciation. For information on the format, see
+   * {@link #getTransliteratedParshiyosList()}.
    *
-   * @see #formatParsha(JewishCalendar)
+   * @see #getTransliteratedParshiyosList()
+   * @see #setTransliteratedParshiyosList(EnumMap)
+   * @see #HebrewDateFormatter() where the map is initially set.
    */
-  private transliteratedParshaMap: Record<Parsha, string> = {
-    [Parsha.NONE]: '',
-    [Parsha.BERESHIS]: 'Bereshis',
-    [Parsha.NOACH]: 'Noach',
-    [Parsha.LECH_LECHA]: 'Lech Lecha',
-    [Parsha.VAYERA]: 'Vayera',
-    [Parsha.CHAYEI_SARA]: 'Chayei Sara',
-    [Parsha.TOLDOS]: 'Toldos',
-    [Parsha.VAYETZEI]: 'Vayetzei',
-    [Parsha.VAYISHLACH]: 'Vayishlach',
-    [Parsha.VAYESHEV]: 'Vayeshev',
-    [Parsha.MIKETZ]: 'Miketz',
-    [Parsha.VAYIGASH]: 'Vayigash',
-    [Parsha.VAYECHI]: 'Vayechi',
-    [Parsha.SHEMOS]: 'Shemos',
-    [Parsha.VAERA]: 'Vaera',
-    [Parsha.BO]: 'Bo',
-    [Parsha.BESHALACH]: 'Beshalach',
-    [Parsha.YISRO]: 'Yisro',
-    [Parsha.MISHPATIM]: 'Mishpatim',
-    [Parsha.TERUMAH]: 'Terumah',
-    [Parsha.TETZAVEH]: 'Tetzaveh',
-    [Parsha.KI_SISA]: 'Ki Sisa',
-    [Parsha.VAYAKHEL]: 'Vayakhel',
-    [Parsha.PEKUDEI]: 'Pekudei',
-    [Parsha.VAYIKRA]: 'Vayikra',
-    [Parsha.TZAV]: 'Tzav',
-    [Parsha.SHMINI]: 'Shmini',
-    [Parsha.TAZRIA]: 'Tazria',
-    [Parsha.METZORA]: 'Metzora',
-    [Parsha.ACHREI_MOS]: 'Achrei Mos',
-    [Parsha.KEDOSHIM]: 'Kedoshim',
-    [Parsha.EMOR]: 'Emor',
-    [Parsha.BEHAR]: 'Behar',
-    [Parsha.BECHUKOSAI]: 'Bechukosai',
-    [Parsha.BAMIDBAR]: 'Bamidbar',
-    [Parsha.NASSO]: 'Nasso',
-    [Parsha.BEHAALOSCHA]: 'Beha\'aloscha',
-    [Parsha.SHLACH]: 'Sh\'lach',
-    [Parsha.KORACH]: 'Korach',
-    [Parsha.CHUKAS]: 'Chukas',
-    [Parsha.BALAK]: 'Balak',
-    [Parsha.PINCHAS]: 'Pinchas',
-    [Parsha.MATOS]: 'Matos',
-    [Parsha.MASEI]: 'Masei',
-    [Parsha.DEVARIM]: 'Devarim',
-    [Parsha.VAESCHANAN]: 'Vaeschanan',
-    [Parsha.EIKEV]: 'Eikev',
-    [Parsha.REEH]: 'Re\'eh',
-    [Parsha.SHOFTIM]: 'Shoftim',
-    [Parsha.KI_SEITZEI]: 'Ki Seitzei',
-    [Parsha.KI_SAVO]: 'Ki Savo',
-    [Parsha.NITZAVIM]: 'Nitzavim',
-    [Parsha.VAYEILECH]: 'Vayeilech',
-    [Parsha.HAAZINU]: 'Ha\'Azinu',
-    [Parsha.VZOS_HABERACHA]: 'Vezos Habracha',
-    [Parsha.VAYAKHEL_PEKUDEI]: 'Vayakhel Pekudei',
-    [Parsha.TAZRIA_METZORA]: 'Tazria Metzora',
-    [Parsha.ACHREI_MOS_KEDOSHIM]: 'Achrei Mos Kedoshim',
-    [Parsha.BEHAR_BECHUKOSAI]: 'Behar Bechukosai',
-    [Parsha.CHUKAS_BALAK]: 'Chukas Balak',
-    [Parsha.MATOS_MASEI]: 'Matos Masei',
-    [Parsha.NITZAVIM_VAYEILECH]: 'Nitzavim Vayeilech',
-    [Parsha.SHKALIM]: 'Shekalim',
-    [Parsha.ZACHOR]: 'Zachor',
-    [Parsha.PARA]: 'Parah',
-    [Parsha.HACHODESH]: 'Hachodesh',
-    [Parsha.SHUVA]: 'Shuva',
-    [Parsha.SHIRA]: 'Shira',
-    [Parsha.HAGADOL]: 'Hagadol',
-    [Parsha.CHAZON]: 'Chazon',
-    [Parsha.NACHAMU]: 'Nachamu',
+  private transliteratedParshahMap: Record<Parshah, string> = {
+    [Parshah.NONE]: '',
+    [Parshah.BERESHIS]: 'Bereshis',
+    [Parshah.NOACH]: 'Noach',
+    [Parshah.LECH_LECHA]: 'Lech Lecha',
+    [Parshah.VAYERA]: 'Vayera',
+    [Parshah.CHAYEI_SARA]: 'Chayei Sara',
+    [Parshah.TOLDOS]: 'Toldos',
+    [Parshah.VAYETZEI]: 'Vayetzei',
+    [Parshah.VAYISHLACH]: 'Vayishlach',
+    [Parshah.VAYESHEV]: 'Vayeshev',
+    [Parshah.MIKETZ]: 'Miketz',
+    [Parshah.VAYIGASH]: 'Vayigash',
+    [Parshah.VAYECHI]: 'Vayechi',
+    [Parshah.SHEMOS]: 'Shemos',
+    [Parshah.VAERA]: 'Vaera',
+    [Parshah.BO]: 'Bo',
+    [Parshah.BESHALACH]: 'Beshalach',
+    [Parshah.YISRO]: 'Yisro',
+    [Parshah.MISHPATIM]: 'Mishpatim',
+    [Parshah.TERUMAH]: 'Terumah',
+    [Parshah.TETZAVEH]: 'Tetzaveh',
+    [Parshah.KI_SISA]: 'Ki Sisa',
+    [Parshah.VAYAKHEL]: 'Vayakhel',
+    [Parshah.PEKUDEI]: 'Pekudei',
+    [Parshah.VAYIKRA]: 'Vayikra',
+    [Parshah.TZAV]: 'Tzav',
+    [Parshah.SHMINI]: 'Shmini',
+    [Parshah.TAZRIA]: 'Tazria',
+    [Parshah.METZORA]: 'Metzora',
+    [Parshah.ACHREI_MOS]: 'Achrei Mos',
+    [Parshah.KEDOSHIM]: 'Kedoshim',
+    [Parshah.EMOR]: 'Emor',
+    [Parshah.BEHAR]: 'Behar',
+    [Parshah.BECHUKOSAI]: 'Bechukosai',
+    [Parshah.BAMIDBAR]: 'Bamidbar',
+    [Parshah.NASSO]: 'Nasso',
+    [Parshah.BEHAALOSCHA]: 'Beha\'aloscha',
+    [Parshah.SHLACH]: 'Sh\'lach',
+    [Parshah.KORACH]: 'Korach',
+    [Parshah.CHUKAS]: 'Chukas',
+    [Parshah.BALAK]: 'Balak',
+    [Parshah.PINCHAS]: 'Pinchas',
+    [Parshah.MATOS]: 'Matos',
+    [Parshah.MASEI]: 'Masei',
+    [Parshah.DEVARIM]: 'Devarim',
+    [Parshah.VAESCHANAN]: 'Vaeschanan',
+    [Parshah.EIKEV]: 'Eikev',
+    [Parshah.REEH]: 'Re\'eh',
+    [Parshah.SHOFTIM]: 'Shoftim',
+    [Parshah.KI_SEITZEI]: 'Ki Seitzei',
+    [Parshah.KI_SAVO]: 'Ki Savo',
+    [Parshah.NITZAVIM]: 'Nitzavim',
+    [Parshah.VAYEILECH]: 'Vayeilech',
+    [Parshah.HAAZINU]: 'Ha\'Azinu',
+    [Parshah.VZOS_HABERACHA]: 'Vezos Habracha',
+    [Parshah.VAYAKHEL_PEKUDEI]: 'Vayakhel Pekudei',
+    [Parshah.TAZRIA_METZORA]: 'Tazria Metzora',
+    [Parshah.ACHREI_MOS_KEDOSHIM]: 'Achrei Mos Kedoshim',
+    [Parshah.BEHAR_BECHUKOSAI]: 'Behar Bechukosai',
+    [Parshah.CHUKAS_BALAK]: 'Chukas Balak',
+    [Parshah.MATOS_MASEI]: 'Matos Masei',
+    [Parshah.NITZAVIM_VAYEILECH]: 'Nitzavim Vayeilech',
+    [Parshah.SHKALIM]: 'Shekalim',
+    [Parshah.ZACHOR]: 'Zachor',
+    [Parshah.PARA]: 'Parah',
+    [Parshah.HACHODESH]: 'Hachodesh',
+    [Parshah.SHUVA]: 'Shuva',
+    [Parshah.SHIRA]: 'Shira',
+    [Parshah.HAGADOL]: 'Hagadol',
+    [Parshah.CHAZON]: 'Chazon',
+    [Parshah.NACHAMU]: 'Nachamu',
   };
 
   /**
-   * Unicode {@link Record} of Hebrew <em>parshiyos</em>.&nbsp; The list includes double and special <em>parshiyos</em> and
-   * contains <code>"&#x05D1;&#x05E8;&#x05D0;&#x05E9;&#x05D9;&#x05EA;, &#x05E0;&#x05D7;, &#x05DC;&#x05DA; &#x05DC;&#x05DA;,
-   *  &#x05D5;&#x05D9;&#x05E8;&#x05D0;, &#x05D7;&#x05D9;&#x05D9; &#x05E9;&#x05E8;&#x05D4;,
-   *  &#x05EA;&#x05D5;&#x05DC;&#x05D3;&#x05D5;&#x05EA;, &#x05D5;&#x05D9;&#x05E6;&#x05D0;, &#x05D5;&#x05D9;&#x05E9;&#x05DC;&#x05D7;,
-   *  &#x05D5;&#x05D9;&#x05E9;&#x05D1;, &#x05DE;&#x05E7;&#x05E5;, &#x05D5;&#x05D9;&#x05D2;&#x05E9;, &#x05D5;&#x05D9;&#x05D7;&#x05D9;,
-   *  &#x05E9;&#x05DE;&#x05D5;&#x05EA;, &#x05D5;&#x05D0;&#x05E8;&#x05D0;, &#x05D1;&#x05D0;, &#x05D1;&#x05E9;&#x05DC;&#x05D7;,
-   *  &#x05D9;&#x05EA;&#x05E8;&#x05D5;, &#x05DE;&#x05E9;&#x05E4;&#x05D8;&#x05D9;&#x05DD;, &#x05EA;&#x05E8;&#x05D5;&#x05DE;&#x05D4;,
-   *  &#x05EA;&#x05E6;&#x05D5;&#x05D4;, &#x05DB;&#x05D9; &#x05EA;&#x05E9;&#x05D0;, &#x05D5;&#x05D9;&#x05E7;&#x05D4;&#x05DC;,
-   *  &#x05E4;&#x05E7;&#x05D5;&#x05D3;&#x05D9;, &#x05D5;&#x05D9;&#x05E7;&#x05E8;&#x05D0;, &#x05E6;&#x05D5;,
-   *  &#x05E9;&#x05DE;&#x05D9;&#x05E0;&#x05D9;, &#x05EA;&#x05D6;&#x05E8;&#x05D9;&#x05E2;, &#x05DE;&#x05E6;&#x05E8;&#x05E2;,
-   *  &#x05D0;&#x05D7;&#x05E8;&#x05D9; &#x05DE;&#x05D5;&#x05EA;, &#x05E7;&#x05D3;&#x05D5;&#x05E9;&#x05D9;&#x05DD;,
-   *  &#x05D0;&#x05DE;&#x05D5;&#x05E8;, &#x05D1;&#x05D4;&#x05E8;, &#x05D1;&#x05D7;&#x05E7;&#x05EA;&#x05D9;,
-   *  &#x05D1;&#x05DE;&#x05D3;&#x05D1;&#x05E8;, &#x05E0;&#x05E9;&#x05D0;, &#x05D1;&#x05D4;&#x05E2;&#x05DC;&#x05EA;&#x05DA;,
-   *  &#x05E9;&#x05DC;&#x05D7; &#x05DC;&#x05DA;, &#x05E7;&#x05E8;&#x05D7;, &#x05D7;&#x05D5;&#x05E7;&#x05EA;, &#x05D1;&#x05DC;&#x05E7;,
-   *  &#x05E4;&#x05D9;&#x05E0;&#x05D7;&#x05E1;, &#x05DE;&#x05D8;&#x05D5;&#x05EA;, &#x05DE;&#x05E1;&#x05E2;&#x05D9;,
-   *  &#x05D3;&#x05D1;&#x05E8;&#x05D9;&#x05DD;, &#x05D5;&#x05D0;&#x05EA;&#x05D7;&#x05E0;&#x05DF;, &#x05E2;&#x05E7;&#x05D1;,
-   *  &#x05E8;&#x05D0;&#x05D4;, &#x05E9;&#x05D5;&#x05E4;&#x05D8;&#x05D9;&#x05DD;, &#x05DB;&#x05D9; &#x05EA;&#x05E6;&#x05D0;,
-   *  &#x05DB;&#x05D9; &#x05EA;&#x05D1;&#x05D5;&#x05D0;, &#5D9;&#x05E6;&#x05D1;&#x05D9;&#x05DD;, &#x05D5;&#x05D9;&#x05DC;&#x05DA;,
-   *  &#x05D4;&#x05D0;&#x05D6;&#x05D9;&#x05E0;&#x05D5;, &#x05D5;&#x05D6;&#x05D0;&#x05EA; &#x05D4;&#x05D1;&#x05E8;&#x05DB;&#x05D4;,
-   *  &#x05D5;&#x05D9;&#x05E7;&#x05D4;&#x05DC; &#x05E4;&#x05E7;&#x05D5;&#x05D3;&#x05D9;, &#x05EA;&#x05D6;&#x05E8;&#x05D9;&#x05E2;
-   *  &#x05DE;&#x05E6;&#x05E8;&#x05E2;, &#x05D0;&#x05D7;&#x05E8;&#x05D9; &#x05DE;&#x05D5;&#x05EA;
-   *  &#x05E7;&#x05D3;&#x05D5;&#x05E9;&#x05D9;&#x05DD;, &#x05D1;&#x05D4;&#x05E8; &#x05D1;&#x05D7;&#x05E7;&#x05EA;&#x05D9;,
-   *  &#x05D7;&#x05D5;&#x05E7;&#x05EA; &#x05D1;&#x05DC;&#x05E7;, &#x05DE;&#x05D8;&#x05D5;&#x05EA; &#x05DE;&#x05E1;&#x05E2;&#x05D9;,
-   *  &#x05E0;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05D5;&#x05D9;&#x05DC;&#x05DA;, &#x05E9;&#x05E7;&#x05DC;&#x05D9;&#x05DD;,
-   *  &#x05D6;&#x05DB;&#x05D5;&#x05E8;, &#x05E4;&#x05E8;&#x05D4;, &#x05D4;&#x05D7;&#x05D3;&#x05E9;,
-   *  &#x05E9;&#x05D5;&#x05D1;&#x05D4;,&#x05E9;&#x05D9;&#x05E8;&#x05D4;,&#x05D4;&#x05D2;&#x05D3;&#x05D5;&#x05DC;,
-   *  &#x05D7;&#x05D6;&#x05D5;&#x05DF;,&#x05E0;&#x05D7;&#x05DE;&#x05D5;"</code>
+   * An {@link EnumMap} of Hebrew <em>parshiyos</em>. The list includes double and special <em>parshiyos</em> and contains<br>
+   * <code>&rlm;בראשית, נח, לך לך,וירא, חיי שרה,תולדות, ויצא, וישלח,וישב, מקץ, ויגש, ויחי,שמות, וארא, בא, בשלח,יתרו, משפטים, תרומה,תצוה, כי תשא, ויקהל,פקודי,
+   * ויקרא, צו,שמיני, תזריע, מצרע,אחרי מות, קדושים,אמור, בהר, בחקתי,במדבר, נשא, בהעלתך,שלח לך, קרח, חוקת, בלק,פינחס, מטות, מסעי,דברים, ואתחנן, עקב,ראה, שופטים, כי תצא,כי
+   * תבוא, נצבים, וילך,האזינו, וזאת הברכה,ויקהל פקודי, תזריעמצרע, אחרי מותקדושים, בהר בחקתי,חוקת בלק, מטות מסעי,נצבים וילך,
+   * שקלים,זכור, פרה, החדש,שובה,שירה,הגדול,חזון,נחמו</code>
    */
-  private readonly hebrewParshaMap: Record<Parsha, string> = {
-    [Parsha.NONE]: '',
-    [Parsha.BERESHIS]: '\u05D1\u05E8\u05D0\u05E9\u05D9\u05EA',
-    [Parsha.NOACH]: '\u05E0\u05D7',
-    [Parsha.LECH_LECHA]: '\u05DC\u05DA \u05DC\u05DA',
-    [Parsha.VAYERA]: '\u05D5\u05D9\u05E8\u05D0',
-    [Parsha.CHAYEI_SARA]: '\u05D7\u05D9\u05D9 \u05E9\u05E8\u05D4',
-    [Parsha.TOLDOS]: '\u05EA\u05D5\u05DC\u05D3\u05D5\u05EA',
-    [Parsha.VAYETZEI]: '\u05D5\u05D9\u05E6\u05D0',
-    [Parsha.VAYISHLACH]: '\u05D5\u05D9\u05E9\u05DC\u05D7',
-    [Parsha.VAYESHEV]: '\u05D5\u05D9\u05E9\u05D1',
-    [Parsha.MIKETZ]: '\u05DE\u05E7\u05E5',
-    [Parsha.VAYIGASH]: '\u05D5\u05D9\u05D2\u05E9',
-    [Parsha.VAYECHI]: '\u05D5\u05D9\u05D7\u05D9',
-    [Parsha.SHEMOS]: '\u05E9\u05DE\u05D5\u05EA',
-    [Parsha.VAERA]: '\u05D5\u05D0\u05E8\u05D0',
-    [Parsha.BO]: '\u05D1\u05D0',
-    [Parsha.BESHALACH]: '\u05D1\u05E9\u05DC\u05D7',
-    [Parsha.YISRO]: '\u05D9\u05EA\u05E8\u05D5',
-    [Parsha.MISHPATIM]: '\u05DE\u05E9\u05E4\u05D8\u05D9\u05DD',
-    [Parsha.TERUMAH]: '\u05EA\u05E8\u05D5\u05DE\u05D4',
-    [Parsha.TETZAVEH]: '\u05EA\u05E6\u05D5\u05D4',
-    [Parsha.KI_SISA]: '\u05DB\u05D9 \u05EA\u05E9\u05D0',
-    [Parsha.VAYAKHEL]: '\u05D5\u05D9\u05E7\u05D4\u05DC',
-    [Parsha.PEKUDEI]: '\u05E4\u05E7\u05D5\u05D3\u05D9',
-    [Parsha.VAYIKRA]: '\u05D5\u05D9\u05E7\u05E8\u05D0',
-    [Parsha.TZAV]: '\u05E6\u05D5',
-    [Parsha.SHMINI]: '\u05E9\u05DE\u05D9\u05E0\u05D9',
-    [Parsha.TAZRIA]: '\u05EA\u05D6\u05E8\u05D9\u05E2',
-    [Parsha.METZORA]: '\u05DE\u05E6\u05E8\u05E2',
-    [Parsha.ACHREI_MOS]: '\u05D0\u05D7\u05E8\u05D9 \u05DE\u05D5\u05EA',
-    [Parsha.KEDOSHIM]: '\u05E7\u05D3\u05D5\u05E9\u05D9\u05DD',
-    [Parsha.EMOR]: '\u05D0\u05DE\u05D5\u05E8',
-    [Parsha.BEHAR]: '\u05D1\u05D4\u05E8',
-    [Parsha.BECHUKOSAI]: '\u05D1\u05D7\u05E7\u05EA\u05D9',
-    [Parsha.BAMIDBAR]: '\u05D1\u05DE\u05D3\u05D1\u05E8',
-    [Parsha.NASSO]: '\u05E0\u05E9\u05D0',
-    [Parsha.BEHAALOSCHA]: '\u05D1\u05D4\u05E2\u05DC\u05EA\u05DA',
-    [Parsha.SHLACH]: '\u05E9\u05DC\u05D7 \u05DC\u05DA',
-    [Parsha.KORACH]: '\u05E7\u05E8\u05D7',
-    [Parsha.CHUKAS]: '\u05D7\u05D5\u05E7\u05EA',
-    [Parsha.BALAK]: '\u05D1\u05DC\u05E7',
-    [Parsha.PINCHAS]: '\u05E4\u05D9\u05E0\u05D7\u05E1',
-    [Parsha.MATOS]: '\u05DE\u05D8\u05D5\u05EA',
-    [Parsha.MASEI]: '\u05DE\u05E1\u05E2\u05D9',
-    [Parsha.DEVARIM]: '\u05D3\u05D1\u05E8\u05D9\u05DD',
-    [Parsha.VAESCHANAN]: '\u05D5\u05D0\u05EA\u05D7\u05E0\u05DF',
-    [Parsha.EIKEV]: '\u05E2\u05E7\u05D1',
-    [Parsha.REEH]: '\u05E8\u05D0\u05D4',
-    [Parsha.SHOFTIM]: '\u05E9\u05D5\u05E4\u05D8\u05D9\u05DD',
-    [Parsha.KI_SEITZEI]: '\u05DB\u05D9 \u05EA\u05E6\u05D0',
-    [Parsha.KI_SAVO]: '\u05DB\u05D9 \u05EA\u05D1\u05D5\u05D0',
-    [Parsha.NITZAVIM]: '\u05E0\u05E6\u05D1\u05D9\u05DD',
-    [Parsha.VAYEILECH]: '\u05D5\u05D9\u05DC\u05DA',
-    [Parsha.HAAZINU]: '\u05D4\u05D0\u05D6\u05D9\u05E0\u05D5',
-    [Parsha.VZOS_HABERACHA]: '\u05D5\u05D6\u05D0\u05EA \u05D4\u05D1\u05E8\u05DB\u05D4 ',
-    [Parsha.VAYAKHEL_PEKUDEI]: '\u05D5\u05D9\u05E7\u05D4\u05DC \u05E4\u05E7\u05D5\u05D3\u05D9',
-    [Parsha.TAZRIA_METZORA]: '\u05EA\u05D6\u05E8\u05D9\u05E2 \u05DE\u05E6\u05E8\u05E2',
-    [Parsha.ACHREI_MOS_KEDOSHIM]: '\u05D0\u05D7\u05E8\u05D9 \u05DE\u05D5\u05EA \u05E7\u05D3\u05D5\u05E9\u05D9\u05DD',
-    [Parsha.BEHAR_BECHUKOSAI]: '\u05D1\u05D4\u05E8 \u05D1\u05D7\u05E7\u05EA\u05D9',
-    [Parsha.CHUKAS_BALAK]: '\u05D7\u05D5\u05E7\u05EA \u05D1\u05DC\u05E7',
-    [Parsha.MATOS_MASEI]: '\u05DE\u05D8\u05D5\u05EA \u05DE\u05E1\u05E2\u05D9',
-    [Parsha.NITZAVIM_VAYEILECH]: '\u05E0\u05E6\u05D1\u05D9\u05DD \u05D5\u05D9\u05DC\u05DA',
-    [Parsha.SHKALIM]: '\u05E9\u05E7\u05DC\u05D9\u05DD',
-    [Parsha.ZACHOR]: '\u05D6\u05DB\u05D5\u05E8',
-    [Parsha.PARA]: '\u05E4\u05E8\u05D4',
-    [Parsha.HACHODESH]: '\u05D4\u05D7\u05D3\u05E9',
-    [Parsha.SHUVA]: '\u05E9\u05D5\u05D1\u05D4',
-    [Parsha.SHIRA]: '\u05E9\u05D9\u05E8\u05D4',
-    [Parsha.HAGADOL]: '\u05D4\u05D2\u05D3\u05D5\u05DC',
-    [Parsha.CHAZON]: '\u05D7\u05D6\u05D5\u05DF',
-    [Parsha.NACHAMU]: '\u05E0\u05D7\u05DE\u05D5',
+  private readonly hebrewParshahMap: Record<Parshah, string> = {
+    [Parshah.NONE]: '',
+    [Parshah.BERESHIS]: 'בראשית',
+    [Parshah.NOACH]: 'נח',
+    [Parshah.LECH_LECHA]: 'לך לך',
+    [Parshah.VAYERA]: 'וירא',
+    [Parshah.CHAYEI_SARA]: 'חיי שרה',
+    [Parshah.TOLDOS]: 'תולדות',
+    [Parshah.VAYETZEI]: 'ויצא',
+    [Parshah.VAYISHLACH]: 'וישלח',
+    [Parshah.VAYESHEV]: 'וישב',
+    [Parshah.MIKETZ]: 'מקץ',
+    [Parshah.VAYIGASH]: 'ויגש',
+    [Parshah.VAYECHI]: 'ויחי',
+    [Parshah.SHEMOS]: 'שמות',
+    [Parshah.VAERA]: 'וארא',
+    [Parshah.BO]: 'בא',
+    [Parshah.BESHALACH]: 'בשלח',
+    [Parshah.YISRO]: 'יתרו',
+    [Parshah.MISHPATIM]: 'משפטים',
+    [Parshah.TERUMAH]: 'תרומה',
+    [Parshah.TETZAVEH]: 'תצוה',
+    [Parshah.KI_SISA]: 'כי תשא',
+    [Parshah.VAYAKHEL]: 'ויקהל',
+    [Parshah.PEKUDEI]: 'פקודי',
+    [Parshah.VAYIKRA]: 'ויקרא',
+    [Parshah.TZAV]: 'צו',
+    [Parshah.SHMINI]: 'שמיני',
+    [Parshah.TAZRIA]: 'תזריע',
+    [Parshah.METZORA]: 'מצרע',
+    [Parshah.ACHREI_MOS]: 'אחרי מות',
+    [Parshah.KEDOSHIM]: 'קדושים',
+    [Parshah.EMOR]: 'אמור',
+    [Parshah.BEHAR]: 'בהר',
+    [Parshah.BECHUKOSAI]: 'בחקתי',
+    [Parshah.BAMIDBAR]: 'במדבר',
+    [Parshah.NASSO]: 'נשא',
+    [Parshah.BEHAALOSCHA]: 'בהעלתך',
+    [Parshah.SHLACH]: 'שלח לך',
+    [Parshah.KORACH]: 'קרח',
+    [Parshah.CHUKAS]: 'חוקת',
+    [Parshah.BALAK]: 'בלק',
+    [Parshah.PINCHAS]: 'פינחס',
+    [Parshah.MATOS]: 'מטות',
+    [Parshah.MASEI]: 'מסעי',
+    [Parshah.DEVARIM]: 'דברים',
+    [Parshah.VAESCHANAN]: 'ואתחנן',
+    [Parshah.EIKEV]: 'עקב',
+    [Parshah.REEH]: 'ראה',
+    [Parshah.SHOFTIM]: 'שופטים',
+    [Parshah.KI_SEITZEI]: 'כי תצא',
+    [Parshah.KI_SAVO]: 'כי תבוא',
+    [Parshah.NITZAVIM]: 'נצבים',
+    [Parshah.VAYEILECH]: 'וילך',
+    [Parshah.HAAZINU]: 'האזינו',
+    [Parshah.VZOS_HABERACHA]: 'וזאת הברכה',
+    [Parshah.VAYAKHEL_PEKUDEI]: 'ויקהל פקודי',
+    [Parshah.TAZRIA_METZORA]: 'תזריע מצרע',
+    [Parshah.ACHREI_MOS_KEDOSHIM]: 'אחרי מות קדושים',
+    [Parshah.BEHAR_BECHUKOSAI]: 'בהר בחקתי',
+    [Parshah.CHUKAS_BALAK]: 'חוקת בלק',
+    [Parshah.MATOS_MASEI]: 'מטות מסעי',
+    [Parshah.NITZAVIM_VAYEILECH]: 'נצבים וילך',
+    [Parshah.SHKALIM]: 'שקלים',
+    [Parshah.ZACHOR]: 'זכור',
+    [Parshah.PARA]: 'פרה',
+    [Parshah.HACHODESH]: 'החדש',
+    [Parshah.SHUVA]: 'שובה',
+    [Parshah.SHIRA]: 'שירה',
+    [Parshah.HAGADOL]: 'הגדול',
+    [Parshah.CHAZON]: 'חזון',
+    [Parshah.NACHAMU]: 'נחמו',
   };
 
   /**
-   * returns if the {@link #formatDayOfWeek(JewishDate)} will use the long format such as
-   * &#x05E8;&#x05D0;&#x05E9;&#x05D5;&#x05DF; or short such as &#x05D0; when formatting the day of week in
-   * {@link #isHebrewFormat() Hebrew}.
+   * Returns if the {@link #formatDayOfWeek(JewishDate)} will use the long format such as ראשון or short such as א when formatting
+   * the day of week in {@link #isHebrewFormat() Hebrew}.
    *
    * @return the longWeekFormat
    * @see #setLongWeekFormat(boolean)
@@ -262,12 +230,10 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Setting to control if the {@link #formatDayOfWeek(JewishDate)} will use the long format such as
-   * &#x05E8;&#x05D0;&#x05E9;&#x05D5;&#x05DF; or short such as &#x05D0; when formatting the day of week in
-   * {@link #isHebrewFormat() Hebrew}.
+   * Setting to control if the {@link #formatDayOfWeek(JewishDate)} will use the long format such as ראשון or short such as א when
+   * formatting the day of week in {@link #isHebrewFormat() Hebrew}.
    *
-   * @param longWeekFormat
-   *            the longWeekFormat to set
+   * @param longWeekFormat the longWeekFormat to set
    */
   public setLongWeekFormat(longWeekFormat: boolean): void {
     this.longWeekFormat = longWeekFormat;
@@ -278,20 +244,20 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * The <a href="https://en.wikipedia.org/wiki/Geresh#Punctuation_mark">gersh</a> character is the &#x05F3; char
-   * that is similar to a single quote and is used in formatting Hebrew numbers.
+   * The <a href="https://en.wikipedia.org/wiki/Geresh#Punctuation_mark">gersh</a> character is the ׳ char that is similar to a
+   * single quote and is used in formatting Hebrew numbers.
    */
-  private static readonly GERESH: string = '\u05F3';
+  private static readonly GERESH: string = '׳';
 
   /**
-   * The <a href="https://en.wikipedia.org/wiki/Gershayim#Punctuation_mark">gershyim</a> character is the &#x05F4; char
-   * that is similar to a double quote and is used in formatting Hebrew numbers.
+   * The <a href="https://en.wikipedia.org/wiki/Gershayim#Punctuation_mark">gershyim</a> character is the ״ char that is similar
+   * to a double quote and is used in formatting Hebrew numbers.
    */
-  private static readonly GERSHAYIM: string = '\u05F4';
+  private static readonly GERSHAYIM: string = '״';
 
   /**
-   * Transliterated month names.&nbsp; Defaults to ["Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan",
-   * "Kislev", "Teves", "Shevat", "Adar", "Adar II", "Adar I" ].
+   * Transliterated month names that default to <code>["Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan",
+   * "Kislev", "Teves", "Shevat", "Adar", "Adar II", "Adar I" ]</code>.
    * @see #getTransliteratedMonthList()
    * @see #setTransliteratedMonthList(String[])
    */
@@ -299,23 +265,22 @@ export class HebrewDateFormatter {
     'Kislev', 'Teves', 'Shevat', 'Adar', 'Adar II', 'Adar I'];
 
   /**
-   * The Hebrew omer prefix charachter. It defaults to &#x05D1; producing &#x05D1;&#x05E2;&#x05D5;&#x05DE;&#x05E8;,
-   * but can be set to &#x05DC; to produce &#x05DC;&#x05E2;&#x05D5;&#x05DE;&#x05E8; (or any other prefix).
+   * The Hebrew omer prefix charachter. It defaults to ב producing בעומר, but can be set to ל to produce לעומר (or any other prefix).
    * @see #getHebrewOmerPrefix()
    * @see #setHebrewOmerPrefix(String)
    */
-  private hebrewOmerPrefix: string = '\u05D1';
+  private hebrewOmerPrefix: string = 'ב';
 
   /**
-   * The default value for formatting Shabbos (Saturday).&nbsp; Defaults to Shabbos.
+   * The default value for formatting "Shabbos" (Saturday) when transliterated.
    * @see #getTransliteratedShabbosDayOfWeek()
    * @see #setTransliteratedShabbosDayOfWeek(String)
    */
   private transliteratedShabbosDayOfWeek: string = 'Shabbos';
 
   /**
-   * Returns the day of Shabbos transliterated into Latin chars. The default uses Ashkenazi pronunciation "Shabbos".
-   * This can be overwritten using the {@link #setTransliteratedShabbosDayOfWeek(String)}
+   * Returns the day of Shabbos transliterated into Latin chars. The default uses Ashkenazi pronunciation "Shabbos". This can be
+   * overwritten using the {@link #setTransliteratedShabbosDayOfWeek(String)}. It is uesd by {@link #formatDayOfWeek(JewishDate)}.
    *
    * @return the transliteratedShabbos. The default list of months uses Ashkenazi pronunciation "Shabbos".
    * @see #setTransliteratedShabbosDayOfWeek(String)
@@ -327,11 +292,9 @@ export class HebrewDateFormatter {
 
   /**
    * Setter to override the default transliterated name of "Shabbos" to alternate spelling such as "Shabbat" used by
-   * the {@link #formatDayOfWeek(JewishDate)}
+   * the {@link #formatDayOfWeek(JewishDate)}.
    *
-   * @param transliteratedShabbos
-   *            the transliteratedShabbos to set
-   *
+   * @param transliteratedShabbos the transliteratedShabbos to set
    * @see #getTransliteratedShabbosDayOfWeek()
    * @see #formatDayOfWeek(JewishDate)
    */
@@ -351,18 +314,16 @@ export class HebrewDateFormatter {
     'Isru Chag'];
 
   /**
-   * Returns the array of holidays transliterated into Latin chars. This is used by the
-   * {@link #formatYomTov(JewishCalendar)} when formatting the Yom Tov String. The default list of months uses
-   * Ashkenazi pronunciation in typical American English spelling.
+   * Returns the array of <em>Yomim Tovim</em> (holidays) transliterated into Latin chars. This is used by the {@link
+   * #formatYomTov(JewishCalendar)} when formatting the <em>Yom Tov</em> String. The default list of months usesnAshkenazi
+   * pronunciation in typical American English spelling. The default list is currently
+   * <code>["Erev Pesach", "Pesach", "Chol Hamoed Pesach", "Pesach Sheni", "Erev Shavuos", "Shavuos", "Seventeenth of Tammuz",
+   * "Tishah B'Av", "Tu B'Av", "Erev Rosh Hashana", "Rosh Hashana", "Fast of Gedalyah", "Erev Yom Kippur", "Yom Kippur", "Erev
+   * Succos", "Succos", "Chol Hamoed Succos", "Hoshana Rabbah", "Shemini Atzeres", "Simchas Torah", "Erev Chanukah", "Chanukah",
+   * "Tenth of Teves", "Tu B'Shvat", "Fast of Esther", "Purim", "Shushan Purim",m"Purim Katan", "Rosh Chodesh", "Yom HaShoah",
+   * "Yom Hazikaron", "Yom Ha'atzmaut", "Yom Yerushalayim", "Lag B'Omer", "Shushan Purim Katan", "Isru Chag"]</code>.
    *
-   * @return the array of transliterated holidays. The default list is currently ["Erev Pesach", "Pesach",
-   *         "Chol Hamoed Pesach", "Pesach Sheni", "Erev Shavuos", "Shavuos", "Seventeenth of Tammuz", "Tishah B'Av",
-   *         "Tu B'Av", "Erev Rosh Hashana", "Rosh Hashana", "Fast of Gedalyah", "Erev Yom Kippur", "Yom Kippur",
-   *         "Erev Succos", "Succos", "Chol Hamoed Succos", "Hoshana Rabbah", "Shemini Atzeres", "Simchas Torah",
-   *         "Erev Chanukah", "Chanukah", "Tenth of Teves", "Tu B'Shvat", "Fast of Esther", "Purim", "Shushan Purim",
-   *         "Purim Katan", "Rosh Chodesh", "Yom HaShoah", "Yom Hazikaron", "Yom Ha'atzmaut", "Yom Yerushalayim",
-   *         "Lag B'Omer","Shushan Purim Katan", "Isru Chag"].
-   *
+   * @return the array of transliterated <em>Yomim Tovim</em> (holidays).
    * @see #setTransliteratedMonthList(String[])
    * @see #formatYomTov(JewishCalendar)
    * @see #isHebrewFormat()
@@ -372,83 +333,66 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Sets the array of holidays transliterated into Latin chars. This is used by the
-   * {@link #formatYomTov(JewishCalendar)} when formatting the Yom Tov String.
+   * Sets the array of <em>Yomim Tovim</em> (holidays) transliterated into Latin chars. This is used by the
+   * {@link #formatYomTov(JewishCalendar)} when formatting the <em>Yom Tov</em> String. The list uses the following order and uses
+   * the spelling as follows.
+   * <code>["Erev Pesach", "Pesach", "Chol Hamoed Pesach", "Pesach Sheni", "Erev Shavuos", "Shavuos", "Seventeenth of Tammuz",
+   * "Tishah B'Av", "Tu B'Av", "Erev Rosh Hashana", "Rosh Hashana", "Fast of Gedalyah", "Erev Yom Kippur", "Yom Kippur", "Erev
+   * Succos", "Succos", "Chol Hamoed Succos", "Hoshana Rabbah", "Shemini Atzeres", "Simchas Torah", "Erev Chanukah", "Chanukah",
+   * "Tenth of Teves", "Tu B'Shvat", "Fast of Esther", "Purim", "Shushan Purim", "Purim Katan", "Rosh Chodesh", "Yom HaShoah",
+   * "Yom Hazikaron", "Yom Ha'atzmaut", "Yom Yerushalayim", "Lag B'Omer", "Shushan Purim Katan", "Isru Chag"]</code>.
    *
-   * @param transliteratedHolidays
-   *            the transliteratedHolidays to set. Ensure that the sequence exactly matches the list returned by the
-   *            default
+   * @param transliteratedHolidays the transliteratedHolidays to set. Ensure that the sequence exactly matches the list returned
+   *         by the default.
    */
   public setTransliteratedHolidayList(transliteratedHolidays: string[]): void {
     this.transliteratedHolidays = transliteratedHolidays;
   }
 
   /**
-   * Hebrew holiday array in the following format.<br><code>["&#x05E2;&#x05E8;&#x05D1; &#x05E4;&#x05E1;&#x05D7;",
-   * "&#x05E4;&#x05E1;&#x05D7;", "&#x05D7;&#x05D5;&#x05DC; &#x05D4;&#x05DE;&#x05D5;&#x05E2;&#x05D3;
-   * &#x05E4;&#x05E1;&#x05D7;", "&#x05E4;&#x05E1;&#x05D7; &#x05E9;&#x05E0;&#x05D9;", "&#x05E2;&#x05E8;&#x05D1;
-   * &#x05E9;&#x05D1;&#x05D5;&#x05E2;&#x05D5;&#x05EA;", "&#x05E9;&#x05D1;&#x05D5;&#x05E2;&#x05D5;&#x05EA;",
-   * "&#x05E9;&#x05D1;&#x05E2;&#x05D4; &#x05E2;&#x05E9;&#x05E8; &#x05D1;&#x05EA;&#x05DE;&#x05D5;&#x05D6;",
-   * "&#x05EA;&#x05E9;&#x05E2;&#x05D4; &#x05D1;&#x05D0;&#x05D1;",
-   * "&#x05D8;&#x05F4;&#x05D5; &#x05D1;&#x05D0;&#x05D1;",
-   * "&#x05E2;&#x05E8;&#x05D1; &#x05E8;&#x05D0;&#x05E9; &#x05D4;&#x05E9;&#x05E0;&#x05D4;",
-   * "&#x05E8;&#x05D0;&#x05E9; &#x05D4;&#x05E9;&#x05E0;&#x05D4;",
-   * "&#x05E6;&#x05D5;&#x05DD; &#x05D2;&#x05D3;&#x05DC;&#x05D9;&#x05D4;",
-   * "&#x05E2;&#x05E8;&#x05D1; &#x05D9;&#x05D5;&#x05DD; &#x05DB;&#x05D9;&#x05E4;&#x05D5;&#x05E8;",
-   * "&#x05D9;&#x05D5;&#x05DD; &#x05DB;&#x05D9;&#x05E4;&#x05D5;&#x05E8;",
-   * "&#x05E2;&#x05E8;&#x05D1; &#x05E1;&#x05D5;&#x05DB;&#x05D5;&#x05EA;",
-   * "&#x05E1;&#x05D5;&#x05DB;&#x05D5;&#x05EA;",
-   * "&#x05D7;&#x05D5;&#x05DC; &#x05D4;&#x05DE;&#x05D5;&#x05E2;&#x05D3; &#x05E1;&#x05D5;&#x05DB;&#x05D5;&#x05EA;",
-   * "&#x05D4;&#x05D5;&#x05E9;&#x05E2;&#x05E0;&#x05D0; &#x05E8;&#x05D1;&#x05D4;",
-   * "&#x05E9;&#x05DE;&#x05D9;&#x05E0;&#x05D9; &#x05E2;&#x05E6;&#x05E8;&#x05EA;",
-   * "&#x05E9;&#x05DE;&#x05D7;&#x05EA; &#x05EA;&#x05D5;&#x05E8;&#x05D4;",
-   * "&#x05E2;&#x05E8;&#x05D1; &#x05D7;&#x05E0;&#x05D5;&#x05DB;&#x05D4;",
-   * "&#x05D7;&#x05E0;&#x05D5;&#x05DB;&#x05D4;", "&#x05E2;&#x05E9;&#x05E8;&#x05D4; &#x05D1;&#x05D8;&#x05D1;&#x05EA;",
-   * "&#x05D8;&#x05F4;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D8;",
-   * "&#x05EA;&#x05E2;&#x05E0;&#x05D9;&#x05EA; &#x05D0;&#x05E1;&#x05EA;&#x05E8;",
-   * "&#x05E4;&#x05D5;&#x05E8;&#x05D9;&#x05DD;",
-   * "&#x05E9;&#x05D5;&#x05E9;&#x05DF; &#x05E4;&#x05D5;&#x05E8;&#x05D9;&#x05DD;",
-   * "&#x05E4;&#x05D5;&#x05E8;&#x05D9;&#x05DD; &#x05E7;&#x05D8;&#x05DF;",
-   * "&#x05E8;&#x05D0;&#x05E9; &#x05D7;&#x05D5;&#x05D3;&#x05E9;",
-   * "&#x05D9;&#x05D5;&#x05DD; &#x05D4;&#x05E9;&#x05D5;&#x05D0;&#x05D4;",
-   * "&#x05D9;&#x05D5;&#x05DD; &#x05D4;&#x05D6;&#x05D9;&#x05DB;&#x05E8;&#x05D5;&#x05DF;",
-   * "&#x05D9;&#x05D5;&#x05DD; &#x05D4;&#x05E2;&#x05E6;&#x05DE;&#x05D0;&#x05D5;&#x05EA;",
-   * "&#x05D9;&#x05D5;&#x05DD; &#x05D9;&#x05E8;&#x05D5;&#x05E9;&#x05DC;&#x05D9;&#x05DD;",
-   * "&#x05DC;&#x05F4;&#x05D2; &#x05D1;&#x05E2;&#x05D5;&#x05DE;&#x05E8;",
-   * "&#x05E9;&#x05D5;&#x05E9;&#x05DF; &#x05E4;&#x05D5;&#x05E8;&#x05D9;&#x05DD; &#x05E7;&#x05D8;&#x05DF;"]</code>
+   * Hebrew <em>Yomim Tovim</em> (holidays) array in the following format.<br>
+   * <code>&rlm;["ערב פסח", "פסח", "חול המועד פסח", "פסח שני", "ערב שבועות", "שבועות", "שבעה עשר בתמוז", "תשעה באב", "ט״ו באב", "ערב ראש השנה", "ראש השנה",
+   * "צום גדליה", "ערב יום כיפור", "יום כיפור", "ערב סוכות", "סוכות", "חול המועד סוכות", "הושענא רבה", "שמיני עצרת", "שמחת תורה", "ערב חנוכה", "חנוכה", "עשרה בטבת",
+   * "ט״ו בשבט", "תענית אסתר", "פורים", "שושן פורים", "פורים קטן", "ראש חודש", "יום השואה", "יום הזיכרון", "יום העצמאות", "יום ירושלים", "ל״ג בעומר", "שושן פורים קטן"]</code>
    */
-  private static readonly hebrewHolidays: string[] = ['\u05E2\u05E8\u05D1 \u05E4\u05E1\u05D7', '\u05E4\u05E1\u05D7',
-    '\u05D7\u05D5\u05DC \u05D4\u05DE\u05D5\u05E2\u05D3 \u05E4\u05E1\u05D7',
-    '\u05E4\u05E1\u05D7 \u05E9\u05E0\u05D9', '\u05E2\u05E8\u05D1 \u05E9\u05D1\u05D5\u05E2\u05D5\u05EA',
-    '\u05E9\u05D1\u05D5\u05E2\u05D5\u05EA',
-    '\u05E9\u05D1\u05E2\u05D4 \u05E2\u05E9\u05E8 \u05D1\u05EA\u05DE\u05D5\u05D6',
-    '\u05EA\u05E9\u05E2\u05D4 \u05D1\u05D0\u05D1', '\u05D8\u05F4\u05D5 \u05D1\u05D0\u05D1',
-    '\u05E2\u05E8\u05D1 \u05E8\u05D0\u05E9 \u05D4\u05E9\u05E0\u05D4',
-    '\u05E8\u05D0\u05E9 \u05D4\u05E9\u05E0\u05D4', '\u05E6\u05D5\u05DD \u05D2\u05D3\u05DC\u05D9\u05D4',
-    '\u05E2\u05E8\u05D1 \u05D9\u05D5\u05DD \u05DB\u05D9\u05E4\u05D5\u05E8',
-    '\u05D9\u05D5\u05DD \u05DB\u05D9\u05E4\u05D5\u05E8', '\u05E2\u05E8\u05D1 \u05E1\u05D5\u05DB\u05D5\u05EA',
-    '\u05E1\u05D5\u05DB\u05D5\u05EA',
-    '\u05D7\u05D5\u05DC \u05D4\u05DE\u05D5\u05E2\u05D3 \u05E1\u05D5\u05DB\u05D5\u05EA',
-    '\u05D4\u05D5\u05E9\u05E2\u05E0\u05D0 \u05E8\u05D1\u05D4',
-    '\u05E9\u05DE\u05D9\u05E0\u05D9 \u05E2\u05E6\u05E8\u05EA',
-    '\u05E9\u05DE\u05D7\u05EA \u05EA\u05D5\u05E8\u05D4', '\u05E2\u05E8\u05D1 \u05D7\u05E0\u05D5\u05DB\u05D4',
-    '\u05D7\u05E0\u05D5\u05DB\u05D4', '\u05E2\u05E9\u05E8\u05D4 \u05D1\u05D8\u05D1\u05EA',
-    '\u05D8\u05F4\u05D5 \u05D1\u05E9\u05D1\u05D8', '\u05EA\u05E2\u05E0\u05D9\u05EA \u05D0\u05E1\u05EA\u05E8',
-    '\u05E4\u05D5\u05E8\u05D9\u05DD', '\u05E9\u05D5\u05E9\u05DF \u05E4\u05D5\u05E8\u05D9\u05DD',
-    '\u05E4\u05D5\u05E8\u05D9\u05DD \u05E7\u05D8\u05DF', '\u05E8\u05D0\u05E9 \u05D7\u05D5\u05D3\u05E9',
-    '\u05D9\u05D5\u05DD \u05D4\u05E9\u05D5\u05D0\u05D4',
-    '\u05D9\u05D5\u05DD \u05D4\u05D6\u05D9\u05DB\u05E8\u05D5\u05DF',
-    '\u05D9\u05D5\u05DD \u05D4\u05E2\u05E6\u05DE\u05D0\u05D5\u05EA',
-    '\u05D9\u05D5\u05DD \u05D9\u05E8\u05D5\u05E9\u05DC\u05D9\u05DD',
-    '\u05DC\u05F4\u05D2 \u05D1\u05E2\u05D5\u05DE\u05E8',
-    '\u05E9\u05D5\u05E9\u05DF \u05E4\u05D5\u05E8\u05D9\u05DD \u05E7\u05D8\u05DF',
-    '\u05D0\u05E1\u05E8\u05D5 \u05D7\u05D2'];
+  private static readonly hebrewHolidays: string[] = ['ערב פסח', 'פסח',
+    'חול המועד פסח',
+    'פסח שני', 'ערב שבועות',
+    'שבועות',
+    'שבעה עשר בתמוז',
+    'תשעה באב', 'ט״ו באב',
+    'ערב ראש השנה',
+    'ראש השנה', 'צום גדליה',
+    'ערב יום כיפור',
+    'יום כיפור', 'ערב סוכות',
+    'סוכות',
+    'חול המועד סוכות',
+    'הושענא רבה',
+    'שמיני עצרת',
+    'שמחת תורה', 'ערב חנוכה',
+    'חנוכה', 'עשרה בטבת',
+    'ט״ו בשבט', 'תענית אסתר',
+    'פורים', 'שושן פורים',
+    'פורים קטן', 'ראש חודש',
+    'יום השואה',
+    'יום הזיכרון',
+    'יום העצמאות',
+    'יום ירושלים',
+    'ל״ג בעומר',
+    'שושן פורים קטן',
+    'אסרו חג'];
+
+  /** The transliterated <em>tekufa</em> names. */
+  private readonly transliteratedTekufaNames: ReadonlyArray<string> = ['Tishrei', 'Teves', 'Nissan', 'Tammuz'];
+
+  /** The <em>tekufa</em> names. */
+  private readonly tekufaNames: ReadonlyArray<string> = ['תשרי', 'טבת', 'ניסן', 'תמוז'];
 
   /**
-   * Formats the Yom Tov (holiday) in Hebrew or transliterated Latin characters.
+   * Formats the <em>Yom Tov</em> (holiday) in Hebrew or transliterated Latin characters.
    *
    * @param jewishCalendar the JewishCalendar
-   * @return the formatted holiday or an empty String if the day is not a holiday.
+   * @return the formatted <em>Yom Tov</em> (holiday) or an empty String if the day is not a <em>Yom Tov</em> (holiday).
    * @see #isHebrewFormat()
    */
   public formatYomTov(jewishCalendar: JewishCalendar): string {
@@ -456,21 +400,19 @@ export class HebrewDateFormatter {
     if (index === JewishCalendar.CHANUKAH) {
       const dayOfChanukah: number = jewishCalendar.getDayOfChanukah();
       return this.hebrewFormat
-        ? (`${this.formatHebrewNumber(dayOfChanukah)} ${HebrewDateFormatter.hebrewHolidays[index]}`)
-        : (`${this.transliteratedHolidays[index]} ${dayOfChanukah}`);
+          ? (`${this.formatHebrewNumber(dayOfChanukah)} ${HebrewDateFormatter.hebrewHolidays[index]}`)
+          : (`${this.transliteratedHolidays[index]} ${dayOfChanukah}`);
     }
     if (index === -1) return '';
     return this.hebrewFormat ? HebrewDateFormatter.hebrewHolidays[index] : this.transliteratedHolidays[index];
   }
 
   /**
-   * Formats a day as Rosh Chodesh in the format of in the format of &#x05E8;&#x05D0;&#x05E9;
-   * &#x05D7;&#x05D5;&#x05D3;&#x05E9; &#x05E9;&#x05D1;&#x05D8; or Rosh Chodesh Shevat. If it
-   * is not Rosh Chodesh, an empty <code>String</code> will be returned.
+   * Formats a day as Rosh Chodesh in the format of in the format of ראש חודש שבט or Rosh Chodesh Shevat. If it is not Rosh Chodesh,
+   * an empty <code>String</code> will be returned.
    * @param jewishCalendar the JewishCalendar
-   * @return The formatted <code>String</code> in the format of &#x05E8;&#x05D0;&#x05E9;
-   * &#x05D7;&#x05D5;&#x05D3;&#x05E9; &#x05E9;&#x05D1;&#x05D8; or Rosh Chodesh Shevat. If it
-   * is not Rosh Chodesh, an empty <code>String</code> will be returned.
+   * @return The formatted <code>String</code> in the format of ראש חודש שבט or Rosh Chodesh Shevat. If it is not Rosh Chodesh, an
+   *         empty <code>String</code> will be returned.
    */
   public formatRoshChodesh(jewishCalendar: JewishCalendar): string {
     if (!jewishCalendar.isRoshChodesh()) return '';
@@ -490,7 +432,7 @@ export class HebrewDateFormatter {
     const _jewishCalendar = jewishCalendar.clone() as JewishCalendar;
     _jewishCalendar.setJewishMonth(month);
     formattedRoshChodesh = this.hebrewFormat ? HebrewDateFormatter.hebrewHolidays[JewishCalendar.ROSH_CHODESH]
-      : this.transliteratedHolidays[JewishCalendar.ROSH_CHODESH];
+        : this.transliteratedHolidays[JewishCalendar.ROSH_CHODESH];
     formattedRoshChodesh += ` ${this.formatMonth(_jewishCalendar)}`;
     return formattedRoshChodesh;
   }
@@ -504,7 +446,6 @@ export class HebrewDateFormatter {
    * @see #formatDayOfWeek(JewishDate)
    * @see #formatMonth(JewishDate)
    * @see #formatOmer(JewishCalendar)
-   * @see #formatParsha(JewishCalendar)
    * @see #formatYomTov(JewishCalendar)
    */
   public isHebrewFormat(): boolean {
@@ -514,14 +455,12 @@ export class HebrewDateFormatter {
   /**
    * Sets the formatter to format in Hebrew in the various formatting methods.
    *
-   * @param hebrewFormat
-   *            the hebrewFormat to set
+   * @param hebrewFormat <code>true</code> to format in Hebrew.
    * @see #isHebrewFormat()
    * @see #format(JewishDate)
    * @see #formatDayOfWeek(JewishDate)
    * @see #formatMonth(JewishDate)
    * @see #formatOmer(JewishCalendar)
-   * @see #formatParsha(JewishCalendar)
    * @see #formatYomTov(JewishCalendar)
    */
   public setHebrewFormat(hebrewFormat: boolean): void {
@@ -529,12 +468,10 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Returns the Hebrew Omer prefix.&nbsp; By default it is the letter &#x05D1; producing
-   * &#x05D1;&#x05E2;&#x05D5;&#x05DE;&#x05E8;, but it can be set to &#x05DC; to produce
-   * &#x05DC;&#x05E2;&#x05D5;&#x05DE;&#x05E8; (or any other prefix) using the {@link #setHebrewOmerPrefix(String)}.
+   * Returns the Hebrew Omer prefix. By default it is the letter ב producing בעומר, but it can be set to ל to produce לעומר (or any
+   * other prefix) using the {@link #setHebrewOmerPrefix(String)}.
    *
    * @return the hebrewOmerPrefix
-   *
    * @see #hebrewOmerPrefix
    * @see #setHebrewOmerPrefix(String)
    * @see #formatOmer(JewishCalendar)
@@ -544,11 +481,10 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Method to set the Hebrew Omer prefix. By default it is the letter &#x5D1;, but this allows setting it to a
-   * &#x5DC; (or any other prefix).
-   *
-   * @param hebrewOmerPrefix
-   *            the hebrewOmerPrefix to set. You can use the Unicode &#92;u05DC to set it to &#x5DC;.
+   * Method to set the Hebrew Omer prefix. By default it is the letter ב producing בעומר, but it can be set to ל to format it לעומר
+   * (or any other prefix).
+   * @param hebrewOmerPrefix the hebrewOmerPrefix to set. You can set it to ל to produce to לעומר.
+   * @see #hebrewOmerPrefix
    * @see #getHebrewOmerPrefix()
    * @see #formatOmer(JewishCalendar)
    */
@@ -557,13 +493,40 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Returns the array of months transliterated into Latin chars. The default list of months uses Ashkenazi
-   * pronunciation in typical American English spelling. This list has a length of 14 with 3 variations for Adar -
-   * "Adar", "Adar II", "Adar I"
+   * Returns the Hebrew array of months in the order of<br><code>&rlm;["ניסן", "אייר", "סיון", "תמוז", "אב", "אלול", "תשרי", "חשון", "כסלו", "טבת", "שבט", "אדר",
+   * "אדר ב", "אדר א"]</code>. This list has a length of 14 starting with "ניסן" and ending with 3 variations of Adar -
+   * "אדר", "אדר ב", "אדר א".
+   * @return the array of Hebrew months.
+   * @see #hebrewMonths
+   * @see #setHebrewMonthList(String[])
+   */
+  public getHebrewMonthList(): string[] {
+    return this.hebrewMonths;
+  }
+
+  /**
+   * Setter method to allow overriding of the default list of Hebrew month names. This allows changing things such as the default
+   * month name of חשון to מרחשון, etc. This list expects a length of 14 starting with "ניסן" and ending with 3 variations of Adar -
+   * "אדר", "אדר ב", "אדר".
    *
-   * @return the array of months beginning in Nissan and ending in "Adar", "Adar II", "Adar I". The default list is
-   *         currently ["Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan", "Kislev", "Teves",
-   *         "Shevat", "Adar", "Adar II", "Adar I"].
+   * @param hebrewMonths the array of Hebrew months beginning in "ניסן" and ending in "אדר", "אדר ב", "אדר א"
+   * @see #getHebrewMonthList()
+   */
+  public setHebrewMonthList(hebrewMonths: string[]): void {
+    if (hebrewMonths.length !== 14) {
+      throw new IllegalArgumentException('The Hebrew month array must have a length of 14.');
+    }
+    this.hebrewMonths = hebrewMonths;
+  }
+
+  /**
+   * Returns the array of months transliterated into Latin chars. The default list of months uses Ashkenazi pronunciation in
+   * typical American English spelling. This list has a length of 14 with 3 variations for Adar - "Adar", "Adar II", "Adar I".
+   * The array of months beginn in Nissan and end in "Adar", "Adar II", "Adar I". The default list is
+   * <code>["Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan", "Kislev", "Teves", "Shevat", "Adar",
+   * "Adar II", "Adar I"]</code>.
+   *
+   * @return the array of 14 month names beginning in Nissan and ending in "Adar", "Adar II", "Adar I".
    * @see #setTransliteratedMonthList(String[])
    */
   public getTransliteratedMonthList(): string[] {
@@ -571,45 +534,45 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Setter method to allow overriding of the default list of months transliterated into Latin chars. The default
-   * uses Ashkenazi American English transliteration.
+   * Setter method to allow overriding of the default list of months transliterated into Latin chars. The default list uses
+   * Ashkenazi American English transliteration. The array of 14 transliterated month names begin in "Nissan" and end in the
+   * 3 Adar variations - "Adar", "Adar II", "Adar I". The default list is
+   * <code>["Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan", "Kislev", "Teves", "Shevat", "Adar",
+   * "Adar II", "Adar I"]</code>.
    *
-   * @param transliteratedMonths
-   *            an array of 14 month names that defaults to ["Nissan", "Iyar", "Sivan", "Tamuz", "Av", "Elul", "Tishrei",
-   *            "Heshvan", "Kislev", "Tevet", "Shevat", "Adar", "Adar II", "Adar I"].
+   * @param transliteratedMonths the array of 14 month names beginning in Nissan and ending in "Adar", "Adar II", "Adar I".
    * @see #getTransliteratedMonthList()
    */
   public setTransliteratedMonthList(transliteratedMonths: string[]): void {
+    if (transliteratedMonths.length !== 14) {
+      throw new IllegalArgumentException('The transliterated month array must have a length of 14.');
+    }
     this.transliteratedMonths = transliteratedMonths;
   }
 
   /**
-   * Unicode list of Hebrew months in the following format <code>["\u05E0\u05D9\u05E1\u05DF","\u05D0\u05D9\u05D9\u05E8",
-   * "\u05E1\u05D9\u05D5\u05DF","\u05EA\u05DE\u05D5\u05D6","\u05D0\u05D1","\u05D0\u05DC\u05D5\u05DC",
-   * "\u05EA\u05E9\u05E8\u05D9","\u05D7\u05E9\u05D5\u05DF","\u05DB\u05E1\u05DC\u05D5","\u05D8\u05D1\u05EA",
-   * "\u05E9\u05D1\u05D8","\u05D0\u05D3\u05E8","\u05D0\u05D3\u05E8 \u05D1","\u05D0\u05D3\u05E8 \u05D0"]</code>
+   * List of Hebrew months. The list has* a length of 14 starting with "ניסן" and ending with the 3 variations of Adar -
+   * "אדר", "אדר ב", "אדר א".
    *
+   * @see #getHebrewMonthList()
+   * @see #setHebrewMonthList(String[])
    * @see #formatMonth(JewishDate)
    */
-  private hebrewMonths: string[] = ['\u05E0\u05D9\u05E1\u05DF', '\u05D0\u05D9\u05D9\u05E8',
-    '\u05E1\u05D9\u05D5\u05DF', '\u05EA\u05DE\u05D5\u05D6', '\u05D0\u05D1', '\u05D0\u05DC\u05D5\u05DC',
-    '\u05EA\u05E9\u05E8\u05D9', '\u05D7\u05E9\u05D5\u05DF', '\u05DB\u05E1\u05DC\u05D5',
-    '\u05D8\u05D1\u05EA', '\u05E9\u05D1\u05D8', '\u05D0\u05D3\u05E8', '\u05D0\u05D3\u05E8 \u05D1',
-    '\u05D0\u05D3\u05E8 \u05D0'];
+  private hebrewMonths: string[] = ['ניסן', 'אייר',
+    'סיון', 'תמוז', 'אב', 'אלול',
+    'תשרי', 'חשון', 'כסלו',
+    'טבת', 'שבט', 'אדר', 'אדר ב',
+    'אדר א'];
 
   /**
-   * Unicode list of Hebrew days of week in the format of <code>["&#x05E8;&#x05D0;&#x05E9;&#x05D5;&#x05DF;",
-   * "&#x05E9;&#x05E0;&#x05D9;","&#x05E9;&#x05DC;&#x05D9;&#x05E9;&#x05D9;","&#x05E8;&#x05D1;&#x05D9;&#x05E2;&#x05D9;",
-   * "&#x05D7;&#x05DE;&#x05D9;&#x05E9;&#x05D9;","&#x05E9;&#x05E9;&#x05D9;","&#x05E9;&#x05D1;&#x05EA;"]</code>
+   * Unicode list of Hebrew days of week in the format of <code>&rlm;["ראשון", "שני", "שלישי", "רביעי", "חמישי", "ששי", "שבת"]</code>
    */
-  private static readonly hebrewDaysOfWeek: string[] = ['\u05E8\u05D0\u05E9\u05D5\u05DF', '\u05E9\u05E0\u05D9',
-    '\u05E9\u05DC\u05D9\u05E9\u05D9', '\u05E8\u05D1\u05D9\u05E2\u05D9', '\u05D7\u05DE\u05D9\u05E9\u05D9',
-    '\u05E9\u05E9\u05D9', '\u05E9\u05D1\u05EA'];
+  private static readonly hebrewDaysOfWeek: string[] = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'ששי', 'שבת'];
 
   /**
-   * Formats the day of week. If {@link #isHebrewFormat() Hebrew formatting} is set, it will display in the format
-   * &#x05E8;&#x05D0;&#x05E9;&#x05D5;&#x05DF; etc. If Hebrew formatting is not in use it will return it in the format
-   * of Sunday etc. There are various formatting options that will affect the output.
+   * Formats the day of week. If {@link #isHebrewFormat() Hebrew formatting} is set, it will display in the format ראשון etc. If
+   * Hebrew formatting is not in use it will return it in the format of Sunday etc. There are various formatting options that will
+   * affect the output.
    *
    * @param jewishDate the JewishDate Object
    * @return the formatted day of week
@@ -637,45 +600,37 @@ export class HebrewDateFormatter {
       return this.getTransliteratedShabbosDayOfWeek().substring(0, 3);
     }
 
-    const dateTime = jewishDate.getDate();
+    const dateTime = jewishDate.getLocalDate();
     return this.weekFormat
-      ? dateTime.toLocaleString(this.weekFormat)
-      : dateTime.toISO();
+        ? dateTime.toLocaleString(this.weekFormat)
+        : dateTime.toISO();
   }
 
   /**
-   * Returns whether the class is set to use the Geresh &#x5F3; and Gershayim &#x5F4; in formatting Hebrew dates and
-   * numbers. When true and output would look like &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x5DB;
-   * (or &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x5DA;). When set to false, this output
-   * would display as &#x5DB;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DB;.
+   * Returns whether the class is set to use the Geresh ׳ and Gershayim ״ in formatting Hebrew dates and numbers. When true and
+   * output would look like כ״א שבט תש״כ (or כ״א שבט תש״ך). When set to false, this output would display as כא שבט תשכ.
    *
-   * @return true if set to use the Geresh &#x5F3; and Gershayim &#x5F4; in formatting Hebrew dates and numbers.
+   * @return true if set to use the Geresh ׳ and Gershayim ״ in formatting Hebrew dates and numbers.
    */
   public isUseGershGershayim(): boolean {
     return this.useGershGershayim;
   }
 
   /**
-   * Sets whether to use the Geresh &#x5F3; and Gershayim &#x5F4; in formatting Hebrew dates and numbers. The default
-   * value is true and output would look like &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x5DB;
-   * (or &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5F4;&#x5DA;). When set to false, this output would
-   * display as &#x5DB;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DB; (or
-   * &#x5DB;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DA;). Single digit days or month or years such as &#x05DB;&#x05F3;
-   * &#x05E9;&#x05D1;&#x05D8; &#x05D5;&#x05F3; &#x05D0;&#x05DC;&#x05E4;&#x05D9;&#x05DD; show the use of the Geresh.
+   * Sets whether to use the Geresh ׳ and Gershayim ״ in formatting Hebrew dates and numbers. The default value is true and output
+   * would look like כ״א שבט תש״כ (or כ״א שבט תש״ך). When set to false, this output would display as כא שבט תשכ (or כא שבט תשך).
+   * Single digit days or month or years such as כ׳ שבט ו׳ אלפים show the use of the Geresh.
    *
-   * @param useGershGershayim
-   *            set this to false to omit the Geresh &#x5F3; and Gershayim &#x5F4; in formatting
+   * @param useGershGershayim set this to false to omit the Geresh ׳ and Gershayim ״ in formatting
    */
   public setUseGershGershayim(useGershGershayim: boolean): void {
     this.useGershGershayim = useGershGershayim;
   }
 
   /**
-   * Returns whether the class is set to use the &#x05DE;&#x05E0;&#x05E6;&#x05E4;&#x05F4;&#x05DA; letters when
-   * formatting years ending in 20, 40, 50, 80 and 90 to produce &#x05EA;&#x05E9;&#x05F4;&#x05E4; if false or
-   * &#x05EA;&#x05E9;&#x05F4;&#x05E3; if true. Traditionally non-final form letters are used, so the year
-   * 5780 would be formatted as &#x05EA;&#x05E9;&#x05F4;&#x05E4; if the default false is used here. If this returns
-   * true, the format &#x05EA;&#x05E9;&#x05F4;&#x05E3; would be used.
+   * Returns whether the class is set to use the מנצפ״ך letters when formatting years ending in 20, 40, 50, 80 and 90 to produce
+   * תש״פ if false or תש״ף if true. Traditionally non-final form letters are used, so the year 5780 would be formatted as תש״פ if
+   * the default false is used here. If this returns true, the format תש״ף would be used.
    *
    * @return true if set to use final form letters when formatting Hebrew years. The default value is false.
    */
@@ -684,23 +639,20 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * When formatting a Hebrew Year, traditionally years ending in 20, 40, 50, 80 and 90 are formatted using non-final
-   * form letters for example &#x05EA;&#x05E9;&#x05F4;&#x05E4; for the year 5780. Setting this to true (the default
-   * is false) will use the final form letters for &#x05DE;&#x05E0;&#x05E6;&#x05E4;&#x05F4;&#x05DA; and will format
-   * the year 5780 as &#x05EA;&#x05E9;&#x05F4;&#x05E3;.
+   * When formatting a Hebrew Year, traditionally years ending in 20, 40, 50, 80 and 90 are formatted using non-final form letters
+   * for example תש״פ for the year 5780. Setting this to true (the default is false) will use the final form letters for מנצפ״ך and
+   * will format the year 5780 as תש״ף.
    *
-   * @param useFinalFormLetters
-   *            Set this to true to use final form letters when formatting Hebrew years.
+   * @param useFinalFormLetters Set this to true to use final form letters when formatting Hebrew years.
    */
   public setUseFinalFormLetters(useFinalFormLetters: boolean): void {
     this.useFinalFormLetters = useFinalFormLetters;
   }
 
   /**
-   * Returns whether the class is set to use the thousands digit when formatting. When formatting a Hebrew Year,
-   * traditionally the thousands digit is omitted and output for a year such as 5729 (1969 Gregorian) would be
-   * calculated for 729 and format as &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;. When set to true the long format year such
-   * as &#x5D4;&#x5F3; &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8; for 5729/1969 is returned.
+   * Returns whether the class is set to use the thousands digit when formatting a Hebrew Year. Traditionally the thousands digit
+   * is omitted and output for a year such as 5729 (1969 Gregorian) would be calculated as 729 and formatted as תשכ״ט. When set to
+   * true the long format year such,  as ה׳ תשכ״ט for 5729/1969 is returned.
    *
    * @return true if set to use the thousands digit when formatting Hebrew dates and numbers.
    */
@@ -709,28 +661,23 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * When formatting a Hebrew Year, traditionally the thousands digit is omitted and output for a year such as 5729
-   * (1969 Gregorian) would be calculated for 729 and format as &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;. This method
-   * allows setting this to true to return the long format year such as &#x5D4;&#x5F3;
-   * &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8; for 5729/1969.
+   * When formatting a Hebrew Year, traditionally the thousands digit is omitted and output for a year such as 5729 (1969
+   * Gregorian) would be calculated for 729 and format as תשכ״ט. This method allows setting this to true to return the long format
+   * year such as ה׳ תשכ״ט for 5729/1969.
    *
-   * @param useLongHebrewYears
-   *            Set this to true to use the long formatting
+   * @param useLongHebrewYears Set this to true to use the long formatting
    */
   public setUseLongHebrewYears(useLongHebrewYears: boolean): void {
     this.useLonghebrewYears = useLongHebrewYears;
   }
 
   /**
-   * Formats the Jewish date. If the formatter is set to Hebrew, it will format in the form, "day Month year" for
-   * example &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;, and the format
-   * "21 Shevat, 5729" if not.
+   * Formats the Jewish date. If the formatter is set to Hebrew, it will format in the form, "day Month year" for example
+   * כ״א שבט תשכ״ט, and the format "21 Shevat, 5729" if not.
    *
-   * @param jewishDate
-   *            the JewishDate to be formatted
-   * @return the formatted date. If the formatter is set to Hebrew, it will format in the form, "day Month year" for
-   *         example &#x5DB;&#x5F4;&#x5D0; &#x5E9;&#x5D1;&#x5D8; &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;, and the format
-   *         "21 Shevat, 5729" if not.
+   * @param jewishDate the JewishDate to be formatted
+   * @return the formatted date. If the formatter is set to Hebrew, it will format in the form, "day Month year" as כ״א שבט תשכ״ט,
+   *         and "21 Shevat, 5729" if not.
    */
   public format(jewishDate: JewishDate): string {
     if (this.isHebrewFormat()) {
@@ -740,12 +687,11 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Returns a string of the current Hebrew month such as "Tishrei". Returns a string of the current Hebrew month such
-   * as "&#x5D0;&#x5D3;&#x5E8; &#x5D1;&#x5F3;".
+   * Returns a string of the current Hebrew month formatted as "אדר ב׳" or "Adar II" depending on how {@link #isHebrewFormat()}
+   * is set.
    *
-   * @param jewishDate
-   *            the JewishDate to format
-   * @return the formatted month name
+   * @param jewishDate the JewishDate to format
+   * @return the formatted month name formatted as "אדר ב׳" or "Adar II" depending on how {@link #isHebrewFormat()} is set.
    * @see #isHebrewFormat()
    * @see #setHebrewFormat(boolean)
    * @see #getTransliteratedMonthList()
@@ -755,31 +701,28 @@ export class HebrewDateFormatter {
     const month: number = jewishDate.getJewishMonth();
     if (this.isHebrewFormat()) {
       if (jewishDate.isJewishLeapYear() && month === JewishDate.ADAR) {
-        return this.hebrewMonths[13] + (this.useGershGershayim ? HebrewDateFormatter.GERESH : ''); // return Adar I, not Adar in a leap year
+        return this.hebrewMonths[JewishDate.ADAR_II] + (this.useGershGershayim ? HebrewDateFormatter.GERESH : ''); // return Adar I, not Adar in a leap year
       } else if (jewishDate.isJewishLeapYear() && month === JewishDate.ADAR_II) {
-        return this.hebrewMonths[12] + (this.useGershGershayim ? HebrewDateFormatter.GERESH : '');
+        return this.hebrewMonths[JewishDate.ADAR] + (this.useGershGershayim ? HebrewDateFormatter.GERESH : '');
       }
       return this.hebrewMonths[month - 1];
     }
 
     if (jewishDate.isJewishLeapYear() && month === JewishDate.ADAR) {
-      return this.transliteratedMonths[13]; // return Adar I, not Adar in a leap year
+      return this.transliteratedMonths[JewishDate.ADAR_II]; // return Adar I, not Adar in a leap year
     }
 
     return this.transliteratedMonths[month - 1];
   }
 
   /**
-   * Returns a String of the Omer day in the form &#x5DC;&#x5F4;&#x5D2; &#x5D1;&#x05E2;&#x05D5;&#x05DE;&#x5E8; if
-   * Hebrew Format is set, or "Omer X" or "Lag B'Omer" if not. An empty string if there is no Omer this day.
+   * Returns a String of the Omer day in the form ל״ג בעומר if Hebrew Format is set, or "Omer X" or "Lag B'Omer" if not. An empty
+   * string if there is no Omer this day.
    *
-   * @param jewishCalendar
-   *            the JewishCalendar to be formatted
-   *
-   * @return a String of the Omer day in the form or an empty string if there is no Omer this day. The default
-   *         formatting has a &#x5D1;&#x5F3; prefix that would output &#x5D1;&#x05E2;&#x05D5;&#x05DE;&#x5E8;, but this
-   *         can be set via the {@link #setHebrewOmerPrefix(String)} method to use a &#x5DC; and output
-   *         &#x5DC;&#x5F4;&#x5D2; &#x5DC;&#x05E2;&#x05D5;&#x05DE;&#x5E8;.
+   * @param jewishCalendar the JewishCalendar to be formatted
+   * @return a String of the Omer day in the form or an empty string if there is no Omer this day. The default formatting has a
+   * ב prefix that would output בעומר, but this can be set via the {@link #setHebrewOmerPrefix(String)} method to use a ל and
+   *         output ל״ג לעומר.
    * @see #isHebrewFormat()
    * @see #getHebrewOmerPrefix()
    * @see #setHebrewOmerPrefix(String)
@@ -802,49 +745,21 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Formats a molad.
-   * TODO: Experimental and incomplete
+   * Returns the kviah in the traditional 3 letter Hebrew format where the first letter represents the day of week of Rosh Hashana,
+   * the second letter represents the lengths of Cheshvan and Kislev ({@link JewishDate#SHELAIMIM Shelaimim} , {@link
+   * JewishDate#KESIDRAN Kesidran} or {@link JewishDate#CHASERIM Chaserim}) and the 3rd letter represents the day of week of Pesach.
+   * For example 5729 (1969) would return בשה (Rosh Hashana on Monday, Shelaimim, and Pesach on Thursday), while 5771 (2011) would
+   * return השג (Rosh Hashana on Thursday, Shelaimim, and Pesach on Tuesday).
    *
-   * @param moladChalakim - the chalakim of the molad
-   * @return the formatted molad. FIXME: define proper format in English and Hebrew.
-   */
-  private static formatMolad(moladChalakim: number): string {
-    let adjustedChalakim: number = moladChalakim;
-    const MINUTE_CHALAKIM: number = 18;
-    const HOUR_CHALAKIM: number = 1080;
-    const DAY_CHALAKIM: number = 24 * HOUR_CHALAKIM;
-
-    let days: number = adjustedChalakim / DAY_CHALAKIM;
-    adjustedChalakim -= (days * DAY_CHALAKIM);
-    const hours: number = Math.trunc(adjustedChalakim / HOUR_CHALAKIM);
-    if (hours >= 6) {
-      days += 1;
-    }
-    adjustedChalakim -= (hours * HOUR_CHALAKIM);
-    const minutes: number = Math.trunc(adjustedChalakim / MINUTE_CHALAKIM);
-    adjustedChalakim -= minutes * MINUTE_CHALAKIM;
-    return `Day: ${days % 7} hours: ${hours}, minutes: ${minutes}, chalakim: ${adjustedChalakim}`;
-  }
-
-  /**
-   * Returns the kviah in the traditional 3 letter Hebrew format where the first letter represents the day of week of
-   * Rosh Hashana, the second letter represents the lengths of Cheshvan and Kislev ({@link JewishDate#SHELAIMIM
-   * Shelaimim} , {@link JewishDate#KESIDRAN Kesidran} or {@link JewishDate#CHASERIM Chaserim}) and the 3rd letter
-   * represents the day of week of Pesach. For example 5729 (1969) would return &#x5D1;&#x5E9;&#x5D4; (Rosh Hashana on
-   * Monday, Shelaimim, and Pesach on Thursday), while 5771 (2011) would return &#x5D4;&#x5E9;&#x5D2; (Rosh Hashana on
-   * Thursday, Shelaimim, and Pesach on Tuesday).
-   *
-   * @param jewishYear
-   *            the Jewish year
-   * @return the Hebrew String such as &#x5D1;&#x5E9;&#x5D4; for 5729 (1969) and &#x5D4;&#x5E9;&#x5D2; for 5771
-   *         (2011).
+   * @param jewishYear the Jewish year
+   * @return the Hebrew String such as בשה for 5729 (1969) and השג for 5771 (2011).
    */
   public getFormattedKviah(jewishYear: number): string {
     const jewishDate: JewishDate = new JewishDate(jewishYear, JewishDate.TISHREI, 1); // set date to Rosh Hashana
     const kviah: number = jewishDate.getCheshvanKislevKviah();
     const roshHashanaDayOfweek: number = jewishDate.getDayOfWeek();
     let returnValue: string = this.formatHebrewNumber(roshHashanaDayOfweek);
-    returnValue += (kviah === JewishDate.CHASERIM ? '\u05D7' : kviah === JewishDate.SHELAIMIM ? '\u05E9' : '\u05DB');
+    returnValue += (kviah === JewishDate.CHASERIM ? 'ח' : kviah === JewishDate.SHELAIMIM ? 'ש' : 'כ');
     jewishDate.setJewishDate(jewishYear, JewishDate.NISSAN, 15); // set to Pesach of the given year
     const pesachDayOfweek: number = jewishDate.getDayOfWeek();
     returnValue += this.formatHebrewNumber(pesachDayOfweek);
@@ -857,9 +772,8 @@ export class HebrewDateFormatter {
   }
 
   /**
-   * Formats the <a href="https://en.wikipedia.org/wiki/Daf_Yomi">Daf Yomi</a> Bavli in the format of
-   * "&#x05E2;&#x05D9;&#x05E8;&#x05D5;&#x05D1;&#x05D9;&#x05DF; &#x05E0;&#x05F4;&#x05D1;" in {@link #isHebrewFormat() Hebrew},
-   * or the transliterated format of "Eruvin 52".
+   * Formats the <a href="https://en.wikipedia.org/wiki/Daf_Yomi">Daf Yomi</a> Bavli in the format of "עירובין נ״ב" if {@link
+   * #isHebrewFormat()} is set to <code>true</code>, or the transliterated format of "Eruvin 52" if set to <code>false</code>.
    * @param daf the Daf to be formatted.
    * @return the formatted daf.
    */
@@ -872,8 +786,8 @@ export class HebrewDateFormatter {
 
   /**
    * Formats the <a href="https://en.wikipedia.org/wiki/Jerusalem_Talmud#Daf_Yomi_Yerushalmi">Daf Yomi Yerushalmi</a> in the format
-   * of "&#x05E2;&#x05D9;&#x05E8;&#x05D5;&#x05D1;&#x05D9;&#x05DF; &#x05E0;&#x05F4;&#x05D1;" in {@link #isHebrewFormat() Hebrew}, or
-   * the transliterated format of "Eruvin 52".
+   * of "עירובין נ״ב" in {@link #isHebrewFormat()} is set to <code>true</code>, or the transliterated format of "Eruvin 52" if set to
+   * <code>false</code>.
    *
    * @param daf the Daf to be formatted.
    * @return the formatted daf.
@@ -891,21 +805,18 @@ export class HebrewDateFormatter {
   /**
    * Returns a Hebrew formatted string of a number. The method can calculate from 0 to 9999.
    * <ul>
-   * <li>Single digit numbers such as 3, 30 and 100 will be returned with a &#x5F3; (<a
-   * href="https://en.wikipedia.org/wiki/Geresh">Geresh</a>) appended as at the end. For example &#x5D2;&#x5F3;,
-   * &#x5DC;&#x5F3; and &#x5E7;&#x5F3;</li>
-   * <li>multi digit numbers such as 21 and 769 will be returned with a &#x5F4; (<a
-   * href="https://en.wikipedia.org/wiki/Gershayim">Gershayim</a>) between the second to last and last letters. For
-   * example &#x5DB;&#x5F4;&#x5D0;, &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;</li>
-   * <li>15 and 16 will be returned as &#x5D8;&#x5F4;&#x5D5; and &#x5D8;&#x5F4;&#x5D6;</li>
-   * <li>Single digit numbers (years assumed) such as 6000 (%1000=0) will be returned as &#x5D5;&#x5F3;
-   * &#x5D0;&#x5DC;&#x5E4;&#x5D9;&#x5DD;</li>
-   * <li>0 will return &#x5D0;&#x5E4;&#x05E1;</li>
+   * <li>Single digit numbers such as 3, 30 and 100 will be returned with a ׳ (<a
+   * href="http://en.wikipedia.org/wiki/Geresh">Geresh</a>) appended as at the end. For example ג׳, ל׳ and ק׳</li>
+   * <li>multi digit numbers such as 21 and 769 will be returned with a ״ (<a
+   * href="http://en.wikipedia.org/wiki/Gershayim">Gershayim</a>) between the second to last and last letters. For
+   * example כ״א, תשכ״ט</li>
+   * <li>15 and 16 will be returned as ט״ו and ט״ז</li>
+   * <li>Single digit numbers (years assumed) such as 6000 (%1000=0) will be returned as ו׳אלפים</li>
+   * <li>0 will return אפס</li>
    * </ul>
    *
-   * @param num
-   *            the number to be formatted. It will trow an IllegalArgumentException if the number is &lt; 0 or &gt; 9999.
-   * @return the Hebrew formatted number such as &#x5EA;&#x5E9;&#x5DB;&#x5F4;&#x5D8;
+   * @param number the number to be formatted. It will throw an IllegalArgumentException if the number is &lt; 0 or &gt; 9999.
+   * @return the Hebrew formatted number such as תשכ״ט
    * @see #isUseFinalFormLetters()
    * @see #isUseGershGershayim()
    * @see #isHebrewFormat()
@@ -920,25 +831,22 @@ export class HebrewDateFormatter {
       throw new IllegalArgumentException('numbers > 9999 can\'t be formatted');
     }
 
-    const ALAFIM: string = '\u05D0\u05DC\u05E4\u05D9\u05DD';
-    const EFES: string = '\u05D0\u05E4\u05E1';
+    const ALAFIM: string = 'אלפים';
+    const EFES: string = 'אפס';
 
-    const jHundreds: string[] = ['', '\u05E7', '\u05E8', '\u05E9', '\u05EA', '\u05EA\u05E7', '\u05EA\u05E8',
-      '\u05EA\u05E9', '\u05EA\u05EA', '\u05EA\u05EA\u05E7'];
-    const jTens: string[] = ['', '\u05D9', '\u05DB', '\u05DC', '\u05DE', '\u05E0', '\u05E1', '\u05E2',
-      '\u05E4', '\u05E6'];
-    const jTenEnds: string[] = ['', '\u05D9', '\u05DA', '\u05DC', '\u05DD', '\u05DF', '\u05E1', '\u05E2',
-      '\u05E3', '\u05E5'];
-    const tavTaz: string[] = ['\u05D8\u05D5', '\u05D8\u05D6'];
-    const jOnes: string[] = ['', '\u05D0', '\u05D1', '\u05D2', '\u05D3', '\u05D4', '\u05D5', '\u05D6',
-      '\u05D7', '\u05D8'];
+    const jHundreds: string[] = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+    const jTens: string[] = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+    const jTenEnds: string[] = ['', 'י', 'ך', 'ל', 'ם', 'ן', 'ס', 'ע', 'ף', 'ץ'];
+    const tavTaz: string[] = ['טו', 'טז'];
+    const jOnes: string[] = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
 
     if (num === 0) { // do we really need this? Should it be applicable to a date?
       return EFES;
     }
     const shortNumber: number = num % 1000; // discard thousands
     // next check for all possible single Hebrew digit years
-    const singleDigitNumber: boolean = (shortNumber < 11 || (shortNumber < 100 && shortNumber % 10 === 0) || (shortNumber <= 400 && shortNumber % 100 === 0));
+    const singleDigitNumber: boolean = (shortNumber < 11 || (shortNumber < 100 && shortNumber % 10 === 0)
+        || (shortNumber <= 400 && shortNumber % 100 === 0));
     const thousands: number = Math.trunc(num / 1000); // get # thousands
     let sb: string = '';
     // append thousands to String
@@ -970,9 +878,9 @@ export class HebrewDateFormatter {
       if (num % 10 === 0) { // if evenly divisible by 10
         if (!singleDigitNumber) {
           if (this.isUseFinalFormLetters()) {
-            sb = sb.concat(jTenEnds[tens]); // years like 5780 will end with a final form &#x05E3;
+            sb = sb.concat(jTenEnds[tens]); // years like 5780 will end with a final form ף
           } else {
-            sb = sb.concat(jTens[tens]); // years like 5780 will end with a regular &#x05E4;
+            sb = sb.concat(jTens[tens]); // years like 5780 will end with a regular פ
           }
         } else {
           sb = sb.concat(jTens[tens]); // standard letters so years like 5050 will end with a regular nun
@@ -988,106 +896,130 @@ export class HebrewDateFormatter {
         sb = sb.concat(HebrewDateFormatter.GERESH); // append single quote
       } else { // append double quote before last digit
         sb = sb.substr(0, sb.length - 1)
-          .concat(HebrewDateFormatter.GERSHAYIM)
-          .concat(sb.substr(sb.length - 1, 1));
+            .concat(HebrewDateFormatter.GERSHAYIM)
+            .concat(sb.substr(sb.length - 1, 1));
       }
     }
     return sb;
   }
 
   /**
-   * Returns the map of transliterated parshiyos used by this formatter.
+   * Returns the map of transliterated parshiyos used by this formatter. This list using the default <em>Ashkenazi</em>
+   * pronunciation. This list can be overridden (for <em>Sephardi</em> English transliteration for example) by setting the
+   * {@link #setTransliteratedParshiyosList(EnumMap)}. The list includes double and special <em>parshiyos</em> in the following
+   * order and spelling "<em>Bereshis, Noach, Lech Lecha, Vayera, Chayei Sara, Toldos, Vayetzei, Vayishlach, Vayeshev, Miketz,
+   * Vayigash, Vayechi, Shemos, Vaera, Bo, Beshalach, Yisro, Mishpatim, Terumah, Tetzaveh, Ki Sisa, Vayakhel, Pekudei, Vayikra,
+   * Tzav, Shmini, Tazria, Metzora, Achrei Mos, Kedoshim, Emor, Behar, Bechukosai, Bamidbar, Nasso, Beha'aloscha, Sh'lach,
+   * Korach, Chukas, Balak, Pinchas, Matos, Masei, Devarim, Vaeschanan, Eikev, Re'eh, Shoftim, Ki Seitzei, Ki Savo, Nitzavim,
+   * Vayeilech, Ha'Azinu, Vezos Habracha, Vayakhel Pekudei, Tazria Metzora, Achrei Mos Kedoshim, Behar Bechukosai, Chukas Balak,
+   * Matos Masei, Nitzavim Vayeilech, Shekalim, Zachor, Parah, Hachodesh,Shuva, Shira, Hagadol, Chazon, Nachamu</em>".
    *
-   * @return the map of transliterated Parshios
+   * @return the map of transliterated Parshiyos
+   * @see #setTransliteratedParshiyosList(EnumMap)
+   * @see #formatParshah(JewishCalendar)
+   * @see #formatParshah(JewishCalendar.Parshah)
    */
-  public getTransliteratedParshiosList(): Record<Parsha, string> {
-    return this.transliteratedParshaMap;
+  public getTransliteratedParshiyosList(): Record<Parshah, string> {
+    return this.transliteratedParshahMap;
   }
 
   /**
    * Setter method to allow overriding of the default list of parshiyos transliterated into Latin chars. The
    * default uses Ashkenazi American English transliteration.
    *
-   * @param transliteratedParshaMap
-   *            the transliterated Parshios as an EnumMap to set
-   * @see #getTransliteratedParshiosList()
+   * @param transliteratedParshahMap the transliterated Parshiyos as an EnumMap to set
+   * @see #getTransliteratedParshiyosList() for information on the format.
    */
-  public setTransliteratedParshiosList(transliteratedParshaMap: Record<Parsha, string>): void {
-    this.transliteratedParshaMap = transliteratedParshaMap;
+  public setTransliteratedParshiyosList(transliteratedParshahMap: Record<Parshah, string>): void {
+    this.transliteratedParshahMap = transliteratedParshahMap;
   }
 
   /**
-   * Returns a String with the name of the current parsha(ios). This method gets the current <em>parsha</em> by
-   * calling {@link JewishCalendar#getParshah()} that does not return a <em>parsha</em> for any non-<em>Shabbos</em>
-   * or a <em>Shabbos</em> that occurs on a <em>Yom Tov</em>, and will return an empty <code>String</code> in those
-   * cases. If the class {@link #isHebrewFormat() is set to format in Hebrew} it will return a <code>String</code>
-   * of the current parsha(ios) in Hebrew for example &#x05D1;&#x05E8;&#x05D0;&#x05E9;&#x05D9;&#x05EA; or
-   * &#x05E0;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05D5;&#x05D9;&#x05DC;&#x05DA; or an empty string if there
-   * are none. If not set to Hebrew, it returns a string of the parsha(ios) transliterated into Latin chars. The
-   * default uses Ashkenazi pronunciation in typical American English spelling, for example Bereshis or
-   * Nitzavim Vayeilech or an empty string if there are none.
+   * Returns a String with the name of the current parshah(iyos). This method gets the current <em>parshah</em> by calling {@link
+   * JewishCalendar#getParshah()} that does not return a <em>parshah</em> for any non-<em>Shabbos</em> or a <em>Shabbos</em> that
+   * occurs on a <em>Yom Tov</em>, and will return an empty <code>String</code> in those cases. If the class {@link
+   * #isHebrewFormat() is set to format in Hebrew} it will return a <code>String</code> of the current parshah(iyos) in Hebrew for
+   * example בראשית or נצבים וילך for a double parshah, or an empty string will be returned if there is not parshah that week. If not set
+   * to Hebrew, it returns a string of the parshah(iyos) transliterated into Latin chars. The default uses Ashkenazi pronunciation
+   * in typical American English spelling, for example Bereshis, Nitzavim Vayeilech for a double parshah, An empty string if there
+   * are none.
    *
    * @param jewishCalendar the JewishCalendar Object
-   * @return today's parsha(ios) in Hebrew for example, if the formatter is set to format in Hebrew, returns a string
-   *         of the current parsha(ios) in Hebrew for example &#x05D1;&#x05E8;&#x05D0;&#x05E9;&#x05D9;&#x05EA; or
-   *         &#x05E0;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05D5;&#x05D9;&#x05DC;&#x05DA; or an empty string if
-   *         there are none. If not set to Hebrew, it returns a string of the parsha(ios) transliterated into Latin
-   *         chars. The default uses Ashkenazi pronunciation in typical American English spelling, for example
-   *         Bereshis or Nitzavim Vayeilech or an empty string if there are none.
-   * @see #formatParsha(JewishCalendar)
+   * @return today's parshah(iyos) in Hebrew for example, if the formatter is set to format in Hebrew, returns a string of the current
+   *         parshah(iyos) in Hebrew for example בראשית or נצבים וילך, for a double parshah or an empty <code>String</code> if there is
+   *         no parshah that week. If not set to Hebrew, it returns a string of the parshah(iyos) transliterated into Latin chars. The
+   *         default uses Ashkenazi pronunciation in typical American English spelling, for example Bereshis, Nitzavim Vayeilech for
+   *         a double parshah, or an empty <code>String</code> if there are none.
+   * @see #formatParshah(JewishCalendar)
    * @see #isHebrewFormat()
    * @see JewishCalendar#getParshah()
    */
-  public formatParsha(jewishCalendar: JewishCalendar): string;
+  public formatParshah(jewishCalendar: JewishCalendar): string;
   /**
-   * Returns a String with the name of the current parsha(ios). This method overloads {@link
-   * HebrewDateFormatter#formatParsha(JewishCalendar)} and unlike that method, it will format the <em>parsha</em> passed
-   * to this method regardless of the day of week. This is the way to format a <em>parsha</em> retrieved from calling
+   * Returns a <code>String</code> with the name of the current parshah(iyos). This method overloads {@link
+   * #formatParshah(JewishCalendar)} and unlike that method, it will format the <em>parshah</em> passed to this method regardless of
+   * the day of week. This is the way to format a <em>parshah</em> retrieved from calling
    * {@link JewishCalendar#getUpcomingParshah()}.
    *
-   * @param parsha a JewishCalendar.Parsha object
-   * @return today's parsha(ios) in Hebrew for example, if the formatter is set to format in Hebrew, returns a string
-   *         of the current parsha(ios) in Hebrew for example &#x05D1;&#x05E8;&#x05D0;&#x05E9;&#x05D9;&#x05EA; or
-   *         &#x05E0;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05D5;&#x05D9;&#x05DC;&#x05DA; or an empty string if
-   *         there are none. If not set to Hebrew, it returns a string of the parsha(ios) transliterated into Latin
-   *         chars. The default uses Ashkenazi pronunciation in typical American English spelling, for example
-   *         Bereshis or Nitzavim Vayeilech or an empty string if there are none.
-   * @see #formatParsha(JewishCalendar)
+   * @param parshah a JewishCalendar.Parshah object
+   * @return today's parshah(iyos) in Hebrew for example, if the formatter is set to format in Hebrew, returns a <code>String</code>
+   *         of the current parshah(iyos) in Hebrew for example בראשית or נצבים וילך for a double parshah, or an empty <code>String</code>
+   *         if there is no parshah that week. If not set to Hebrew, it returns a string of the parshah(iyos) transliterated into
+   *         Latin chars. The default uses Ashkenazi pronunciation in typical American English spelling, for example Bereshis,  or
+   *         Nitzavim Vayeilech for a double parshah, or an empty string if there are none.
+   * @see #formatParshah(JewishCalendar)
    * @see JewishCalendar#getUpcomingParshah()
    */
-  public formatParsha(parsha: Parsha): string
-  public formatParsha(jewishCalendarOrParsha: JewishCalendar | Parsha): string {
-    if (jewishCalendarOrParsha instanceof JewishCalendar) {
-      const parsha: Parsha = jewishCalendarOrParsha.getParsha();
-      return this.formatParsha(parsha);
+  public formatParshah(parshah: Parshah): string;
+  public formatParshah(jewishCalendarOrParshah: JewishCalendar | Parshah): string {
+    if (jewishCalendarOrParshah instanceof JewishCalendar) {
+      const parshah: Parshah = jewishCalendarOrParshah.getParshah();
+      return this.formatParshah(parshah);
     }
 
     return this.hebrewFormat
-      ? this.hebrewParshaMap[jewishCalendarOrParsha] || ''
-      : this.transliteratedParshaMap[jewishCalendarOrParsha] || '';
+        ? this.hebrewParshahMap[jewishCalendarOrParshah] || ''
+        : this.transliteratedParshahMap[jewishCalendarOrParshah] || '';
   }
 
   /**
-   * Returns a String with the name of the current special parsha of Shekalim, Zachor, Parah or Hachodesh or an
-   * empty String for a non-special parsha. If the formatter is set to format in Hebrew, it returns a string of
-   * the current special parsha in Hebrew, for example &#x05E9;&#x05E7;&#x05DC;&#x05D9;&#x05DD;,
-   * &#x05D6;&#x05DB;&#x05D5;&#x05E8;, &#x05E4;&#x05E8;&#x05D4; or &#x05D4;&#x05D7;&#x05D3;&#x05E9;. An empty
-   * string if the date is not a special parsha. If not set to Hebrew, it returns a string of the special parsha
-   * transliterated into Latin chars. The default uses Ashkenazi pronunciation in typical American English spelling
-   * Shekalim, Zachor, Parah or Hachodesh.
+   * Returns a String with the name of the current special parshah of Shekalim, Zachor, Parah or Hachodesh or an empty String for a
+   * non-special parshah. If the formatter is set to format in Hebrew, it returns a string of the current special parshah in Hebrew,
+   * for example שקלים, זכור, פרה or החדש, or an empty <code>string</code> if the date is not a special parshah. If not set to Hebrew,
+   * it returns a string of the special parshah transliterated into Latin chars. The default uses Ashkenazi pronunciation in typical
+   * American English spelling Shekalim, Zachor, Parah or Hachodesh.
    *
    * @param jewishCalendar the JewishCalendar Object
-   * @return today's special parsha. If the formatter is set to format in Hebrew, returns a string
-   *         of the current special parsha  in Hebrew for in the format of &#x05E9;&#x05E7;&#x05DC;&#x05D9;&#x05DD;,
-   *         &#x05D6;&#x05DB;&#x05D5;&#x05E8;, &#x05E4;&#x05E8;&#x05D4; or &#x05D4;&#x05D7;&#x05D3;&#x05E9; or an empty
-   *         string if there are none. If not set to Hebrew, it returns a string of the special parsha transliterated
-   *         into Latin chars. The default uses Ashkenazi pronunciation in typical American English spelling of Shekalim,
-   *         Zachor, Parah or Hachodesh. An empty string if there are none.
+   * @return today's special parshah. If the formatter is set to format in Hebrew, returns a string of the current special parshah in
+   *         Hebrew for in the format of שקלים, זכור, פרה or החדש or an empty string if there are none. If not set to Hebrew, it
+   *         returns a string of the special parshah transliterated into Latin chars. The default uses Ashkenazi pronunciation in
+   *         typical American English spelling of Shekalim, Zachor, Parah or Hachodesh. An empty string if there are none.
    */
-  public formatSpecialParsha(jewishCalendar: JewishCalendar): string {
-    const specialParsha: Parsha = jewishCalendar.getSpecialShabbos();
+  public formatSpecialParshah(jewishCalendar: JewishCalendar): string {
+    const specialParshah: Parshah = jewishCalendar.getSpecialShabbos();
     return this.hebrewFormat
-      ? this.hebrewParshaMap[specialParsha] || ''
-      : this.transliteratedParshaMap[specialParsha] || '';
+        ? this.hebrewParshahMap[specialParshah] || ''
+        : this.transliteratedParshahMap[specialParshah] || '';
+  }
+
+  /**
+   * Returns a the formatted <em>tekufa</em> name if it is the day of the <em>tekufa</em> event, or an empty {@code String} if it
+   * is not.
+   * @param jewishCalendar the {@code JewishCalendar} to format the <em>tekufa</em> name for.
+   * @return a {@code String} with the name of the upcoming tekufa/season, in the format of "תקופת תשרי" if {@link #isHebrewFormat()}
+   *         is set to {@code true}, or "Tekufas Tishrei" if set to {@code false} or an empty string on a day without a
+   *         <em>tekufa</em> event.
+   */
+  public formatTekufaName(jewishCalendar: JewishCalendar): string {
+    const INITIAL_TEKUFA_OFFSET: number = 12.625; // the number of days Tekufas Tishrei occurs before JEWISH_EPOCH
+    const days: number = JewishDate.getJewishCalendarElapsedDays(jewishCalendar.getJewishYear()) + jewishCalendar.getDaysSinceStartOfJewishYear() + INITIAL_TEKUFA_OFFSET - 1; // total days since first Tekufas Tishrei event
+
+    const solarDaysElapsed: number = days % 365.25; // total days elapsed since start of solar year
+    const currentTekufaNumber: number = Math.trunc(solarDaysElapsed / 91.3125); // the current quarter of the solar year
+    const tekufaDaysElapsed: number = solarDaysElapsed % 91.3125; // the number of days that have passed since a tekufa event
+    if (tekufaDaysElapsed > 0 && tekufaDaysElapsed <= 1) { // if the tekufa happens in the upcoming 24 hours
+      return this.isHebrewFormat() ? `תקופת ${(this.tekufaNames)[currentTekufaNumber]}` : `Tekufas ${(this.transliteratedTekufaNames)[currentTekufaNumber]}`; // 0 for Tishrei, 1 for Tevet, 2, for Nissan, 3 for Tammuz
+    }
+    return '';
   }
 }

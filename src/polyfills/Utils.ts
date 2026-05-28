@@ -1,4 +1,4 @@
-import { DateTime, Info } from 'luxon';
+import { DateTime, Duration, Info } from 'luxon';
 
 export namespace Utils {
   // https://stackoverflow.com/a/40577337/8037425
@@ -10,12 +10,12 @@ export namespace Utils {
     while ((_obj = Reflect.getPrototypeOf(_obj)) && Reflect.getPrototypeOf(_obj)) {
       const keys: Array<string> = Reflect.ownKeys(_obj) as Array<string>;
       keys.filter((key: string) => !excludeContructors || key !== 'constructor')
-        .forEach((key: string) => methods.add(key));
+          .forEach((key: string) => methods.add(key));
     }
 
     // Convert Symbols to strings, if there are any
     return Array.from(methods, value => value.toString())
-      .sort();
+        .sort();
   }
 }
 
@@ -45,8 +45,8 @@ export namespace TimeZone {
       const max = Math.max(janDateTime.offset, julyDateTime.offset);
 
       rawOffsetMinutes = max < 0
-        ? 0 - max
-        : 0 - Math.min(janDateTime.offset, julyDateTime.offset);
+          ? 0 - max
+          : 0 - Math.min(janDateTime.offset, julyDateTime.offset);
     }
 
     return rawOffsetMinutes * 60 * 1000;
@@ -202,11 +202,54 @@ export namespace IntegerUtils {
    * @param x
    * @param y
    */
-  export function compare(x: number, y: number): number {
+  export function compare(x: number, y: number): 0 | -1 | 1 {
     if (x === y) return 0;
     return x > y ? 1 : -1;
   }
+}
 
+export namespace DoubleUtils {
+  /**
+   * Formats a number the way Java's {@code Double.toString()} does, so serialized metadata matches KosherJava. In
+   * particular a whole number is rendered with a trailing {@code ".0"} (e.g. {@code 10} becomes {@code "10.0"} and
+   * {@code -5} becomes {@code "-5.0"}), while non-integers are rendered as-is (e.g. {@code 40.0821}).
+   *
+   * @param value the number to format.
+   * @return the number formatted to match Java's {@code Double.toString()}.
+   */
+  export function toString(value: number): string {
+    return Number.isInteger(value) ? `${value}.0` : `${value}`;
+  }
+}
+
+export namespace DurationUtils {
+  /**
+   * Compares 2 Durations
+   * @param duration1
+   * @param duration2
+   */
+  export function compare(duration1: Duration, duration2: Duration): 0 | -1 | 1 {
+    if (duration1.valueOf() === duration2.valueOf()) return 0;
+    return duration1 > duration2 ? 1 : -1;
+  }
+
+  export function multiply(duration: Duration, multiplier: number): Duration {
+    return Duration.fromMillis(duration.toMillis() * multiplier);
+  }
+
+  export function divide(duration: Duration, divisor: number): Duration {
+    return Duration.fromMillis(duration.toMillis() / divisor);
+  }
+
+  /**
+   * Java's {@code Duration.toString()}, e.g. "PT1H2M" or "PT50M23.259S". Luxon's own {@code toISO()} keeps whatever
+   * units the {@code Duration} was built from, so a {@code Duration} made from milliseconds would print entirely in
+   * seconds ("PT3720S"); normalizing into hours, minutes and seconds first gives Java's form. Luxon is
+   * millisecond-precision, so the fractional seconds can be shorter than Java's nanoseconds.
+   */
+  export function toString(duration: Duration): string {
+    return duration.shiftTo('hours', 'minutes', 'seconds').toISO();
+  }
 }
 
 // export const Long_MIN_VALUE = 0;
