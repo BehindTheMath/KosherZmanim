@@ -729,7 +729,7 @@ export class SPACalculator extends AstronomicalCalculator {
    * @param object the reference object with which to compare
    * @return {@inheritDoc}
    */
-  public equals(object: unknown): boolean {
+  public override equals(object: unknown): boolean {
     if (!super.equals(object)) {
       return false;
     }

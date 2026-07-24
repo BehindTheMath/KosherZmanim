@@ -1659,7 +1659,7 @@ export class JewishCalendar extends JewishDate {
    * Indicates whether some other object is "equal to" this one.
    * @see Object#equals(Object)
    */
-  public equals(object: object): boolean {
+  public override equals(object: object): boolean {
     if (this === object as JewishCalendar) return true;
     if (object == null || this.constructor !== object.constructor) return false;
 

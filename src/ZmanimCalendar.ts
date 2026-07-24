@@ -1431,7 +1431,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
   /**
    * @see java.lang.Object#equals(Object)
    */
-  public equals(object: unknown): boolean {
+  public override equals(object: unknown): boolean {
     if (this === object) return true;
     if (object === null || object === undefined || Object.getPrototypeOf(this) !== Object.getPrototypeOf(object)) {
       return false;
@@ -1446,7 +1446,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  public getClassName() {
+  public override getClassName() {
     return 'com.kosherjava.zmanim.ZmanimCalendar';
   }
 }
