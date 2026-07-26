@@ -1,4 +1,4 @@
-import { DateTimeFormatOptions } from 'luxon';
+import type { DateTimeFormatOptions } from 'luxon';
 
 import { Daf } from './Daf';
 import { JewishDate } from './JewishDate';

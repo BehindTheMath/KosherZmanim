@@ -4,7 +4,8 @@ import { DurationUtils, padZeros, Utils } from '../polyfills/Utils';
 import { AstronomicalCalendar } from '../AstronomicalCalendar';
 import { ZmanimCalendar } from '../ZmanimCalendar';
 import { ComprehensiveZmanimCalendar } from '../ComprehensiveZmanimCalendar';
-import { Zman, ZmanWithDuration, ZmanWithZmanDate } from './Zman';
+import { Zman } from './Zman';
+import type { ZmanWithDuration, ZmanWithZmanDate } from './Zman';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors';
 import { GeoLocation } from './GeoLocation';
 

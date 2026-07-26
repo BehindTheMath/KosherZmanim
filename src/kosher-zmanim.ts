@@ -3,7 +3,8 @@ import * as _Luxon from 'luxon';
 import { GeoLocation } from './util/GeoLocation';
 import { ZmanimCalendar } from './ZmanimCalendar';
 import { ComprehensiveZmanimCalendar } from './ComprehensiveZmanimCalendar';
-import { JsonOutput, ZmanimFormatter } from './util/ZmanimFormatter';
+import { ZmanimFormatter } from './util/ZmanimFormatter';
+import type { JsonOutput } from './util/ZmanimFormatter';
 
 export function getZmanimJson(options: Options): JsonOutput {
   const geoLocation: GeoLocation = new GeoLocation(options.locationName || null, options.latitude, options.longitude,

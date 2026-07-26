@@ -1,7 +1,8 @@
 import { Big } from 'big.js';
 import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
-import { DurationUtils, ValueOf } from './polyfills/Utils';
+import { DurationUtils } from './polyfills/Utils';
+import type { ValueOf } from './polyfills/Utils';
 import { GeoLocation } from './util/GeoLocation';
 import { AstronomicalCalculator } from './util/AstronomicalCalculator';
 import { NOAACalculator } from './util/NOAACalculator';

@@ -2,7 +2,8 @@ import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation';
 import { AstronomicalCalculator } from './AstronomicalCalculator';
-import { MathUtils, ValueOf } from '../polyfills/Utils';
+import { MathUtils } from '../polyfills/Utils';
+import type { ValueOf } from '../polyfills/Utils';
 import { IllegalArgumentException } from '../polyfills/errors';
 
 /**
