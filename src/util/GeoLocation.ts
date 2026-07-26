@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { MathUtils, TimeZone } from '../polyfills/Utils';
+import { MathUtils, TimeZone, Utils } from '../polyfills/Utils';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors';
 
 /**
@@ -541,6 +541,6 @@ export class GeoLocation {
    * @see java.lang.Object#clone()
    */
   public clone(): GeoLocation {
-    return JSON.parse(JSON.stringify(this));
+    return Utils.clonePreservingPrototype(this);
   }
 }

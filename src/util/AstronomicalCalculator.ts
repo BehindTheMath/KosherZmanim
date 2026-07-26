@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation';
-import { MathUtils } from '../polyfills/Utils';
+import { MathUtils, Utils } from '../polyfills/Utils';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors';
 
 /**
@@ -413,7 +413,7 @@ export abstract class AstronomicalCalculator {
    * @return {@inheritDoc}
    */
   public clone(): AstronomicalCalculator {
-    return JSON.parse(JSON.stringify(this));
+    return Utils.clonePreservingPrototype(this);
   }
 
   /**

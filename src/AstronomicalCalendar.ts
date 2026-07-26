@@ -1,7 +1,7 @@
 import { Big } from 'big.js';
 import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
-import { DurationUtils } from './polyfills/Utils';
+import { DurationUtils, Utils } from './polyfills/Utils';
 import type { ValueOf } from './polyfills/Utils';
 import { GeoLocation } from './util/GeoLocation';
 import { AstronomicalCalculator } from './util/AstronomicalCalculator';
@@ -828,10 +828,9 @@ export class AstronomicalCalendar {
    * @return {@inheritDoc}
    */
   public clone(): AstronomicalCalendar {
-    const clone: AstronomicalCalendar = new AstronomicalCalendar();
-    clone.setLocalDate(this.localDate);
-    clone.setGeoLocation(this.getGeoLocation().clone()); // consider converting the GeoLocation class to be immutable to avoid the deep copy
-    clone.setAstronomicalCalculator(this.getAstronomicalCalculator().clone()); // likely not needed
+    const clone = Utils.clonePreservingPrototype(this);
+    clone.setGeoLocation(this.getGeoLocation().clone());
+    clone.setAstronomicalCalculator(this.getAstronomicalCalculator().clone());
 
     return clone;
   }

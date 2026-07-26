@@ -32,6 +32,14 @@ export namespace Utils {
 
     return Array.from(methods).sort();
   }
+
+  /**
+   * Java's {@code Object.clone()} equivalent: shallow-copies all own fields (including subclass state) while
+   * preserving the runtime prototype, which the various {@code equals()} methods rely on.
+   */
+  export function clonePreservingPrototype<T extends object>(source: T): T {
+    return Object.assign(Object.create(Object.getPrototypeOf(source) as object), source) as T;
+  }
 }
 
 export namespace TimeZone {
