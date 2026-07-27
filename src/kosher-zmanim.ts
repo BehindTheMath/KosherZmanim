@@ -9,7 +9,7 @@ export function getZmanimJson(options: Options): JsonOutput {
   const geoLocation: GeoLocation = new GeoLocation(options.locationName || null, options.latitude, options.longitude,
       options.elevation || 0, options.timeZoneId);
 
-  const zmanimCalendar: ZmanimCalendar = options.comprehensiveZmanim || options.complexZmanim
+  const zmanimCalendar: ZmanimCalendar = options.comprehensiveZmanim
       ? new ComprehensiveZmanimCalendar(geoLocation)
       : new ZmanimCalendar(geoLocation);
   zmanimCalendar.setLocalDate(_toDateTime(options.date));
@@ -49,13 +49,6 @@ export interface Options {
    * @default false
    */
   comprehensiveZmanim?: boolean;
-  /**
-   * Whether to use `ComprehensiveZmanimCalendar` instead of `ZmanimCalendar`
-   * @deprecated Renamed to `comprehensiveZmanim` to match the renamed `ComprehensiveZmanimCalendar` class.
-   *   This alias is kept for backwards compatibility and behaves identically to `comprehensiveZmanim`.
-   * @default false
-   */
-  complexZmanim?: boolean;
 }
 
 export * from './util/GeoLocation';
