@@ -1,39 +1,53 @@
 import { DateTime, Duration } from 'luxon';
 
-import { DurationUtils, padZeros, Utils } from '../polyfills/Utils';
+import { DoubleUtils, DurationUtils, type MethodNames, padZeros, Utils } from '../polyfills/Utils';
 import { AstronomicalCalendar } from '../AstronomicalCalendar';
 import { ZmanimCalendar } from '../ZmanimCalendar';
 import { ComprehensiveZmanimCalendar } from '../ComprehensiveZmanimCalendar';
-import { Zman } from './Zman';
 import type { ZmanWithDuration, ZmanWithZmanDate } from './Zman';
+import { Zman } from './Zman';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors';
 import { GeoLocation } from './GeoLocation';
 
 // src/ is compiled without DOM or Node typings; console exists in every runtime this library targets.
 declare const console: { error(...data: unknown[]): void };
 
+/**
+ * This is a list of methods that KosherJava excludes using reflection based on the return type (not `Instant` or
+ * `Duration`) or access control (non-public). It's not possible to do these with JS/TS, so these are excluded by name.
+ */
 const methodBlacklist: string[] = [
+  // Excluded by Java reflection because they return a `LocalDate`.
   'getAdjustedLocalDate',
-  'getDate',
-  'getElevationAdjustedSunrise',
-  'getElevationAdjustedSunset',
+  'getLocalDate',
+  // Excluded by Java reflection because they return a `ZonedDateTime`.
   'getMidnightLastNight',
   'getMidnightTonight',
+  // Excluded by Java reflection because they are `protected`. (In TS `protected` is compile-time only, so
+  // `getAllMethodNames` still reflects them off the prototype — they must be excluded by name.)
+  'getSunriseBasedOnElevationSetting',
+  'getSunsetBasedOnElevationSetting',
   'getSunriseBaalHatanya',
   'getSunsetBaalHatanya',
 ];
 
+/**
+ * This is a list of methods that are included by KosherJava automatically, but would not otherwise be automatically
+ * included by KosherZmanim.
+ *
+ * Once scenario would be when KosherJava has a no-argument overload (so reflection outputs it), but KosherZmanim
+ * collapses its overloads into a single implementation whose parameters are optional rather than defaulted.
+ * Optional-but-not-defaulted parameters leave `Function.length` > 0, so the parameter filter in
+ * `includeMethod()` would drop the method; whitelisting invokes it with no arguments, reproducing the no-arg
+ * overload (e.g. `getSunTransit()`).
+ * Merged overloads whose parameters carry defaults do NOT need whitelisting: their `Function.length` is 0,
+ * so they already pass the filter (e.g. `getTemporalHour`, the kidush levana zmanim).
+ * Methods whose parameters are genuinely required must NOT be whitelisted, since calling them with no
+ * arguments would fail (e.g. `getMinchaGedola`/`getMinchaKetana`/`getPlagHamincha`, which since v3 require a
+ * start and end of day — only `synchronous` defaults; their no-argument GRA variants are output instead).
+*/
 const methodWhitelist: string[] = [
-  // These methods have parameters, but have default values.
-  'getMinchaGedola',
-  'getMinchaKetana',
-  'getPlagHamincha',
-  'getSofZmanKidushLevana15Days',
-  'getSofZmanKidushLevanaBetweenMoldos',
   'getSunTransit',
-  'getTchilasZmanKidushLevana3Days',
-  'getTchilasZmanKidushLevana7Days',
-  'getTemporalHour',
 ];
 
 /**
@@ -390,7 +404,7 @@ export class ZmanimFormatter {
    *
    * @return The JSON {@code String} formatted as described above.
    */
-  public static toJSON(astronomicalCalendar: AstronomicalCalendar): JsonOutput {
+  public static toJSON<T extends AstronomicalCalendar>(astronomicalCalendar: T): JsonOutput {
     const json: JsonOutput = {
       metadata: ZmanimFormatter.getOutputMetadata(astronomicalCalendar),
     };
@@ -433,7 +447,7 @@ export class ZmanimFormatter {
     };
   }
 
-  private static getZmanimOutput(astronomicalCalendar: AstronomicalCalendar): Record<string, string> {
+  private static getZmanimOutput<T extends AstronomicalCalendar>(astronomicalCalendar: T): Record<string, string> {
     const formatter: ZmanimFormatter = new ZmanimFormatter(ZmanimFormatter.XSD_DURATION_FORMAT, 'yyyy-MM-dd\'T\'HH:mm:ss',
         astronomicalCalendar.getGeoLocation().getZoneId());
 
@@ -441,9 +455,9 @@ export class ZmanimFormatter {
     let durationList: ZmanWithDuration[] = [];
     const otherList: string[] = [];
 
-    // Get al the methods in the calendar
+    // Get all the methods in the calendar
     Utils.getAllMethodNames(astronomicalCalendar, true)
-        // Filter out methods that we don't want
+        // Filter out methods that we don't want. getAllMethodNames already returns MethodNames<T>.
         .filter(theMethod => includeMethod(theMethod, astronomicalCalendar))
         // Call each method and get the return values. As in KosherJava, a method that throws (e.g. a polar zman on a
         // calculator that does not support `getTimeAtAzimuth()`) is logged and left out rather than aborting the
@@ -452,15 +466,19 @@ export class ZmanimFormatter {
           try {
             return [{
               methodName: theMethod,
-              value: (astronomicalCalendar as any as Record<string, Function>)[theMethod].call(astronomicalCalendar),
+              value: (astronomicalCalendar[theMethod] as () => unknown).call(astronomicalCalendar),
             }];
           } catch (e) {
             console.error(e);
             return [];
           }
         })
-        // Filter for return values of type Date or number
-        .filter(methodObj => DateTime.isDateTime(methodObj.value) || typeof methodObj.value === 'number' || methodObj.value === null)
+        // Mirror KosherJava's `includeMethod()`, which only outputs methods whose return type is an `Instant` or a
+        // `Duration`. A `DateTime` is a zman and a `Duration` is a shaah zmanis / temporal hour; a null is a zman that
+        // does not occur on the given day (rendered as "N/A"). Numeric getters (e.g. getCandleLightingOffset)
+        // are excluded, matching the Java return-type filter.
+        .filter(methodObj => DateTime.isDateTime(methodObj.value)
+            || Duration.isDuration(methodObj.value) || methodObj.value === null)
         // Separate the Dates and numbers
         .forEach(methodObj => {
           const tagName: string = methodObj.methodName.substring(3);
@@ -499,21 +517,24 @@ export class ZmanimFormatter {
 /**
  * Determines if a method should be output by the {@link #toJSON(AstronomicalCalendar)}
  *
- * @param {string} method - the method in question
- * @param {AstronomicalCalendar} astronomicalCalendar - The astronomical calendar, to be able to
- * check the parameterlist
- * @return if the method should be included in serialization
+ * Unlike KosherJava's includeMethod, this does not also require the return type to be an Instant/Duration:
+ * JS has no return-type reflection, so that check can only be made after invoking the method. It is instead
+ * applied to the returned values in getZmanimOutput's post-call `.filter()`. The only effect is that `get*`
+ * methods returning other types are called and then discarded rather than skipped here.
+ *
+ * @param method - the method in question
+ * @param astronomicalCalendar - The astronomical calendar, to be able to check the parameterlist
+ * @return - `true` if the method should be included in serialization
  */
-function includeMethod(method: string, astronomicalCalendar: AstronomicalCalendar): boolean {
+function includeMethod<T extends AstronomicalCalendar>(method: MethodNames<T>, astronomicalCalendar: T): boolean {
   if (methodWhitelist.includes(method)) return true;
 
   // Filter out excluded methods
   return !methodBlacklist.includes(method)
       // Filter out methods with parameters since we don't know what value(s) to pass
-      && (astronomicalCalendar as any as Record<string, Function>)[method].length === 0
+      && (astronomicalCalendar[method] as () => unknown).length === 0
       // Filter out methods that don't start with 'get'
       && method.startsWith('get');
-  // TODO: This does not exclude `get` methods that return a `DateTime` or `Duration`.
 }
 
 export interface JsonOutput {

@@ -1,21 +1,36 @@
 import { DateTime, Duration, Info } from 'luxon';
 
 export namespace Utils {
-  // https://stackoverflow.com/a/40577337/8037425
-  export function getAllMethodNames(obj: object, excludeContructors: boolean = false): Array<string> {
+  /**
+   * Narrows a reflected key to a method name of `T`. Inspects the descriptor rather than reading `owner[key]`, so
+   * accessors are detected without invoking them (their descriptors carry `get`/`set` rather than a `value`).
+   * TypeScript cannot prove a reflected string is `keyof T`, so this runtime-checked predicate is the single
+   * (unavoidable) boundary where the key is admitted as a `MethodNames<T>`. `T` can't be inferred from the
+   * arguments, so callers pass it explicitly.
+   */
+  function isMethod<T extends object>(owner: object, key: string): key is MethodNames<T> {
+    return typeof Object.getOwnPropertyDescriptor(owner, key)?.value === 'function';
+  }
+
+  /**
+   * Walks the prototype chain (stopping before `Object.prototype`) and returns the function-valued keys — i.e. the
+   * method names of `obj`. Non-method properties (data props and accessors) are excluded, matching
+   * {@link MethodNames} statically.
+   */
+  export function getAllMethodNames<T extends object>(obj: T, excludeContructors: boolean = false): MethodNames<T>[] {
     let _obj: object | null = obj;
-    const methods: Set<string> = new Set();
+    const methods: Set<MethodNames<T>> = new Set();
 
     // eslint-disable-next-line no-cond-assign
     while ((_obj = Reflect.getPrototypeOf(_obj)) && Reflect.getPrototypeOf(_obj)) {
-      const keys: Array<string> = Reflect.ownKeys(_obj) as Array<string>;
-      keys.filter((key: string) => !excludeContructors || key !== 'constructor')
-          .forEach((key: string) => methods.add(key));
+      for (const key of Reflect.ownKeys(_obj)) {
+        if (typeof key === 'symbol') continue;
+        if (excludeContructors && key === 'constructor') continue;
+        if (isMethod<T>(_obj, key)) methods.add(key);
+      }
     }
 
-    // Convert Symbols to strings, if there are any
-    return Array.from(methods, value => value.toString())
-        .sort();
+    return Array.from(methods).sort();
   }
 }
 
@@ -268,3 +283,16 @@ export function padZeros(num: number, places: number): string {
 }
 
 export type ValueOf<T> = T[keyof T];
+
+/**
+ * The names of the zero-or-more-argument methods of {@code T} (the function-valued property keys). Used to type
+ * the reflection-driven serialization in {@link ZmanimFormatter.toJSON}.
+ * Note that this only captures the statically-visible methods of the type parameter.
+ * This is because {@link Utils.getAllMethodNames} reflects over the runtime instance's prototype chain, and the
+ * reflected keys — plain strings TypeScript cannot prove are {@code keyof T} — are asserted to this type inside
+ * {@code getAllMethodNames} rather than proven to be members of it.
+ */
+export type MethodNames<T> = {
+  [K in keyof T]-?: T[K] extends (...args: any[]) => any ? K : never;
+}[keyof T] & string;
+

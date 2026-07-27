@@ -12,8 +12,19 @@ const julyDateTime = DateTime.fromMillis(1498867200000, { zone: 'UTC' });
 describe('Test Utils', function () {
   it('Tests Utils.getAllMethodNames()', function () {
     class BaseClass {
+      // A data property assigned in the constructor lives on the instance, not the prototype, but is also not a
+      // method — it must never be returned.
+      public baseDataProperty: number = 1;
+
       // eslint-disable-next-line @typescript-eslint/no-useless-constructor,@typescript-eslint/no-empty-function
       constructor() {
+      }
+
+      // An accessor's descriptor carries `get`/`set` rather than `value`, so it must be excluded (and must not be
+      // invoked during reflection).
+      // eslint-disable-next-line class-methods-use-this
+      public get baseAccessor(): number {
+        throw new Error('getAllMethodNames must not invoke accessors');
       }
 
       // eslint-disable-next-line class-methods-use-this
@@ -33,6 +44,11 @@ describe('Test Utils', function () {
       // eslint-disable-next-line @typescript-eslint/no-useless-constructor,@typescript-eslint/no-empty-function
       constructor() {
         super();
+      }
+
+      // eslint-disable-next-line class-methods-use-this
+      public get subClassAccessor(): number {
+        throw new Error('getAllMethodNames must not invoke accessors');
       }
 
       // eslint-disable-next-line class-methods-use-this
