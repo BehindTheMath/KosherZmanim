@@ -12,17 +12,21 @@ Kosher Zmanim is a TS/JS port of the [KosherJava](https://github.com/KosherJava/
 npm install kosher-zmanim
 ```
 
-**UMD (browser):**
+**Browser (standalone IIFE bundle):**
 ```html
 <script src="https://unpkg.com/kosher-zmanim/dist/kosher-zmanim.min.js"></script>
 ```
 
-It is highly recommended that you pin the version (e.g. `https://unpkg.com/kosher-zmanim@0.6.0/dist/kosher-zmanim.min.js`),
+This is a self-contained IIFE bundle that exposes a global `KosherZmanim` object.
+
+It is highly recommended that you pin the version (e.g. `https://unpkg.com/kosher-zmanim@0.9.0/dist/kosher-zmanim.min.js`),
 so updates don't break your app.
 
 # Usage and Documentation
+This package is published as ES modules only (`"type": "module"`); there is no CommonJS build.
+
 #### Importing
-**ES6 modules / Typescript:**
+**ES6 modules / TypeScript:**
 ```javascript
 import * as KosherZmanim from "kosher-zmanim";
 ```
@@ -31,18 +35,13 @@ Or:
 import { ComprehensiveZmanimCalendar, getZmanimJson } from "kosher-zmanim";
 ```
 
-**CommonJS modules:**
-```javascript
-const KosherZmanim = require("kosher-zmanim");
-```
-Or:
-```javascript
-const { ComprehensiveZmanimCalendar, getZmanimJson } = require("kosher-zmanim");
-```
+The package entry (`dist/kosher-zmanim.js`) is unbundled ESM — the source module tree is preserved so
+your bundler can tree-shake at file granularity. Luxon and big.js are peer runtime dependencies that
+your bundler resolves from `node_modules`.
 
-**UMD (browser):**
+**Browser (standalone IIFE bundle):**
 
-For UMD, a global `KosherZmanim` object is exposed.
+When loaded via the `<script>` tag shown above, a global `KosherZmanim` object is exposed.
 
 #### Library Usage:
 The KosherJava library has been ported to JS, following the original API as close as possible.
