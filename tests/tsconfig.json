@@ -1,12 +1,9 @@
 {
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "module": "commonjs",
-    "lib": ["es6"],
-    "allowSyntheticDefaultImports": true,
-    "moduleResolution": "node",
-    "strict": true,
-    "noEmit": true,
-    "resolveJsonModule": true
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "**/*.ts"

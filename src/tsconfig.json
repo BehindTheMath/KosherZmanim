@@ -1,14 +1,6 @@
 {
-  "compilerOptions": {
-    "module": "commonjs",
-    "declaration": false,
-    "target": "es6",
-    "sourceMap": true,
-    "outDir": "../dist/lib-cjs/",
-    "lib": ["ESNext"],
-    "allowSyntheticDefaultImports": true,
-    "moduleResolution": "node",
-    "strict": true,
-    "noImplicitOverride": true
-  }
+  "extends": "../tsconfig.base.json",
+  "include": [
+    "**/*.ts"
+  ]
 }

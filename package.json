@@ -59,7 +59,7 @@
     "mocha": "^8.4.0",
     "ts-node": "10.9.2",
     "tsdown": "0.22.14",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "unrun": "0.3.1"
   }
 }
