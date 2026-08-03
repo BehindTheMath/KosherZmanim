@@ -1,9 +1,9 @@
 import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
-import { Daf } from './Daf';
-import { JewishDate } from './JewishDate';
-import { Calendar } from '../polyfills/Utils'; // We still use the old Calendar.WEEKDAY constants
-import { UnsupportedError } from '../polyfills/errors';
+import { Daf } from './Daf.ts';
+import { JewishDate } from './JewishDate.ts';
+import { Calendar } from '../polyfills/Utils.ts'; // We still use the old Calendar.WEEKDAY constants
+import { UnsupportedError } from '../polyfills/errors.ts';
 
 const { MONDAY, TUESDAY, THURSDAY, FRIDAY, SATURDAY } = Calendar;
 

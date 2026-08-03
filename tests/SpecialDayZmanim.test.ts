@@ -4,9 +4,9 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { ComprehensiveZmanimCalendar } from '../src/ComprehensiveZmanimCalendar';
-import { lakewood, norway } from './TestLocations';
-import { assertInstant } from './helpers';
+import { ComprehensiveZmanimCalendar } from '../src/ComprehensiveZmanimCalendar.ts';
+import { lakewood, norway } from './TestLocations.ts';
+import { assertInstant } from './helpers.ts';
 
 function calendarFor(date: DateTime): ComprehensiveZmanimCalendar {
   const calendar = new ComprehensiveZmanimCalendar(lakewood());

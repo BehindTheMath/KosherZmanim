@@ -4,8 +4,8 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { AstronomicalCalendar } from '../src/AstronomicalCalendar';
-import { GeoLocation } from '../src/util/GeoLocation';
+import { AstronomicalCalendar } from '../src/AstronomicalCalendar.ts';
+import { GeoLocation } from '../src/util/GeoLocation.ts';
 
 // Luxon 1.x takes the zone inside the object passed to fromObject (not a second argument).
 const localTime = (hour: number, minute = 0): DateTime => DateTime.fromObject({ hour, minute, zone: 'utc' });

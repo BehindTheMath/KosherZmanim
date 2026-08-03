@@ -1,9 +1,9 @@
 import type { DateTimeFormatOptions } from 'luxon';
 
-import { Daf } from './Daf';
-import { JewishDate } from './JewishDate';
-import { JewishCalendar, Parshah } from './JewishCalendar';
-import { IllegalArgumentException } from '../polyfills/errors';
+import { Daf } from './Daf.ts';
+import { JewishDate } from './JewishDate.ts';
+import { JewishCalendar, Parshah } from './JewishCalendar.ts';
+import { IllegalArgumentException } from '../polyfills/errors.ts';
 
 /**
  * The HebrewDateFormatter class formats a {@link JewishDate}. The class formats Jewish dates, numbers, <em>Daf Yomi</em>

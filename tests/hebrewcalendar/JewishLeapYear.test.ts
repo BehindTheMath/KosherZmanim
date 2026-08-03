@@ -1,7 +1,7 @@
 // Ported from KosherJava UT_JewishLeapYear.java
 import { describe, it, type TestContext } from 'node:test';
 
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
 
 function shouldBeLeapYear(t: TestContext, year: number): void {
   const jewishDate = new JewishDate();

@@ -3,10 +3,10 @@
 // YomiCalculator.getDafYomiBavli(jewishCalendar) is used instead (see CLAUDE.md).
 import { describe, it, type TestContext } from 'node:test';
 
-import { Daf } from '../../src/hebrewcalendar/Daf';
-import { YomiCalculator } from '../../src/hebrewcalendar/YomiCalculator';
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
-import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar';
+import { Daf } from '../../src/hebrewcalendar/Daf.ts';
+import { YomiCalculator } from '../../src/hebrewcalendar/YomiCalculator.ts';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
+import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar.ts';
 
 describe('Test YomiCalculator', () => {
   it('testCorrectDaf1', (t: TestContext) => {

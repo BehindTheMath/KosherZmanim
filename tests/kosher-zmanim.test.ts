@@ -2,9 +2,9 @@ import { describe, it, type TestContext } from 'node:test';
 
 import { DateTime } from 'luxon';
 
-import * as KosherZmanim from '../src/kosher-zmanim';
+import * as KosherZmanim from '../src/kosher-zmanim.ts';
 
-import { omit } from './helpers';
+import { omit } from './helpers.ts';
 
 describe('Test kosher-zmanim', () => {
   it('It returns the correct metadata for Basic Zmanim', (t: TestContext) => {

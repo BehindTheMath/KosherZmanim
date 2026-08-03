@@ -2,9 +2,9 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
-import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar';
-import { HebrewDateFormatter } from '../../src/hebrewcalendar/HebrewDateFormatter';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
+import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar.ts';
+import { HebrewDateFormatter } from '../../src/hebrewcalendar/HebrewDateFormatter.ts';
 
 const greg = (year: number, month: number, day: number): DateTime => DateTime.utc(year, month, day);
 

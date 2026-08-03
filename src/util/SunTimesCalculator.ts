@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon';
 
-import { GeoLocation } from './GeoLocation';
-import { AstronomicalCalculator } from './AstronomicalCalculator';
-import { UnsupportedError } from '../polyfills/errors';
+import { GeoLocation } from './GeoLocation.ts';
+import { AstronomicalCalculator } from './AstronomicalCalculator.ts';
+import { UnsupportedError } from '../polyfills/errors.ts';
 
 /**
  * Implementation of sunrise and sunset methods to calculate astronomical times. This calculator uses the Java algorithm

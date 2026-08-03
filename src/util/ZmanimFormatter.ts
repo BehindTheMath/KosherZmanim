@@ -1,13 +1,13 @@
 import { DateTime, Duration } from 'luxon';
 
-import { DoubleUtils, DurationUtils, type MethodNames, padZeros, Utils } from '../polyfills/Utils';
-import { AstronomicalCalendar } from '../AstronomicalCalendar';
-import { ZmanimCalendar } from '../ZmanimCalendar';
-import { ComprehensiveZmanimCalendar } from '../ComprehensiveZmanimCalendar';
-import type { ZmanWithDuration, ZmanWithZmanDate } from './Zman';
-import { Zman } from './Zman';
-import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors';
-import { GeoLocation } from './GeoLocation';
+import { DoubleUtils, DurationUtils, type MethodNames, padZeros, Utils } from '../polyfills/Utils.ts';
+import { AstronomicalCalendar } from '../AstronomicalCalendar.ts';
+import { ZmanimCalendar } from '../ZmanimCalendar.ts';
+import { ComprehensiveZmanimCalendar } from '../ComprehensiveZmanimCalendar.ts';
+import type { ZmanWithDuration, ZmanWithZmanDate } from './Zman.ts';
+import { Zman } from './Zman.ts';
+import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.ts';
+import { GeoLocation } from './GeoLocation.ts';
 
 // src/ is compiled without DOM or Node typings; console exists in every runtime this library targets.
 declare const console: { error(...data: unknown[]): void };

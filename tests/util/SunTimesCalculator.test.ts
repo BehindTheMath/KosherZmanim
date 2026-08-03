@@ -4,10 +4,10 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { SunTimesCalculator } from '../../src/util/SunTimesCalculator';
-import { UnsupportedError } from '../../src/polyfills/errors';
-import { geo } from '../TestLocations';
-import { closeTo } from '../helpers';
+import { SunTimesCalculator } from '../../src/util/SunTimesCalculator.ts';
+import { UnsupportedError } from '../../src/polyfills/errors.ts';
+import { geo } from '../TestLocations.ts';
+import { closeTo } from '../helpers.ts';
 
 const DELTA = 1e-8;
 const ZENITH = 90.0;

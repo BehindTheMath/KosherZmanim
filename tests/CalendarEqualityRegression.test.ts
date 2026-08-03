@@ -3,10 +3,10 @@
 // Java test are omitted; the equals()/clone() behavior they guard is covered here.
 import { describe, it, type TestContext } from 'node:test';
 
-import { AstronomicalCalendar } from '../src/AstronomicalCalendar';
-import { ZmanimCalendar } from '../src/ZmanimCalendar';
-import { ComprehensiveZmanimCalendar } from '../src/ComprehensiveZmanimCalendar';
-import { GeoLocation } from '../src/util/GeoLocation';
+import { AstronomicalCalendar } from '../src/AstronomicalCalendar.ts';
+import { ZmanimCalendar } from '../src/ZmanimCalendar.ts';
+import { ComprehensiveZmanimCalendar } from '../src/ComprehensiveZmanimCalendar.ts';
+import { GeoLocation } from '../src/util/GeoLocation.ts';
 
 const lakewood = (): GeoLocation => new GeoLocation('Lakewood', 40.0828, -74.2094, 'America/New_York');
 

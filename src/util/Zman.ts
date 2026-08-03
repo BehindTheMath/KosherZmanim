@@ -1,8 +1,8 @@
 import { DateTime, Duration } from 'luxon';
 
-import { DurationUtils, IntegerUtils, StringUtils } from '../polyfills/Utils';
-import { UnsupportedError } from '../polyfills/errors';
-import { GeoLocation } from './GeoLocation';
+import { DurationUtils, IntegerUtils, StringUtils } from '../polyfills/Utils.ts';
+import { UnsupportedError } from '../polyfills/errors.ts';
+import { GeoLocation } from './GeoLocation.ts';
 
 /**
  * A wrapper class for astronomical times / <em>zmanim</em> that is mostly intended to allow sorting collections of astronomical times.

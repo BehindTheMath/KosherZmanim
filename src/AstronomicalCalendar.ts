@@ -1,12 +1,12 @@
 import { Big } from 'big.js';
 import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
-import { DurationUtils, Utils } from './polyfills/Utils';
-import type { ValueOf } from './polyfills/Utils';
-import { GeoLocation } from './util/GeoLocation';
-import { AstronomicalCalculator } from './util/AstronomicalCalculator';
-import { NOAACalculator } from './util/NOAACalculator';
-import { UnsupportedError } from './polyfills/errors';
+import { DurationUtils, Utils } from './polyfills/Utils.ts';
+import type { ValueOf } from './polyfills/Utils.ts';
+import { GeoLocation } from './util/GeoLocation.ts';
+import { AstronomicalCalculator } from './util/AstronomicalCalculator.ts';
+import { NOAACalculator } from './util/NOAACalculator.ts';
+import { UnsupportedError } from './polyfills/errors.ts';
 
 /**
  * A Java calendar that calculates astronomical times such as {@link #getSunrise() sunrise}, {@link #getSunset() sunset} and twilight

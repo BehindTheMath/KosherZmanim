@@ -6,13 +6,13 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { AstronomicalCalculator } from '../../src/util/AstronomicalCalculator';
-import { NOAACalculator } from '../../src/util/NOAACalculator';
-import { SunTimesCalculator } from '../../src/util/SunTimesCalculator';
-import { MeeusCalculator } from '../../src/util/MeeusCalculator';
-import { SPACalculator } from '../../src/util/SPACalculator';
-import { IllegalArgumentException, UnsupportedError } from '../../src/polyfills/errors';
-import { closeTo } from '../helpers';
+import { AstronomicalCalculator } from '../../src/util/AstronomicalCalculator.ts';
+import { NOAACalculator } from '../../src/util/NOAACalculator.ts';
+import { SunTimesCalculator } from '../../src/util/SunTimesCalculator.ts';
+import { MeeusCalculator } from '../../src/util/MeeusCalculator.ts';
+import { SPACalculator } from '../../src/util/SPACalculator.ts';
+import { IllegalArgumentException, UnsupportedError } from '../../src/polyfills/errors.ts';
+import { closeTo } from '../helpers.ts';
 
 const Trig = AstronomicalCalculator as unknown as {
   sinDegrees(angle: number): number;

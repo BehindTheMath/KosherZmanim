@@ -5,10 +5,10 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { AstronomicalCalendar } from '../../src/AstronomicalCalendar';
-import { GeoLocation } from '../../src/util/GeoLocation';
-import { Zman } from '../../src/util/Zman';
-import { UnsupportedError } from '../../src/polyfills/errors';
+import { AstronomicalCalendar } from '../../src/AstronomicalCalendar.ts';
+import { GeoLocation } from '../../src/util/GeoLocation.ts';
+import { Zman } from '../../src/util/Zman.ts';
+import { UnsupportedError } from '../../src/polyfills/errors.ts';
 
 const GEOMETRIC_ZENITH = 90;
 

@@ -2,7 +2,7 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
 
 // Java uses zoneless LocalDate; KosherZmanim's JewishDate reads only the year/month/day
 // components, so a UTC DateTime at midnight is the faithful equivalent.

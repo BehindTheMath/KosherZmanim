@@ -3,8 +3,8 @@
 // YerushalmiYomiCalculator.getDafYomiYerushalmi(jewishCalendar) is used instead (see CLAUDE.md).
 import { describe, it, type TestContext } from 'node:test';
 
-import { YerushalmiYomiCalculator } from '../../src/hebrewcalendar/YerushalmiYomiCalculator';
-import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar';
+import { YerushalmiYomiCalculator } from '../../src/hebrewcalendar/YerushalmiYomiCalculator.ts';
+import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar.ts';
 
 describe('Test UT_Yerushalmi', () => {
   it('testCorrectDaf1', (t: TestContext) => {

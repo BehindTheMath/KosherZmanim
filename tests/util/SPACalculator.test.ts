@@ -4,11 +4,11 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { SPACalculator } from '../../src/util/SPACalculator';
-import { GeoLocation } from '../../src/util/GeoLocation';
-import { IllegalArgumentException } from '../../src/polyfills/errors';
-import { geo, UTC } from '../TestLocations';
-import { closeTo } from '../helpers';
+import { SPACalculator } from '../../src/util/SPACalculator.ts';
+import { GeoLocation } from '../../src/util/GeoLocation.ts';
+import { IllegalArgumentException } from '../../src/polyfills/errors.ts';
+import { geo, UTC } from '../TestLocations.ts';
+import { closeTo } from '../helpers.ts';
 
 const DELTA = 1e-8;
 const ZENITH = 90.0;

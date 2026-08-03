@@ -1,9 +1,9 @@
 import { DateTime, Duration } from 'luxon';
 
-import { AstronomicalCalendar } from './AstronomicalCalendar';
-import { JewishCalendar } from './hebrewcalendar/JewishCalendar';
-import { NullPointerException } from './polyfills/errors';
-import { Double_MIN_VALUE, DurationUtils } from './polyfills/Utils';
+import { AstronomicalCalendar } from './AstronomicalCalendar.ts';
+import { JewishCalendar } from './hebrewcalendar/JewishCalendar.ts';
+import { NullPointerException } from './polyfills/errors.ts';
+import { Double_MIN_VALUE, DurationUtils } from './polyfills/Utils.ts';
 
 /**
  * The ZmanimCalendar is a specialized calendar that can calculate sunrise, sunset and Jewish <em>zmanim</em> (religious times)

@@ -4,10 +4,10 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { AstronomicalCalendar } from '../src/AstronomicalCalendar';
-import { SunTimesCalculator } from '../src/util/SunTimesCalculator';
-import { lakewood, norway, UTC } from './TestLocations';
-import { assertInstant, closeTo } from './helpers';
+import { AstronomicalCalendar } from '../src/AstronomicalCalendar.ts';
+import { SunTimesCalculator } from '../src/util/SunTimesCalculator.ts';
+import { lakewood, norway, UTC } from './TestLocations.ts';
+import { assertInstant, closeTo } from './helpers.ts';
 
 const FIXTURE_DATE = DateTime.utc(2017, 10, 17);
 

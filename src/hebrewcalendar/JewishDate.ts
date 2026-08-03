@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 
-import { IntegerUtils } from '../polyfills/Utils';
-import { IllegalArgumentException } from '../polyfills/errors';
+import { IntegerUtils } from '../polyfills/Utils.ts';
+import { IllegalArgumentException } from '../polyfills/errors.ts';
 
 /**
  * The default transliterated month names, duplicated from {@link HebrewDateFormatter#getTransliteratedMonthList()}

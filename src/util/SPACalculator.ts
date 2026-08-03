@@ -1,10 +1,10 @@
 import { DateTime } from 'luxon';
 
-import { GeoLocation } from './GeoLocation';
-import { AstronomicalCalculator } from './AstronomicalCalculator';
-import { MathUtils } from '../polyfills/Utils';
-import type { ValueOf } from '../polyfills/Utils';
-import { IllegalArgumentException } from '../polyfills/errors';
+import { GeoLocation } from './GeoLocation.ts';
+import { AstronomicalCalculator } from './AstronomicalCalculator.ts';
+import { MathUtils } from '../polyfills/Utils.ts';
+import type { ValueOf } from '../polyfills/Utils.ts';
+import { IllegalArgumentException } from '../polyfills/errors.ts';
 
 /**
  * Implementation of solar times using the <a href="https://midcdmz.nrel.gov/spa/">Solar Position Algorithm (SPA)</a>. This was the

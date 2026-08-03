@@ -3,7 +3,7 @@ import { describe, it, type TestContext } from 'node:test';
 
 import { DateTime } from 'luxon';
 
-import { MathUtils, StringUtils, TimeZone, Utils, padZeros } from '../src/polyfills/Utils';
+import { MathUtils, StringUtils, TimeZone, Utils, padZeros } from '../src/polyfills/Utils.ts';
 
 const janDateTime = DateTime.fromMillis(1483228800000, { zone: 'UTC' });
 const julyDateTime = DateTime.fromMillis(1498867200000, { zone: 'UTC' });

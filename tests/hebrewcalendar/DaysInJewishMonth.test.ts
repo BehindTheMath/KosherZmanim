@@ -1,7 +1,7 @@
 // Ported from KosherJava UT_DaysInJewishMonth.java
 import { describe, it, type TestContext } from 'node:test';
 
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
 
 function assertHaser(t: TestContext, year: number): void {
   const jewishDate = new JewishDate();

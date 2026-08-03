@@ -25,7 +25,7 @@
   "scripts": {
     "build": "tsdown",
     "lint": "eslint --ext .ts src tests",
-    "test": "node --experimental-transform-types --import ./tests/register-hook.mjs --test 'tests/**/*.test.ts'",
+    "test": "node --experimental-transform-types --test 'tests/**/*.test.ts'",
     "prepublishOnly": "npm run build"
   },
   "keywords": [

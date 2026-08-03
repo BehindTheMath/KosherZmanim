@@ -1,10 +1,10 @@
 import * as _Luxon from 'luxon';
 
-import { GeoLocation } from './util/GeoLocation';
-import { ZmanimCalendar } from './ZmanimCalendar';
-import { ComprehensiveZmanimCalendar } from './ComprehensiveZmanimCalendar';
-import { ZmanimFormatter } from './util/ZmanimFormatter';
-import type { JsonOutput } from './util/ZmanimFormatter';
+import { GeoLocation } from './util/GeoLocation.ts';
+import { ZmanimCalendar } from './ZmanimCalendar.ts';
+import { ComprehensiveZmanimCalendar } from './ComprehensiveZmanimCalendar.ts';
+import { ZmanimFormatter } from './util/ZmanimFormatter.ts';
+import type { JsonOutput } from './util/ZmanimFormatter.ts';
 
 export function getZmanimJson(options: Options): JsonOutput {
   const geoLocation: GeoLocation = new GeoLocation(options.locationName || null, options.latitude, options.longitude,
@@ -52,27 +52,27 @@ export interface Options {
   comprehensiveZmanim?: boolean;
 }
 
-export * from './util/GeoLocation';
-export * from './util/Zman';
-export * from './polyfills/Utils';
+export * from './util/GeoLocation.ts';
+export * from './util/Zman.ts';
+export * from './polyfills/Utils.ts';
 
-export * from './util/NOAACalculator';
-export * from './util/SunTimesCalculator';
-export * from './util/MeeusCalculator';
-export * from './util/SPACalculator';
+export * from './util/NOAACalculator.ts';
+export * from './util/SunTimesCalculator.ts';
+export * from './util/MeeusCalculator.ts';
+export * from './util/SPACalculator.ts';
 
-export * from './AstronomicalCalendar';
-export * from './ZmanimCalendar';
-export * from './ComprehensiveZmanimCalendar';
+export * from './AstronomicalCalendar.ts';
+export * from './ZmanimCalendar.ts';
+export * from './ComprehensiveZmanimCalendar.ts';
 
-export * from './hebrewcalendar/JewishDate';
-export * from './hebrewcalendar/JewishCalendar';
-export * from './hebrewcalendar/Daf';
-export * from './hebrewcalendar/YomiCalculator';
-export * from './hebrewcalendar/YerushalmiYomiCalculator';
+export * from './hebrewcalendar/JewishDate.ts';
+export * from './hebrewcalendar/JewishCalendar.ts';
+export * from './hebrewcalendar/Daf.ts';
+export * from './hebrewcalendar/YomiCalculator.ts';
+export * from './hebrewcalendar/YerushalmiYomiCalculator.ts';
 
-export * from './hebrewcalendar/HebrewDateFormatter';
-export * from './util/ZmanimFormatter';
+export * from './hebrewcalendar/HebrewDateFormatter.ts';
+export * from './util/ZmanimFormatter.ts';
 
 export const Luxon = _Luxon;
 

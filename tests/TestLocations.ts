@@ -1,7 +1,7 @@
 // Ported from KosherJava TestLocations.java
 // Shared test fixture holding the reference locations used across the calculator and calendar suites.
 // zoneId is an IANA timezone string in KosherZmanim (not a java.time.ZoneId).
-import { GeoLocation } from '../src/util/GeoLocation';
+import { GeoLocation } from '../src/util/GeoLocation.ts';
 
 export const NJ_LAT = 41.1181036;
 export const NJ_LON = -74.0840691;

@@ -1,7 +1,7 @@
 // Ported from KosherJava UT_JewishDateNavigation.java
 import { describe, it, type TestContext } from 'node:test';
 
-import { JewishDate } from '../../src/hebrewcalendar/JewishDate';
+import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
 
 describe('Test JewishDate navigation', () => {
   it('jewishForwardMonthToMonth', (t: TestContext) => {

@@ -1,8 +1,8 @@
 import { DateTime, Duration } from 'luxon';
 
-import { DurationUtils } from './polyfills/Utils';
-import { ZmanimCalendar } from './ZmanimCalendar';
-import { JewishCalendar } from './hebrewcalendar/JewishCalendar';
+import { DurationUtils } from './polyfills/Utils.ts';
+import { ZmanimCalendar } from './ZmanimCalendar.ts';
+import { JewishCalendar } from './hebrewcalendar/JewishCalendar.ts';
 
 /**
  * <p>This class extends ZmanimCalendar and provides many more <em>zmanim</em> than available in the ZmanimCalendar. The basis

@@ -2,9 +2,9 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { ZmanimCalendar } from '../src/ZmanimCalendar';
-import { lakewood } from './TestLocations';
-import { assertInstant, closeTo } from './helpers';
+import { ZmanimCalendar } from '../src/ZmanimCalendar.ts';
+import { lakewood } from './TestLocations.ts';
+import { assertInstant, closeTo } from './helpers.ts';
 
 const FIXTURE_DATE = DateTime.utc(2017, 10, 17);
 

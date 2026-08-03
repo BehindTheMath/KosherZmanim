@@ -5,9 +5,9 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { GeoLocation } from '../../src/util/GeoLocation';
-import { IllegalArgumentException, UnsupportedError } from '../../src/polyfills/errors';
-import { closeTo } from '../helpers';
+import { GeoLocation } from '../../src/util/GeoLocation.ts';
+import { IllegalArgumentException, UnsupportedError } from '../../src/polyfills/errors.ts';
+import { closeTo } from '../helpers.ts';
 
 const NY = 'America/New_York';
 const JAN_1_2017 = DateTime.fromISO('2017-01-01T00:00:00.000Z', { zone: 'utc' });

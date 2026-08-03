@@ -3,10 +3,10 @@
 import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
-import { MeeusCalculator } from '../../src/util/MeeusCalculator';
-import { IllegalArgumentException } from '../../src/polyfills/errors';
-import { geo } from '../TestLocations';
-import { closeTo } from '../helpers';
+import { MeeusCalculator } from '../../src/util/MeeusCalculator.ts';
+import { IllegalArgumentException } from '../../src/polyfills/errors.ts';
+import { geo } from '../TestLocations.ts';
+import { closeTo } from '../helpers.ts';
 
 const DELTA = 1e-8;
 const ZENITH = 90.0;
