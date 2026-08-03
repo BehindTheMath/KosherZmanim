@@ -1,6 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
-import { describe, it } from 'mocha';
-import { assert } from 'chai';
+import { describe, it, type TestContext } from 'node:test';
 
 import { DateTime } from 'luxon';
 
@@ -9,8 +8,10 @@ import { MathUtils, StringUtils, TimeZone, Utils, padZeros } from '../src/polyfi
 const janDateTime = DateTime.fromMillis(1483228800000, { zone: 'UTC' });
 const julyDateTime = DateTime.fromMillis(1498867200000, { zone: 'UTC' });
 
-describe('Test Utils', function () {
-  it('Tests Utils.getAllMethodNames()', function () {
+describe('Test Utils', () => {
+  it('Tests Utils.getAllMethodNames()', (t: TestContext) => {
+    t.plan(2);
+
     class BaseClass {
       // A data property assigned in the constructor lives on the instance, not the prototype, but is also not a
       // method — it must never be returned.
@@ -73,7 +74,7 @@ describe('Test Utils', function () {
       'subClassProtectedMethod',
       'subClassPublicMethod',
     ];
-    assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass()), expectedMethods);
+    t.assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass()), expectedMethods);
 
     const expectedMethodsWithoutConstructor: Array<string> = [
       'privateMethod',
@@ -83,63 +84,71 @@ describe('Test Utils', function () {
       'subClassProtectedMethod',
       'subClassPublicMethod',
     ];
-    assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass(), true), expectedMethodsWithoutConstructor);
+    t.assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass(), true), expectedMethodsWithoutConstructor);
   });
 });
 
-describe('Test TimeZone', function () {
-  it('Gets the raw offset for Australia/Eucla', function () {
+describe('Test TimeZone', () => {
+  it('Gets the raw offset for Australia/Eucla', (t: TestContext) => {
+    t.plan(1);
     const result = TimeZone.getRawOffset('Australia/Eucla');
     const expected = 8.75 * 60 * 60 * 1000;
-    assert.strictEqual(result, expected);
+    t.assert.strictEqual(result, expected);
   });
 
-  it('Gets the raw offset for Australia/Eucla on 2019/01/01 00:00:00Z', function () {
+  it('Gets the raw offset for Australia/Eucla on 2019/01/01 00:00:00Z', (t: TestContext) => {
+    t.plan(1);
     const result = TimeZone.getOffset('Australia/Eucla', janDateTime.valueOf());
     const expected = 8.75 * 60 * 60 * 1000;
-    assert.strictEqual(result, expected);
+    t.assert.strictEqual(result, expected);
   });
 
-  it('Gets the raw offset for Australia/Eucla on 2019/07/01 00:00:00Z', function () {
+  it('Gets the raw offset for Australia/Eucla on 2019/07/01 00:00:00Z', (t: TestContext) => {
+    t.plan(1);
     const result = TimeZone.getOffset('Australia/Eucla', julyDateTime.valueOf());
     const expected = 8.75 * 60 * 60 * 1000;
-    assert.strictEqual(result, expected);
+    t.assert.strictEqual(result, expected);
   });
 });
 
 // TODO: TimeZone.getDisplayName()
 // TODO: Zman
 
-describe('Test MathUtils', function () {
-  it('MathUtils.degreesToRadians()', function () {
+describe('Test MathUtils', () => {
+  it('MathUtils.degreesToRadians()', (t: TestContext) => {
+    t.plan(1);
     const result = MathUtils.degreesToRadians(90);
-    assert.strictEqual(result, Math.PI / 2);
+    t.assert.strictEqual(result, Math.PI / 2);
   });
 
-  it('MathUtils.radiansToDegrees()', function () {
+  it('MathUtils.radiansToDegrees()', (t: TestContext) => {
+    t.plan(1);
     const result = MathUtils.radiansToDegrees(Math.PI / 2);
-    assert.strictEqual(result, 90);
+    t.assert.strictEqual(result, 90);
   });
 });
 
-describe('Test StringUtils', function () {
-  it('test StringUtils.compareTo()', function () {
-    assert.strictEqual(StringUtils.compareTo('test3.ts', 'test3.ts'), 0);
+describe('Test StringUtils', () => {
+  it('test StringUtils.compareTo()', (t: TestContext) => {
+    t.plan(4);
+    t.assert.strictEqual(StringUtils.compareTo('test3.ts', 'test3.ts'), 0);
 
-    assert.strictEqual(StringUtils.compareTo('test1234', 'test1.ts'), 4);
+    t.assert.strictEqual(StringUtils.compareTo('test1234', 'test1.ts'), 4);
 
-    assert.strictEqual(StringUtils.compareTo('test1.ts', 'test1234'), -4);
+    t.assert.strictEqual(StringUtils.compareTo('test1.ts', 'test1234'), -4);
 
-    assert.strictEqual(StringUtils.compareTo('test12', 'test234'), -1);
+    t.assert.strictEqual(StringUtils.compareTo('test12', 'test234'), -1);
   });
 });
 
-describe('Test `padZeros()`', function () {
-  it('test padding `1.234` to 3 places', function () {
-    assert.strictEqual(padZeros(1.234, 3), '001');
+describe('Test `padZeros()`', () => {
+  it('test padding `1.234` to 3 places', (t: TestContext) => {
+    t.plan(1);
+    t.assert.strictEqual(padZeros(1.234, 3), '001');
   });
 
-  it('test padding `1234.56` to 3 places', function () {
-    assert.strictEqual(padZeros(1234.56, 3), '1234');
+  it('test padding `1234.56` to 3 places', (t: TestContext) => {
+    t.plan(1);
+    t.assert.strictEqual(padZeros(1234.56, 3), '1234');
   });
 });

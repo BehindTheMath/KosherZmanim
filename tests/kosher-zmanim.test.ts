@@ -1,14 +1,14 @@
-import { describe, it } from 'mocha';
-import { assert } from 'chai';
+import { describe, it, type TestContext } from 'node:test';
 
 import { DateTime } from 'luxon';
 
 import * as KosherZmanim from '../src/kosher-zmanim';
 
-import { omit } from './utils';
+import { omit } from './helpers';
 
-describe('Test kosher-zmanim', function () {
-  it('It returns the correct metadata for Basic Zmanim', function () {
+describe('Test kosher-zmanim', () => {
+  it('It returns the correct metadata for Basic Zmanim', (t: TestContext) => {
+    t.plan(3);
     const date = new Date();
     const locationName: string = 'Lakewood';
     const latitude: number = 40.0821;
@@ -36,12 +36,13 @@ describe('Test kosher-zmanim', function () {
       type: 'com.kosherjava.zmanim.ZmanimCalendar',
     };
 
-    assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);
-    assert.oneOf(zmanimJson.metadata.timeZoneName, ['Eastern Daylight Time', 'Eastern Standard Time']);
-    assert.oneOf(zmanimJson.metadata.timeZoneOffset, ['-4.0', '-5.0']);
+    t.assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);
+    t.assert.ok(['Eastern Daylight Time', 'Eastern Standard Time'].includes(zmanimJson.metadata.timeZoneName));
+    t.assert.ok(['-4.0', '-5.0'].includes(zmanimJson.metadata.timeZoneOffset));
   });
 
-  it('It returns the correct metadata for Complex Zmanim', function () {
+  it('It returns the correct metadata for Comprehensive Zmanim', (t: TestContext) => {
+    t.plan(3);
     const date = new Date();
     const latitude: number = 40.0821;
     const longitude: number = -74.2097;
@@ -53,7 +54,7 @@ describe('Test kosher-zmanim', function () {
       latitude,
       longitude,
       elevation: 10,
-      complexZmanim: true,
+      comprehensiveZmanim: true,
     };
     const zmanimJson = KosherZmanim.getZmanimJson(options);
 
@@ -68,8 +69,8 @@ describe('Test kosher-zmanim', function () {
       type: 'com.kosherjava.zmanim.ComprehensiveZmanimCalendar',
     };
 
-    assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);
-    assert.oneOf(zmanimJson.metadata.timeZoneName, ['Eastern Daylight Time', 'Eastern Standard Time']);
-    assert.oneOf(zmanimJson.metadata.timeZoneOffset, ['-4.0', '-5.0']);
+    t.assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);
+    t.assert.ok(['Eastern Daylight Time', 'Eastern Standard Time'].includes(zmanimJson.metadata.timeZoneName));
+    t.assert.ok(['-4.0', '-5.0'].includes(zmanimJson.metadata.timeZoneOffset));
   });
 });

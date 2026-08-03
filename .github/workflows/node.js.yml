@@ -10,7 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [ 20.x, 22.x ]
+        # The test suite runs .ts directly via Node's native type stripping + --experimental-transform-types,
+        # which requires Node 22.7+ (Node 20 lacks the flag).
+        node-version: [ 22.x, 24.x ]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Use Node.js ${{ matrix.node-version }}
@@ -29,4 +31,8 @@ jobs:
       - run: npm ci
 # TODO: removed until all the lint errors are fixed
 #      - run: npm run lint
+      # TZ is set to a non-UTC zone: GitHub runners default to UTC, which hides timezone-dependent bugs
+      # (the tests use UTC-based expected values, so a correct implementation passes under any zone).
       - run: npm test
+        env:
+          TZ: America/New_York
