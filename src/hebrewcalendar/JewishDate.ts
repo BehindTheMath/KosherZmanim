@@ -188,13 +188,13 @@ export class JewishDate {
   private jewishYear!: number;
 
   /** the internal count of <em>molad</em> hours. */
-  private moladHours!: number;
+  private moladHours: number = 0;
 
   /** the internal count of <em>molad</em> minutes. */
-  private moladMinutes!: number;
+  private moladMinutes: number = 0;
 
   /** the internal count of <em>molad chalakim</em>. */
-  private moladChalakim!: number;
+  private moladChalakim: number = 0;
 
   /**
    * Returns the <em>molad</em> hours. Only a JewishDate object populated with {@link #getMolad()},
