@@ -6,9 +6,44 @@ on:
     branches: [ master ]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Use Node.js
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Use Node.js
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      # The test run executes the .ts sources via native type stripping, which discards type
+      # annotations without checking them, so this is the only place types are actually verified.
+      # `tests/` has its own tsconfig and needs a separate pass; without it a broken test
+      # assertion type only surfaces locally.
+      - name: Type-check src
+        run: npx tsc -p ./src/ --noEmit
+      - name: Type-check tests
+        run: npx tsc -p ./tests/ --noEmit
+      - run: npm run build
+
   test:
     runs-on: ubuntu-latest
     strategy:
+      # Don't cancel the other Node version on failure: knowing whether a failure is
+      # version-specific is the point of the matrix.
+      fail-fast: false
       matrix:
         # The test suite runs .ts directly via Node's native type stripping + --experimental-transform-types,
         # which requires Node 22.7+ (Node 20 lacks the flag).
@@ -19,18 +54,8 @@ jobs:
         uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Cache Node.js modules
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          # npm cache files are stored in `~/.npm` on Linux/macOS
-          path: ~/.npm
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.OS }}-node-
-            ${{ runner.OS }}-
+          cache: npm
       - run: npm ci
-# TODO: removed until all the lint errors are fixed
-#      - run: npm run lint
       # TZ is set to a non-UTC zone: GitHub runners default to UTC, which hides timezone-dependent bugs
       # (the tests use UTC-based expected values, so a correct implementation passes under any zone).
       - run: npm test
