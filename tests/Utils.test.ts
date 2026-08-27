@@ -42,7 +42,7 @@ describe('Test Utils', () => {
     }
 
     class SubClass extends BaseClass {
-      // eslint-disable-next-line @typescript-eslint/no-useless-constructor,@typescript-eslint/no-empty-function
+      // eslint-disable-next-line @typescript-eslint/no-useless-constructor
       constructor() {
         super();
       }
@@ -65,7 +65,7 @@ describe('Test Utils', () => {
       }
     }
 
-    const expectedMethods: Array<string> = [
+    const expectedMethods: string[] = [
       'constructor',
       'privateMethod',
       'protectedMethod',
@@ -76,7 +76,7 @@ describe('Test Utils', () => {
     ];
     t.assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass()), expectedMethods);
 
-    const expectedMethodsWithoutConstructor: Array<string> = [
+    const expectedMethodsWithoutConstructor: string[] = [
       'privateMethod',
       'protectedMethod',
       'publicMethod',

@@ -414,7 +414,6 @@ export class ZmanimFormatter {
     return json;
   }
 
-  // @ts-ignore
   private static getOutputKey(astronomicalCalendar: AstronomicalCalendar): string {
     switch (true) {
       case astronomicalCalendar instanceof ComprehensiveZmanimCalendar:
@@ -422,6 +421,7 @@ export class ZmanimFormatter {
       case astronomicalCalendar instanceof ZmanimCalendar:
         return 'BasicZmanim';
       case astronomicalCalendar instanceof AstronomicalCalendar:
+      default:
         return 'AstronomicalTimes';
     }
   }
@@ -483,9 +483,9 @@ export class ZmanimFormatter {
         .forEach(methodObj => {
           const tagName: string = methodObj.methodName.substring(3);
           if (DateTime.isDateTime(methodObj.value)) {
-            dateList.push(new Zman(methodObj.value as DateTime, tagName) as ZmanWithZmanDate);
+            dateList.push(new Zman(methodObj.value, tagName) as ZmanWithZmanDate);
           } else if (Duration.isDuration(methodObj.value)) { // shaah zmanis
-            durationList.push(new Zman(methodObj.value as Duration, tagName) as ZmanWithDuration);
+            durationList.push(new Zman(methodObj.value, tagName) as ZmanWithDuration);
           } else { // will probably never enter this block, but is present to be future-proof
             otherList.push(tagName);
           }

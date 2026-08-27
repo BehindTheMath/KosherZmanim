@@ -465,7 +465,7 @@ export class AstronomicalCalendar {
       return this.getInstantFromTime(noon, AstronomicalCalendar.SolarEvent.NOON);
     }
 
-    const temporalHour: Duration | null = this.getTemporalHour(startOfDay!, endOfDay!);
+    const temporalHour: Duration | null = this.getTemporalHour(startOfDay, endOfDay);
     if (temporalHour === null) return null;
 
     return AstronomicalCalendar.getTimeOffset(startOfDay as DateTime | null, DurationUtils.multiply(temporalHour, 6));

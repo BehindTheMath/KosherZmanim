@@ -77,4 +77,5 @@ export * from './util/ZmanimFormatter.ts';
 export const Luxon = _Luxon;
 
 // Exported explicitly as a convenience.
+// eslint-disable-next-line @typescript-eslint/prefer-destructuring
 export const DateTime = _Luxon.DateTime;

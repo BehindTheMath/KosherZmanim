@@ -483,7 +483,7 @@ export abstract class AstronomicalCalculator {
    *
    * @see #getApparentSolarRadius(LocalDate)
    */
-  private static readonly SOLAR_RADIUS_BY_DAY_OF_YEAR: ReadonlyArray<number> = [
+  private static readonly SOLAR_RADIUS_BY_DAY_OF_YEAR: readonly number[] = [
     0.27108024, 0.27108486, 0.27108790, 0.27108930, 0.27108899, 0.27108695, 0.27108316, 0.27107762, 0.27107033,
     0.27106133, 0.27105062, 0.27103826, 0.27102427, 0.27100873, 0.27099168, 0.27097320, 0.27095337, 0.27093228,
     0.27091002, 0.27088667, 0.27086231, 0.27083701, 0.27081079, 0.27078369, 0.27075569, 0.27072676, 0.27069684,
@@ -560,6 +560,6 @@ export abstract class AstronomicalCalculator {
   public getApparentSolarRadius(localDate: DateTime): number {
     return localDate == null
         ? 16 / 60
-        : (AstronomicalCalculator.SOLAR_RADIUS_BY_DAY_OF_YEAR)[localDate.set({ year: 2050 }).ordinal - 1]!;
+        : (AstronomicalCalculator.SOLAR_RADIUS_BY_DAY_OF_YEAR)[localDate.set({ year: 2050 }).ordinal - 1];
   }
 }

@@ -521,7 +521,7 @@ export class JewishDate {
     }
     const monthLength: number = JewishDate.getDaysInJewishMonth(year, month);
     if (dayOfMonth < 1 || dayOfMonth > monthLength) {
-      const monthName: string = TRANSLITERATED_MONTHS[month]!;
+      const monthName: string = TRANSLITERATED_MONTHS[month];
       throw new IllegalArgumentException(`The Jewish day of month can't be < 1 or > ${monthLength} for the month index ${monthName}, day  ${dayOfMonth} is invalid.`);
     }
     // reject dates prior to 18 Teves, 3761 (1/1/1 AD). This restriction can be relaxed if the date coding is
@@ -809,11 +809,11 @@ export class JewishDate {
     } else if (jewishMonth) {
       this.setJewishDate(jewishYearOrDateTimeOrDateOrMolad as number, jewishMonth, jewishDayOfMonth!);
     } else if (jewishYearOrDateTimeOrDateOrMolad instanceof Date) {
-      this.setGregorianDate(DateTime.fromJSDate(jewishYearOrDateTimeOrDateOrMolad as Date));
+      this.setGregorianDate(DateTime.fromJSDate(jewishYearOrDateTimeOrDateOrMolad));
     } else if (DateTime.isDateTime(jewishYearOrDateTimeOrDateOrMolad)) {
-      this.setGregorianDate(jewishYearOrDateTimeOrDateOrMolad as DateTime);
+      this.setGregorianDate(jewishYearOrDateTimeOrDateOrMolad);
     } else if (typeof jewishYearOrDateTimeOrDateOrMolad === 'number') {
-      const molad = jewishYearOrDateTimeOrDateOrMolad as number;
+      const molad = jewishYearOrDateTimeOrDateOrMolad;
       this.setAbsDate(JewishDate.moladToAbsDate(molad));
       const conjunctionDay: number = Math.trunc(molad / JewishDate.CHALAKIM_PER_DAY);
       let chalakim: number = Math.trunc(molad - conjunctionDay * JewishDate.CHALAKIM_PER_DAY);
@@ -854,22 +854,22 @@ export class JewishDate {
    *
    * @param zonedDateTime the <code>ZonedDateTime</code> to set the calendar to
    */
-/*
+  /*
   public JewishDate(ZonedDateTime zonedDateTime) {
     setGregorianDate(zonedDateTime);
   }
-*/
+  */
 
   /**
    * A constructor that initializes the date to the {@link LocalDate} parameter.
    *
    * @param localDate the <code>LocalDate</code> to set the calendar to
    */
-/*
+  /*
   public JewishDate(LocalDate localDate) {
     setGregorianDate(localDate);
   }
-*/
+  */
 
   /**
    * Sets the date based on a {@link ZonedDateTime} object. Modifies the Jewish date as well.

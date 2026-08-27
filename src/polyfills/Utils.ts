@@ -1,6 +1,7 @@
+/* eslint-disable max-classes-per-file */
 import { DateTime, Duration, Info } from 'luxon';
 
-export namespace Utils {
+export abstract class Utils {
   /**
    * Narrows a reflected key to a method name of `T`. Inspects the descriptor rather than reading `owner[key]`, so
    * accessors are detected without invoking them (their descriptors carry `get`/`set` rather than a `value`).
@@ -8,7 +9,7 @@ export namespace Utils {
    * (unavoidable) boundary where the key is admitted as a `MethodNames<T>`. `T` can't be inferred from the
    * arguments, so callers pass it explicitly.
    */
-  function isMethod<T extends object>(owner: object, key: string): key is MethodNames<T> {
+  private static isMethod<T extends object>(owner: object, key: string): key is MethodNames<T> {
     return typeof Object.getOwnPropertyDescriptor(owner, key)?.value === 'function';
   }
 
@@ -17,7 +18,7 @@ export namespace Utils {
    * method names of `obj`. Non-method properties (data props and accessors) are excluded, matching
    * {@link MethodNames} statically.
    */
-  export function getAllMethodNames<T extends object>(obj: T, excludeContructors: boolean = false): MethodNames<T>[] {
+  static getAllMethodNames<T extends object>(obj: T, excludeContructors: boolean = false): MethodNames<T>[] {
     let _obj: object | null = obj;
     const methods: Set<MethodNames<T>> = new Set();
 
@@ -26,7 +27,7 @@ export namespace Utils {
       for (const key of Reflect.ownKeys(_obj)) {
         if (typeof key === 'symbol') continue;
         if (excludeContructors && key === 'constructor') continue;
-        if (isMethod<T>(_obj, key)) methods.add(key);
+        if (Utils.isMethod<T>(_obj, key)) methods.add(key);
       }
     }
 
@@ -37,12 +38,12 @@ export namespace Utils {
    * Java's {@code Object.clone()} equivalent: shallow-copies all own fields (including subclass state) while
    * preserving the runtime prototype, which the various {@code equals()} methods rely on.
    */
-  export function clonePreservingPrototype<T extends object>(source: T): T {
+  static clonePreservingPrototype<T extends object>(source: T): T {
     return Object.assign(Object.create(Object.getPrototypeOf(source) as object), source) as T;
   }
 }
 
-export namespace TimeZone {
+export abstract class TimeZone {
   /**
    * Returns the amount of time in milliseconds to add to UTC to get
    * standard time in this time zone. Because this value is not
@@ -53,7 +54,7 @@ export namespace TimeZone {
    *
    * @return the amount of raw offset time in milliseconds to add to UTC.
    */
-  export function getRawOffset(timeZoneId: string): number {
+  static getRawOffset(timeZoneId: string): number {
     const janDateTime = DateTime.fromObject({
       month: 1,
       day: 1,
@@ -81,7 +82,7 @@ export namespace TimeZone {
    * @param {DateTime} [date]
    * @param {boolean} [short]
    */
-  export function getDisplayName(timeZoneId: string, date: DateTime = DateTime.local(), short: boolean = false): string {
+  static getDisplayName(timeZoneId: string, date: DateTime = DateTime.local(), short: boolean = false): string {
     return Info.normalizeZone(timeZoneId).offsetName(date.toMillis(), { format: short ? 'short' : 'long' });
   }
 
@@ -92,7 +93,7 @@ export namespace TimeZone {
    * @param {string} timeZoneId
    * @return {number}
    */
-  export function getDSTSavings(timeZoneId: string): number {
+  static getDSTSavings(timeZoneId: string): number {
     return Info.hasDST(timeZoneId) ? 3600000 : 0;
   }
 
@@ -105,7 +106,7 @@ export namespace TimeZone {
    * @param {string} timeZoneId
    * @param {number} millisSinceEpoch
    */
-  export function getOffset(timeZoneId: string, millisSinceEpoch: number): number {
+  static getOffset(timeZoneId: string, millisSinceEpoch: number): number {
     return Info.normalizeZone(timeZoneId).offset(millisSinceEpoch) * 60 * 1000;
   }
 }
@@ -113,42 +114,42 @@ export namespace TimeZone {
 /**
  * java.util.Calendar
  */
-export namespace Calendar {
-  export const JANUARY: number = 0;
-  export const FEBRUARY: number = 1;
-  export const MARCH: number = 2;
-  export const APRIL: number = 3;
-  export const MAY: number = 4;
-  export const JUNE: number = 5;
-  export const JULY: number = 6;
-  export const AUGUST: number = 7;
-  export const SEPTEMBER: number = 8;
-  export const OCTOBER: number = 9;
-  export const NOVEMBER: number = 10;
-  export const DECEMBER: number = 11;
+export const Calendar = Object.freeze({
+  JANUARY: 0,
+  FEBRUARY: 1,
+  MARCH: 2,
+  APRIL: 3,
+  MAY: 4,
+  JUNE: 5,
+  JULY: 6,
+  AUGUST: 7,
+  SEPTEMBER: 8,
+  OCTOBER: 9,
+  NOVEMBER: 10,
+  DECEMBER: 11,
 
-  export const SUNDAY: number = 1;
-  export const MONDAY: number = 2;
-  export const TUESDAY: number = 3;
-  export const WEDNESDAY: number = 4;
-  export const THURSDAY: number = 5;
-  export const FRIDAY: number = 6;
-  export const SATURDAY: number = 7;
+  SUNDAY: 1,
+  MONDAY: 2,
+  TUESDAY: 3,
+  WEDNESDAY: 4,
+  THURSDAY: 5,
+  FRIDAY: 6,
+  SATURDAY: 7,
 
-  export const DATE = 5;
-  export const MONTH = 2;
-  export const YEAR = 1;
-}
+  DATE: 5,
+  MONTH: 2,
+  YEAR: 1,
+});
 
 /**
  * java.lang.Math
  */
-export namespace MathUtils {
+export abstract class MathUtils {
   /**
    * java.lang.Math.toRadians
    * @param degrees
    */
-  export function degreesToRadians(degrees: number): number {
+  static degreesToRadians(degrees: number): number {
     return degrees * Math.PI / 180;
   }
 
@@ -156,7 +157,7 @@ export namespace MathUtils {
    * java.lang.Math.toDegrees
    * @param radians
    */
-  export function radiansToDegrees(radians: number): number {
+  static radiansToDegrees(radians: number): number {
     return radians * 180 / Math.PI;
   }
 }
@@ -164,7 +165,7 @@ export namespace MathUtils {
 /**
  * java.lang.String
  */
-export namespace StringUtils {
+export abstract class StringUtils {
   /**
    * Compares two strings lexicographically.
    * The comparison is based on the Unicode value of each character in
@@ -207,7 +208,7 @@ export namespace StringUtils {
    *          value greater than {@code 0} if this string is
    *          lexicographically greater than the string argument.
    */
-  export function compareTo(string1: string, string2: string): number {
+  static compareTo(string1: string, string2: string): number {
     let k: number = 0;
     while (k < Math.min(string1.length, string2.length)) {
       if (string1.substr(k, 1) !== string2.substr(k, 1)) {
@@ -219,19 +220,19 @@ export namespace StringUtils {
   }
 }
 
-export namespace IntegerUtils {
+export abstract class IntegerUtils {
   /**
    * Compares 2 numbers
    * @param x
    * @param y
    */
-  export function compare(x: number, y: number): 0 | -1 | 1 {
+  static compare(x: number, y: number): 0 | -1 | 1 {
     if (x === y) return 0;
     return x > y ? 1 : -1;
   }
 }
 
-export namespace DoubleUtils {
+export abstract class DoubleUtils {
   /**
    * Formats a number the way Java's {@code Double.toString()} does, so serialized metadata matches KosherJava. In
    * particular a whole number is rendered with a trailing {@code ".0"} (e.g. {@code 10} becomes {@code "10.0"} and
@@ -240,27 +241,27 @@ export namespace DoubleUtils {
    * @param value the number to format.
    * @return the number formatted to match Java's {@code Double.toString()}.
    */
-  export function toString(value: number): string {
+  static toString(value: number): string {
     return Number.isInteger(value) ? `${value}.0` : `${value}`;
   }
 }
 
-export namespace DurationUtils {
+export abstract class DurationUtils {
   /**
    * Compares 2 Durations
    * @param duration1
    * @param duration2
    */
-  export function compare(duration1: Duration, duration2: Duration): 0 | -1 | 1 {
+  static compare(duration1: Duration, duration2: Duration): 0 | -1 | 1 {
     if (duration1.valueOf() === duration2.valueOf()) return 0;
     return duration1 > duration2 ? 1 : -1;
   }
 
-  export function multiply(duration: Duration, multiplier: number): Duration {
+  static multiply(duration: Duration, multiplier: number): Duration {
     return Duration.fromMillis(duration.toMillis() * multiplier);
   }
 
-  export function divide(duration: Duration, divisor: number): Duration {
+  static divide(duration: Duration, divisor: number): Duration {
     return Duration.fromMillis(duration.toMillis() / divisor);
   }
 
@@ -270,12 +271,11 @@ export namespace DurationUtils {
    * seconds ("PT3720S"); normalizing into hours, minutes and seconds first gives Java's form. Luxon is
    * millisecond-precision, so the fractional seconds can be shorter than Java's nanoseconds.
    */
-  export function toString(duration: Duration): string {
+  static toString(duration: Duration): string {
     return duration.shiftTo('hours', 'minutes', 'seconds').toISO();
   }
 }
 
-// export const Long_MIN_VALUE = 0;
 export const Long_MIN_VALUE = NaN;
 export const Double_MIN_VALUE = NaN;
 
@@ -303,4 +303,3 @@ export type ValueOf<T> = T[keyof T];
 export type MethodNames<T> = {
   [K in keyof T]-?: T[K] extends (...args: any[]) => any ? K : never;
 }[keyof T] & string;
-

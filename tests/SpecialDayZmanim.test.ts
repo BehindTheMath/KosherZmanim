@@ -62,18 +62,18 @@ describe('Test SpecialDayZmanim', () => {
 
     // Earliest Kidush Levana: 3 days and 7 days after the molad.
     assertInstant(t, 'tchilas3Days', '2017-10-23T09:52:00.170666666Z',
-      calendarFor(DateTime.utc(2017, 10, 23)).getTchilasZmanKidushLevana3Days());
+        calendarFor(DateTime.utc(2017, 10, 23)).getTchilasZmanKidushLevana3Days());
     assertInstant(t, 'tchilas7Days', '2017-10-27T09:52:00.170666666Z',
-      calendarFor(DateTime.utc(2017, 10, 27)).getTchilasZmanKidushLevana7Days());
+        calendarFor(DateTime.utc(2017, 10, 27)).getTchilasZmanKidushLevana7Days());
   });
 
   it('sofZmanKidushLevana', (t: TestContext) => {
     t.plan(2);
     // Latest Kidush Levana for the month whose molad was in late September 2017 (sayable through 2017-10-05).
     assertInstant(t, 'sof15Days', '2017-10-05T21:07:56.837333333Z',
-      calendarFor(DateTime.utc(2017, 10, 5)).getSofZmanKidushLevana15Days());
+        calendarFor(DateTime.utc(2017, 10, 5)).getSofZmanKidushLevana15Days());
     assertInstant(t, 'sofBetweenMoldos', '2017-10-05T15:29:58.503333333Z',
-      calendarFor(DateTime.utc(2017, 10, 5)).getSofZmanKidushLevanaBetweenMoldos());
+        calendarFor(DateTime.utc(2017, 10, 5)).getSofZmanKidushLevanaBetweenMoldos());
   });
 
   it('kidushLevanaIsNullOutsideItsWindow', (t: TestContext) => {
@@ -100,9 +100,9 @@ describe('Test SpecialDayZmanim', () => {
 
     // Teshuvos Vehanhagos: during polar summer the start of day is chatzos halayla.
     assertInstant(t, 'polarStartOfDayTeshuvos', '2017-06-21T23:25:21.765329979Z',
-      calendar.getPolarStartOfDayTeshuvosVehanhagos());
+        calendar.getPolarStartOfDayTeshuvosVehanhagos());
     assertInstant(t, 'polarPlagTeshuvos', '2017-06-21T20:55:21.765329979Z',
-      calendar.getPolarPlagHaminchaTeshuvosVehanhagos());
+        calendar.getPolarPlagHaminchaTeshuvosVehanhagos());
   });
 
   it('polarZmanimAreNullWhereSunRisesAndSets', (t: TestContext) => {

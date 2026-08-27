@@ -514,7 +514,7 @@ export class GeoLocation {
     if (this === object) return true;
     if (!object || !(object instanceof GeoLocation)) return false;
 
-    const geo: GeoLocation = object as GeoLocation;
+    const geo: GeoLocation = object;
     return this.latitude === geo.latitude
         && this.longitude === geo.longitude
         && this.elevation === geo.elevation

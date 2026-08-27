@@ -383,10 +383,10 @@ export class HebrewDateFormatter {
     'אסרו חג'];
 
   /** The transliterated <em>tekufa</em> names. */
-  private readonly transliteratedTekufaNames: ReadonlyArray<string> = ['Tishrei', 'Teves', 'Nissan', 'Tammuz'];
+  private readonly transliteratedTekufaNames: readonly string[] = ['Tishrei', 'Teves', 'Nissan', 'Tammuz'];
 
   /** The <em>tekufa</em> names. */
-  private readonly tekufaNames: ReadonlyArray<string> = ['תשרי', 'טבת', 'ניסן', 'תמוז'];
+  private readonly tekufaNames: readonly string[] = ['תשרי', 'טבת', 'ניסן', 'תמוז'];
 
   /**
    * Formats the <em>Yom Tov</em> (holiday) in Hebrew or transliterated Latin characters.
@@ -759,6 +759,7 @@ export class HebrewDateFormatter {
     const kviah: number = jewishDate.getCheshvanKislevKviah();
     const roshHashanaDayOfweek: number = jewishDate.getDayOfWeek();
     let returnValue: string = this.formatHebrewNumber(roshHashanaDayOfweek);
+    // eslint-disable-next-line no-nested-ternary -- mirrors the nested ternary in KosherJava's getFormattedKviah()
     returnValue += (kviah === JewishDate.CHASERIM ? 'ח' : kviah === JewishDate.SHELAIMIM ? 'ש' : 'כ');
     jewishDate.setJewishDate(jewishYear, JewishDate.NISSAN, 15); // set to Pesach of the given year
     const pesachDayOfweek: number = jewishDate.getDayOfWeek();

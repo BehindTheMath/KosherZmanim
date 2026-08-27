@@ -32,8 +32,7 @@ describe('Test AstronomicalCalculator', () => {
 
   it('calculatorNames', (t: TestContext) => {
     t.plan(4);
-    t.assert.strictEqual(new NOAACalculator().getCalculatorName(),
-        'US National Oceanic and Atmospheric Administration Algorithm');
+    t.assert.strictEqual(new NOAACalculator().getCalculatorName(), 'US National Oceanic and Atmospheric Administration Algorithm');
     t.assert.strictEqual(new SunTimesCalculator().getCalculatorName(), 'US Naval Almanac Algorithm');
     t.assert.strictEqual(new MeeusCalculator().getCalculatorName(), 'Jean Meeus Higher-Accuracy (VSOP87) Algorithm');
     t.assert.strictEqual(new SPACalculator().getCalculatorName(), 'NREL Solar Position Algorithm');
@@ -81,8 +80,7 @@ describe('Test AstronomicalCalculator', () => {
     t.assert.ok(calculator.getApparentSolarRadius(localDate(2020, 1, 3))
         > calculator.getApparentSolarRadius(localDate(2020, 7, 5)));
     // Feb 29 resolves to Feb 28's value via withYear(2050)
-    closeTo(t, calculator.getApparentSolarRadius(localDate(2020, 2, 29)),
-        calculator.getApparentSolarRadius(localDate(2020, 2, 28)), 0);
+    closeTo(t, calculator.getApparentSolarRadius(localDate(2020, 2, 29)), calculator.getApparentSolarRadius(localDate(2020, 2, 28)), 0);
   });
 
   it('equals', (t: TestContext) => {

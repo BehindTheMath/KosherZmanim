@@ -189,7 +189,6 @@ describe('Test NOAACalculator', () => {
 
   it('getCalculatorName', (t: TestContext) => {
     t.plan(1);
-    t.assert.strictEqual(calculator().getCalculatorName(),
-        'US National Oceanic and Atmospheric Administration Algorithm');
+    t.assert.strictEqual(calculator().getCalculatorName(), 'US National Oceanic and Atmospheric Administration Algorithm');
   });
 });

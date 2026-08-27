@@ -364,7 +364,7 @@ export class SPACalculator extends AstronomicalCalculator {
    *         obliquity, deg), nu (apparent Greenwich sidereal time, deg 0-360), radius (AU), lambda (apparent longitude, deg)}.
    */
   private solarCoords(julianDayUT: number): number[] {
-    const deltaTSeconds: number = this.applyDeltaT ? (this.deltaTOverride !== null ? this.deltaTOverride : SPACalculator.estimateDeltaT(julianDayUT)) : 0;
+    const deltaTSeconds: number = this.applyDeltaT ? (this.deltaTOverride ?? SPACalculator.estimateDeltaT(julianDayUT)) : 0;
     const jde: number = julianDayUT + deltaTSeconds / 86400;
     const jce: number = (jde - SPACalculator.JULIAN_DAY_JAN_1_2000) / SPACalculator.JULIAN_DAYS_PER_CENTURY;
     const jc: number = (julianDayUT - SPACalculator.JULIAN_DAY_JAN_1_2000) / SPACalculator.JULIAN_DAYS_PER_CENTURY;
@@ -390,7 +390,8 @@ export class SPACalculator extends AstronomicalCalculator {
 
     let alpha: number = MathUtils.radiansToDegrees(Math.atan2(
         SPACalculator.sinDegrees(lambda) * SPACalculator.cosDegrees(epsilon) - SPACalculator.tanDegrees(beta) * SPACalculator.sinDegrees(epsilon),
-        SPACalculator.cosDegrees(lambda)));
+        SPACalculator.cosDegrees(lambda),
+    ));
     alpha = (alpha % 360 + 360) % 360;
     const delta: number = SPACalculator.asinDegrees(SPACalculator.sinDegrees(beta) * SPACalculator.cosDegrees(epsilon)
         + SPACalculator.cosDegrees(beta) * SPACalculator.sinDegrees(epsilon) * SPACalculator.sinDegrees(lambda));
@@ -427,7 +428,8 @@ export class SPACalculator extends AstronomicalCalculator {
         SPACalculator.cosDegrees(delta) - x * SPACalculator.sinDegrees(xi) * SPACalculator.cosDegrees(h)));
     const deltaPrime: number = MathUtils.radiansToDegrees(Math.atan2(
         (SPACalculator.sinDegrees(delta) - y * SPACalculator.sinDegrees(xi)) * SPACalculator.cosDegrees(deltaAlpha),
-        SPACalculator.cosDegrees(delta) - x * SPACalculator.sinDegrees(xi) * SPACalculator.cosDegrees(h))); // topocentric declination
+        SPACalculator.cosDegrees(delta) - x * SPACalculator.sinDegrees(xi) * SPACalculator.cosDegrees(h),
+    )); // topocentric declination
     const hPrime: number = h - deltaAlpha; // topocentric local hour angle
 
     const e0: number = SPACalculator.asinDegrees(SPACalculator.sinDegrees(latitude) * SPACalculator.sinDegrees(deltaPrime)
@@ -487,7 +489,7 @@ export class SPACalculator extends AstronomicalCalculator {
     const sc: number[] = this.solarCoords(julianDayUT);
     const alpha: number = sc[0];
     const epsilon: number = sc[2];
-    const deltaTSeconds: number = this.applyDeltaT ? (this.deltaTOverride !== null ? this.deltaTOverride : SPACalculator.estimateDeltaT(julianDayUT)) : 0;
+    const deltaTSeconds: number = this.applyDeltaT ? (this.deltaTOverride ?? SPACalculator.estimateDeltaT(julianDayUT)) : 0;
     const jme: number = ((julianDayUT + deltaTSeconds / 86400) - SPACalculator.JULIAN_DAY_JAN_1_2000) / SPACalculator.JULIAN_DAYS_PER_CENTURY / 10;
     let l0: number = 280.4664567 + jme * (360007.6982779 + jme * (0.03032028
         + jme * (1 / 49931 - jme * (1 / 15300 + jme / 2000000))));

@@ -207,14 +207,12 @@ describe('Test SPACalculator', () => {
 
   it('getSolarElevationNrelReference', (t: TestContext) => {
     t.plan(1);
-    closeTo(t, nrelCalculator().getSolarElevation(nrelInstant(), nrelLocation()), 39.888378, 0.001,
-        'NREL published topocentric elevation');
+    closeTo(t, nrelCalculator().getSolarElevation(nrelInstant(), nrelLocation()), 39.888378, 0.001, 'NREL published topocentric elevation');
   });
 
   it('getSolarAzimuthNrelReference', (t: TestContext) => {
     t.plan(1);
-    closeTo(t, nrelCalculator().getSolarAzimuth(nrelInstant(), nrelLocation()), 194.340241, 0.001,
-        'NREL published topocentric azimuth');
+    closeTo(t, nrelCalculator().getSolarAzimuth(nrelInstant(), nrelLocation()), 194.340241, 0.001, 'NREL published topocentric azimuth');
   });
 
   it('defaultsAndSetters', (t: TestContext) => {

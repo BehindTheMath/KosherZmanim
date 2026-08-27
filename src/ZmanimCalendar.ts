@@ -1356,13 +1356,13 @@ export class ZmanimCalendar extends AstronomicalCalendar {
       return Double_MIN_VALUE;
     }
 
-    const shaahZmanis: number = (seaLevelSunset!.valueOf() - seaLevelSunrise!.valueOf()) / 12;
+    const shaahZmanis: number = (seaLevelSunset.valueOf() - seaLevelSunrise.valueOf()) / 12;
 
     let riseSetToTwilight: number;
     if (sunset) {
-      riseSetToTwilight = twilight!.valueOf() - seaLevelSunset!.valueOf();
+      riseSetToTwilight = twilight.valueOf() - seaLevelSunset.valueOf();
     } else {
-      riseSetToTwilight = seaLevelSunrise!.valueOf() - twilight!.valueOf();
+      riseSetToTwilight = seaLevelSunrise.valueOf() - twilight.valueOf();
     }
 
     return riseSetToTwilight / shaahZmanis;
