@@ -25,7 +25,7 @@ export default defineConfig([
     minify: true,
     sourcemap: true,
     target: 'es2017',
-    // Emit `kosher-zmanim.min.js` instead of tsdown's default `.min.umd.js`.
+    // Emit `kosher-zmanim.iife.min.js` instead of tsdown's default `.min.umd.js`.
     outputOptions: { entryFileNames: '[name].js' },
   },
 ]);

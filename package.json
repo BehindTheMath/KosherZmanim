@@ -35,8 +35,8 @@
     "kosher-zmanim",
     "kosherjava"
   ],
-  "unpkg": "dist/kosher-zmanim.min.js",
-  "jsdelivr": "dist/kosher-zmanim.min.js",
+  "unpkg": "dist/kosher-zmanim.iife.min.js",
+  "jsdelivr": "dist/kosher-zmanim.iife.min.js",
   "files": [
     "dist"
   ],

@@ -40,8 +40,8 @@
         <td><input id="elevation" value="0"/></td>
       </tr>
       <tr>
-        <td><label for="complex">Complex Zmanim</label></td>
-        <td><input type="checkbox" id="complex"/></td>
+        <td><label for="comprehensive">Comprehensive Zmanim</label></td>
+        <td><input type="checkbox" id="comprehensive"/></td>
       </tr>
     </table>
 
@@ -59,7 +59,7 @@
         const latitudeEl = document.querySelector('input#latitude');
         const longitudeEl = document.querySelector('input#longitude');
         const elevationEl = document.querySelector('input#elevation');
-        const complexEl = document.querySelector('input#complex');
+        const comprehensiveEl = document.querySelector('input#comprehensive');
         const calculateButtonEl = document.querySelector('button#calculate');
         const outputEl = document.querySelector('#output');
 
@@ -75,7 +75,7 @@
             latitude: Number.parseFloat(latitudeEl.value),
             longitude: Number.parseFloat(longitudeEl.value),
             elevation: Number.parseFloat(elevationEl.value),
-            complexZmanim: complexEl.checked,
+            comprehensiveZmanim: comprehensiveEl.checked,
           };
 
           // Calculate the zmanim to a JSON object

@@ -14,12 +14,12 @@ npm install kosher-zmanim
 
 **Browser (standalone IIFE bundle):**
 ```html
-<script src="https://unpkg.com/kosher-zmanim/dist/kosher-zmanim.min.js"></script>
+<script src="https://unpkg.com/kosher-zmanim/dist/kosher-zmanim.iife.min.js"></script>
 ```
 
 This is a self-contained IIFE bundle that exposes a global `KosherZmanim` object.
 
-It is highly recommended that you pin the version (e.g. `https://unpkg.com/kosher-zmanim@0.9.0/dist/kosher-zmanim.min.js`),
+It is highly recommended that you pin the version (e.g. `https://unpkg.com/kosher-zmanim@0.10.0/dist/kosher-zmanim.iife.min.js`),
 so updates don't break your app.
 
 # Usage and Documentation
@@ -73,7 +73,6 @@ The `options` object has the following structure and defaults:
     longitude: number,
     elevation?: number = 0,
     comprehensiveZmanim?: boolean = false,
-    complexZmanim?: boolean = false, // deprecated alias for comprehensiveZmanim
 }
 ```
 
@@ -95,8 +94,6 @@ All class methods that return a `DateTime` object will be in UTC.
   (Use `YomiCalculator.getDafYomiBavli(jewishCalendar)` instead).
   * `JewishCalendar.getDafYomiYerushalmi()`
   (Use `YerushalmiYomiCalculator.getDafYomiYerushalmi(jewishCalendar)` instead).
-  * `Time.toString()`
-  (Use `new ZmanimFormatter(TimeZone.getTimeZone("UTC")).format(time)` instead).
   * `ZmanimFormatter.toXML()`
 * Some method signatures are different, due to the differences between Java and JS.
 * The `Zman` class uses public members instead of getters and setters.
