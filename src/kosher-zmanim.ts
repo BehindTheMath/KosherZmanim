@@ -55,7 +55,9 @@ export interface Options {
 export * from './util/GeoLocation.ts';
 export * from './util/Zman.ts';
 export * from './polyfills/Utils.ts';
+export * from './polyfills/errors.ts';
 
+export * from './util/AstronomicalCalculator.ts';
 export * from './util/NOAACalculator.ts';
 export * from './util/SunTimesCalculator.ts';
 export * from './util/MeeusCalculator.ts';

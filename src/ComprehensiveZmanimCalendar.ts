@@ -2970,7 +2970,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   /*
     public getSofZmanKidushLevanaBetweenMoldos(): Date {
-        return this.getSofZmanKidushLevanaBetweenMoldos(this.getAlos72(), this.getTzais72());
+        return this.getSofZmanKidushLevanaBetweenMoldos(null, null);
     }
 */
 
@@ -3031,7 +3031,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   /*
     public getSofZmanKidushLevana15Days(): Date {
-        return this.getSofZmanKidushLevana15Days(this.getAlos72(), this.getTzais72());
+        return this.getSofZmanKidushLevana15Days(null, null);
     }
 */
 
@@ -3049,7 +3049,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   /*
     public getTchilasZmanKidushLevana3Days(): Date {
-        return this.getTchilasZmanKidushLevana3Days(this.getAlos72(), this.getTzais72());
+        return this.getTchilasZmanKidushLevana3Days(null, null);
     }
 */
 
@@ -3175,7 +3175,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   /*
     public getTchilasZmanKidushLevana7Days(): Date {
-        return this.getTchilasZmanKidushLevana7Days(this.getAlos72(), this.getTzais72());
+        return this.getTchilasZmanKidushLevana7Days(null, null);
     }
 */
 

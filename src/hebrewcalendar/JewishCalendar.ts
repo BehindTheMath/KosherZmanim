@@ -580,7 +580,7 @@ export class JewishCalendar extends JewishDate {
 
     // negative year should be impossible, but lets cover all bases
     if (yearType >= 0) {
-      return JewishCalendar.parshahList[yearType][day / 7];
+      return JewishCalendar.parshahList[yearType][Math.trunc(day / 7)];
     }
 
     // keep the compiler happy

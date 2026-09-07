@@ -1,17 +1,8 @@
 .idea/
 node_modules/
-lib-cjs/
-tsserver.cmd
-tsserver
-tsc.cmd
-tsc
-/test/
 KosherJava.jar
-lib-es6/
 work/
 /src/**/*.js
 /src/**/*.js.map
-webpack
-webpack.cmd
 *.tgz
 dist/

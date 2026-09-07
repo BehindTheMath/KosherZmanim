@@ -49,29 +49,29 @@ export class Zman {
   /**
    * The name / label of the <em>zman</em>.
    */
-  label?: string;
+  private label?: string;
 
   /**
    * The {@link Instant} of the <em>zman</em>
    */
-  zman?: DateTime;
+  private zman?: DateTime;
 
   /**
    * The duration if the <em>zman</em> is  a {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various
    * <em>shaah zmanis</em> base times such as {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA()  <em>shaah Zmanis GRA</em>} or
    * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}).
    */
-  duration?: Duration;
+  private duration?: Duration;
 
   /**
    * A longer description or explanation of a <em>zman</em>.
    */
-  description?: string;
+  private description?: string;
 
   /**
    * The location information of the <em>zman</em>.
    */
-  geoLocation?: GeoLocation;
+  private geoLocation?: GeoLocation;
 
   /**
    * The constructor setting a {@link Instant} based <em>zman</em> and a label. In most cases you will likely want to call
@@ -146,7 +146,7 @@ export class Zman {
   /**
    * The constructor setting a duration based <em>zman</em> such as
    * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times such as
-   * {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGra() <em>shaah zmanis GRA</em>} or
+   * {@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA() <em>shaah zmanis GRA</em>} or
    * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah Zmanis 16.1&deg;</em>}) and label.
    * @param duration a duration based <em>zman</em> such as ({@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour()}
    * @param label the label of the  <em>zman</em> such as "<em>Shaah Zmanis GRA</em>".
@@ -289,10 +289,10 @@ export class Zman {
 
   /**
    * A {@link Comparator} that will compare and sort duration based <em>zmanim</em>  such as
-   * {@link AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times
-   * such as <em>{@link ZmanimCalendar#getShaahZmanisGra() shaah zmanis GRA}</em> or
-   * {@link ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}). Returns a negative
-   * integer, zero, or a positive integer as the first argument is less than, equal to, or greater than the second.
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour} (or the various <em>shaah zmanis</em> times
+   * such as <em>{@link com.kosherjava.zmanim.ZmanimCalendar#getShaahZmanisGRA() shaah zmanis GRA}</em> or
+   * {@link com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getShaahZmanis16Point1Degrees() <em>shaah zmanis 16.1&deg;</em>}).
+   * Returns a negative integer, zero, or a positive integer as the first argument is less than, equal to, or greater than the second.
    * Please note that this class will sort cases where {@code Zman} is a null.
    */
   static compareDurationOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
@@ -349,5 +349,16 @@ export class Zman {
   }
 }
 
-export type ZmanWithZmanDate = Zman & { zman: DateTime };
-export type ZmanWithDuration = Zman & { duration: Duration };
+/*
+ * These narrow a `Zman` to one whose optional member is known to be set, so callers don't have to assert on
+ * every read. Two details of the intersection matter, and both are easy to undo by accident:
+ *
+ * 1. They intersect on the *accessor*, not the backing field. `zman` and `duration` are private, and
+ *    TypeScript collapses an intersection to `never` when a private property appears in more than one
+ *    constituent — `Zman & { zman: DateTime }` is `never`.
+ * 2. The narrowing constituent comes *first*. Intersecting two methods of the same name produces an overload
+ *    set rather than an intersected return type, and a call resolves against the first matching signature.
+ *    With `Zman` first, `getZman()` resolves to Zman's own `DateTime | undefined` and the narrowing is inert.
+ */
+export type ZmanWithZmanDate = { getZman(): DateTime } & Zman;
+export type ZmanWithDuration = { getDuration(): Duration } & Zman;

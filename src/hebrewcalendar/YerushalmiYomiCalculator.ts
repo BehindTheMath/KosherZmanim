@@ -124,12 +124,10 @@ export class YerushalmiYomiCalculator {
     // Loop over each Jewish year in range
     for (let year: number = startYear; year <= endYear; year++) {
       // Create Yom Kippur and Tisha B’Av for that Jewish year
-      const yomKippur: JewishCalendar = new JewishCalendar(year, JewishCalendar.TISHREI, 10); // month/day are constants
+      const yomKippur: JewishCalendar = new JewishCalendar(year, JewishCalendar.TISHREI, 10);
       const tishaBeav: JewishCalendar = new JewishCalendar(year, JewishCalendar.AV, 9);
       // Check if Tisha B'Av is a Nidche.
       if (tishaBeav.getDayOfWeek() === 7) tishaBeav.plusDays(1);
-      yomKippur.setJewishYear(year);
-      tishaBeav.setJewishYear(year);
 
       const ykDate: DateTime = yomKippur.getLocalDate();
       const tbDate: DateTime = tishaBeav.getLocalDate();

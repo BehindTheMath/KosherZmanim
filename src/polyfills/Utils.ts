@@ -276,7 +276,6 @@ export abstract class DurationUtils {
   }
 }
 
-export const Long_MIN_VALUE = NaN;
 export const Double_MIN_VALUE = NaN;
 
 /**

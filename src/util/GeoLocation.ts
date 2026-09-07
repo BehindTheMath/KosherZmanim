@@ -35,9 +35,9 @@ export class GeoLocation {
   private locationName: string | null = null;
 
   /**
-   * The location's time zone.
+   * The location's zoneId
    * @see #getZoneId()
-   * @see #setTimeZone(TimeZone)
+   * @see #setZoneId(ZoneId)
    */
   private zoneId!: string;
 

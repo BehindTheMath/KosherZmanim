@@ -582,7 +582,7 @@ export class AstronomicalCalendar {
    * @see AstronomicalCalculator#getSolarElevation(Instant, GeoLocation)
    * @see #getSunsetSolarDipFromOffset(double)
    */
-  public getSunriseSolarDipFromOffset(minutes: number): number | null {
+  public getSunriseSolarDipFromOffset(minutes: number): number {
     if (minutes === 0) return 0;
     if (Number.isNaN(minutes)) return NaN;
 
@@ -627,7 +627,7 @@ export class AstronomicalCalendar {
    * @see AstronomicalCalculator#getSolarElevation(Instant, GeoLocation)
    * @see #getSunriseSolarDipFromOffset(double)
    */
-  public getSunsetSolarDipFromOffset(minutes: number): number | null {
+  public getSunsetSolarDipFromOffset(minutes: number): number {
     if (minutes === 0) return 0;
     if (Number.isNaN(minutes)) return NaN;
 
