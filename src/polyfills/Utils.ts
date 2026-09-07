@@ -45,38 +45,6 @@ export abstract class Utils {
 
 export abstract class TimeZone {
   /**
-   * Returns the amount of time in milliseconds to add to UTC to get
-   * standard time in this time zone. Because this value is not
-   * affected by daylight saving time, it is called <I>raw
-   * offset</I>.
-   *
-   * Since JS doesn't have a native function for this, use the lesser offset of January and July.
-   *
-   * @return the amount of raw offset time in milliseconds to add to UTC.
-   */
-  static getRawOffset(timeZoneId: string): number {
-    const janDateTime = DateTime.fromObject({
-      month: 1,
-      day: 1,
-      zone: timeZoneId,
-    });
-    const julyDateTime = janDateTime.set({ month: 7 });
-
-    let rawOffsetMinutes;
-    if (janDateTime.offset === julyDateTime.offset) {
-      rawOffsetMinutes = janDateTime.offset;
-    } else {
-      const max = Math.max(janDateTime.offset, julyDateTime.offset);
-
-      rawOffsetMinutes = max < 0
-          ? 0 - max
-          : 0 - Math.min(janDateTime.offset, julyDateTime.offset);
-    }
-
-    return rawOffsetMinutes * 60 * 1000;
-  }
-
-  /**
    * Returns a name in the specified style of this TimeZone suitable for presentation to the user in the default locale.
    * @param {string} timeZoneId
    * @param {DateTime} [date]
@@ -85,49 +53,12 @@ export abstract class TimeZone {
   static getDisplayName(timeZoneId: string, date: DateTime = DateTime.local(), short: boolean = false): string {
     return Info.normalizeZone(timeZoneId).offsetName(date.toMillis(), { format: short ? 'short' : 'long' });
   }
-
-  /**
-   * Returns the amount of time to be added to local standard time to get local wall clock time.
-   * The default implementation returns 3600000 milliseconds (i.e., one hour) if a call to useDaylightTime() returns true.
-   * Otherwise, 0 (zero) is returned.
-   * @param {string} timeZoneId
-   * @return {number}
-   */
-  static getDSTSavings(timeZoneId: string): number {
-    return Info.hasDST(timeZoneId) ? 3600000 : 0;
-  }
-
-  /**
-   * Returns the offset of this time zone from UTC at the specified date. If Daylight Saving Time is in effect at the
-   * specified date, the offset value is adjusted with the amount of daylight saving.
-   *
-   * This method returns a historically correct offset value if an underlying TimeZone implementation subclass
-   * supports historical Daylight Saving Time schedule and GMT offset changes.
-   * @param {string} timeZoneId
-   * @param {number} millisSinceEpoch
-   */
-  static getOffset(timeZoneId: string, millisSinceEpoch: number): number {
-    return Info.normalizeZone(timeZoneId).offset(millisSinceEpoch) * 60 * 1000;
-  }
 }
 
 /**
- * java.util.Calendar
+ * java.util.Calendar — the day-of-week constants.
  */
 export const Calendar = Object.freeze({
-  JANUARY: 0,
-  FEBRUARY: 1,
-  MARCH: 2,
-  APRIL: 3,
-  MAY: 4,
-  JUNE: 5,
-  JULY: 6,
-  AUGUST: 7,
-  SEPTEMBER: 8,
-  OCTOBER: 9,
-  NOVEMBER: 10,
-  DECEMBER: 11,
-
   SUNDAY: 1,
   MONDAY: 2,
   TUESDAY: 3,
@@ -135,10 +66,6 @@ export const Calendar = Object.freeze({
   THURSDAY: 5,
   FRIDAY: 6,
   SATURDAY: 7,
-
-  DATE: 5,
-  MONTH: 2,
-  YEAR: 1,
 });
 
 /**

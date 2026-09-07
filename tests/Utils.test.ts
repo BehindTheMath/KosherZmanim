@@ -1,12 +1,7 @@
 // eslint-disable-next-line max-classes-per-file
 import { describe, it, type TestContext } from 'node:test';
 
-import { DateTime } from 'luxon';
-
-import { MathUtils, StringUtils, TimeZone, Utils, padZeros } from '../src/polyfills/Utils.ts';
-
-const janDateTime = DateTime.fromMillis(1483228800000, { zone: 'UTC' });
-const julyDateTime = DateTime.fromMillis(1498867200000, { zone: 'UTC' });
+import { MathUtils, StringUtils, Utils, padZeros } from '../src/polyfills/Utils.ts';
 
 describe('Test Utils', () => {
   it('Tests Utils.getAllMethodNames()', (t: TestContext) => {
@@ -85,29 +80,6 @@ describe('Test Utils', () => {
       'subClassPublicMethod',
     ];
     t.assert.deepStrictEqual(Utils.getAllMethodNames(new SubClass(), true), expectedMethodsWithoutConstructor);
-  });
-});
-
-describe('Test TimeZone', () => {
-  it('Gets the raw offset for Australia/Eucla', (t: TestContext) => {
-    t.plan(1);
-    const result = TimeZone.getRawOffset('Australia/Eucla');
-    const expected = 8.75 * 60 * 60 * 1000;
-    t.assert.strictEqual(result, expected);
-  });
-
-  it('Gets the raw offset for Australia/Eucla on 2019/01/01 00:00:00Z', (t: TestContext) => {
-    t.plan(1);
-    const result = TimeZone.getOffset('Australia/Eucla', janDateTime.valueOf());
-    const expected = 8.75 * 60 * 60 * 1000;
-    t.assert.strictEqual(result, expected);
-  });
-
-  it('Gets the raw offset for Australia/Eucla on 2019/07/01 00:00:00Z', (t: TestContext) => {
-    t.plan(1);
-    const result = TimeZone.getOffset('Australia/Eucla', julyDateTime.valueOf());
-    const expected = 8.75 * 60 * 60 * 1000;
-    t.assert.strictEqual(result, expected);
   });
 });
 
