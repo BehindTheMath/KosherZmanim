@@ -496,14 +496,14 @@ export class ZmanimFormatter {
     dateList.sort(Zman.compareDateOrder);
     dateList.forEach((zman: ZmanWithZmanDate) => {
       // Java's "XXX" pattern renders a zero offset as "Z", which formatXSDateTime() reproduces.
-      timesData[zman.label as string] = formatter.formatXSDateTime(zman.zman);
+      timesData[zman.getLabel() as string] = formatter.formatXSDateTime(zman.getZman());
     });
 
     // Filter for values in milliseconds, and not values in minutes
-    durationList = durationList.filter((zman: ZmanWithDuration) => zman.duration.valueOf() > 1000)
+    durationList = durationList.filter((zman: ZmanWithDuration) => (zman.getDuration()).valueOf() > 1000)
         .sort(Zman.compareDurationOrder);
     durationList.forEach((zman: ZmanWithDuration) => {
-      timesData[zman.label as string] = formatter.format(zman.duration);
+      timesData[zman.getLabel() as string] = formatter.format(zman.getDuration());
     });
 
     otherList.forEach((tagName: string) => {

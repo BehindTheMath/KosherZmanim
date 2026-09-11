@@ -634,11 +634,11 @@ export class AstronomicalCalendar {
     const seaLevelSunset: DateTime | null = this.getSeaLevelSunset();
     if (seaLevelSunset === null) return NaN;
 
-    const offsetDuration: Duration = Duration.fromMillis(Math.trunc(-minutes * AstronomicalCalendar.MINUTE_MILLIS));
+    const offsetDuration: Duration = Duration.fromMillis(Math.trunc(minutes * AstronomicalCalendar.MINUTE_MILLIS));
     const offsetByTime: DateTime = AstronomicalCalendar.getTimeOffset(seaLevelSunset, offsetDuration);
     const offsetByTimeMilli: number = offsetByTime.toMillis();
     let degrees: Big = new Big(0);
-    const incrementor: Big = new Big('0.001');
+    const incrementor: Big = new Big('0.0001');
     let offsetByDegrees: DateTime | null;
 
     do {
@@ -651,8 +651,8 @@ export class AstronomicalCalendar {
       offsetByDegrees = this.getSunsetOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + degrees.toNumber());
 
       if (offsetByDegrees == null || degrees.abs().toNumber() > 30) return NaN;
-    } while ((minutes > 0 && offsetByDegrees.toMillis() > offsetByTimeMilli)
-    || (minutes < 0 && offsetByDegrees.toMillis() < offsetByTimeMilli));
+    } while ((minutes > 0 && offsetByDegrees.toMillis() < offsetByTimeMilli)
+    || (minutes < 0 && offsetByDegrees.toMillis() > offsetByTimeMilli));
 
     return degrees.toNumber();
   }
@@ -808,6 +808,9 @@ export class AstronomicalCalendar {
   /**
    * returns the {@code LocalDate} object encapsulated in this class.
    *
+   * <em>Note:</em> the date is normalized by {@link #setLocalDate(DateTime)} to UTC midnight, so only the year,
+   * month and day are meaningful; the zone and time-of-day of the {@code DateTime} that was set are not retained.
+   *
    * @return Returns the {@code LocalDate}.
    */
   public getLocalDate(): DateTime {
@@ -816,10 +819,16 @@ export class AstronomicalCalendar {
 
   /**
    * Sets the {@code LocalDate}  object for use in this class.
+   *
+   * <em>Note:</em> Luxon has no zoneless <code>LocalDate</code> equivalent, so only the year, month and day of the
+   * {@link DateTime} passed in are kept; they are stored as UTC midnight, the same convention {@link
+   * JewishDate#getLocalDate()} uses. The date is read as it reads in its own zone, so a {@code DateTime} in the
+   * location's zone and one in UTC both keep the calendar day they display.
+   *
    * @param localDate The {@code LocalDate} to set.
    */
   public setLocalDate(date: DateTime): void {
-    this.localDate = date;
+    this.localDate = DateTime.utc(date.year, date.month, date.day);
   }
 
   /**

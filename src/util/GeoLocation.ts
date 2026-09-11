@@ -286,7 +286,7 @@ export class GeoLocation {
   public getLocalMeanTimeOffset(dateTime: DateTime): number {
     const zonedDateTime: DateTime = dateTime.setZone(this.zoneId);
     const timezoneOffsetMillis = zonedDateTime.offset * 60 * 1000;
-    return this.getLongitude() * 4 * GeoLocation.MINUTE_MILLIS - timezoneOffsetMillis;
+    return Math.trunc(this.getLongitude() * 4 * GeoLocation.MINUTE_MILLIS - timezoneOffsetMillis);
   }
 
   /**
@@ -465,7 +465,7 @@ export class GeoLocation {
    * @return the distance in Meters
    */
   public getRhumbLineDistance(location: GeoLocation): number {
-    const earthRadius: number = 6378137; // earth's mean radius in km
+    const earthRadius: number = 6378137; // Earth's radius in meters (WGS-84)
     const dLat: number = MathUtils.degreesToRadians(location.getLatitude()) - MathUtils.degreesToRadians(this.getLatitude());
     let dLon: number = Math.abs(MathUtils.degreesToRadians(location.getLongitude()) - MathUtils.degreesToRadians(this.getLongitude()));
     const dPhi: number = Math.log(Math.tan(MathUtils.degreesToRadians(location.getLatitude()) / 2 + Math.PI / 4)
