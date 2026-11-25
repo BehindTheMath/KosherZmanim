@@ -1224,10 +1224,11 @@ export class ZmanimCalendar extends AstronomicalCalendar {
     jewishCalendar.setInIsrael(inIsrael);
 
     // erev shabbos, YT or YT sheni and after shkiah
-    const sunset = this.getSunsetBasedOnElevationSetting();
-    if (!sunset) throw new NullPointerException();
-    if (jewishCalendar.hasCandleLighting() && currentTime >= sunset) {
-      return true;
+    if (jewishCalendar.hasCandleLighting()) {
+      const sunset: DateTime | null = this.getSunsetBasedOnElevationSetting();
+      // TODO: KosherJava's `compareTo()` throws a `NullPointerException` here implicitly.
+      if (sunset === null) throw new NullPointerException();
+      if (currentTime >= sunset) return true;
     }
 
     // is shabbos or YT and it is before tzais
