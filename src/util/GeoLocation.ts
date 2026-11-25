@@ -130,18 +130,24 @@ export class GeoLocation {
    * @param elevation the elevation above sea level in Meters.
    * @param zoneId the {@code ZoneId} for the location.
    */
-  constructor(name: string | null, latitude: number, longitude: number, elevation: number, zoneId?: string);
+  constructor(name: string | null, latitude: number, longitude: number, elevation: number, zoneId: string);
   constructor(name: string | null, latitude: number, longitude: number, zoneId: string);
   constructor();
   constructor(name: string | null = 'Greenwich, England', latitude: number = 51.4772,
               longitude: number = 0, elevationOrZoneId?: number | string, zoneId?: string) {
     let elevation: number = 0;
     let _zoneId: string = 'GMT';
-    if (zoneId) {
-      elevation = elevationOrZoneId as number;
+    if (typeof elevationOrZoneId === 'number') {
+      // (name, latitude, longitude, elevation, zoneId).
+      // KosherJava has no overload that takes an elevation without a zone, so don't silently treat the elevation as a zone ID.
+      if (zoneId === undefined) {
+        throw new IllegalArgumentException('A zoneId is required when an elevation is passed');
+      }
+      elevation = elevationOrZoneId;
       _zoneId = zoneId;
     } else if (elevationOrZoneId !== undefined) {
-      _zoneId = elevationOrZoneId as string;
+      // (name, latitude, longitude, zoneId)
+      _zoneId = elevationOrZoneId;
     } // else: no zone supplied (default constructor) — keep the GMT default
 
     this.setLocationName(name);
