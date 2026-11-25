@@ -78,7 +78,7 @@ export abstract class AstronomicalCalculator {
    * Default constructor using the default {@link #refraction refraction}, {@link #solarRadius solar radius} and
    * {@link #earthRadius earth radius}.
    */
-  public AstronomicalCalculator() {
+  public constructor() { // eslint-disable-line @typescript-eslint/no-useless-constructor
     // keep the defaults for now.
   }
 
