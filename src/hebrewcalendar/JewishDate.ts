@@ -804,9 +804,9 @@ export class JewishDate {
   constructor(date: DateTime);
   constructor();
   constructor(jewishYearOrDateTimeOrDateOrMolad?: number | Date | DateTime, jewishMonth?: number, jewishDayOfMonth?: number) {
-    if (!jewishYearOrDateTimeOrDateOrMolad) {
+    if (jewishYearOrDateTimeOrDateOrMolad === undefined) {
       this.resetDate();
-    } else if (jewishMonth) {
+    } else if (jewishMonth !== undefined) {
       this.setJewishDate(jewishYearOrDateTimeOrDateOrMolad as number, jewishMonth, jewishDayOfMonth!);
     } else if (jewishYearOrDateTimeOrDateOrMolad instanceof Date) {
       this.setGregorianDate(DateTime.fromJSDate(jewishYearOrDateTimeOrDateOrMolad));
