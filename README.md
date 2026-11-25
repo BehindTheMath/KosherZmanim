@@ -36,8 +36,8 @@ import { ComprehensiveZmanimCalendar, getZmanimJson } from "kosher-zmanim";
 ```
 
 The package entry (`dist/kosher-zmanim.js`) is unbundled ESM — the source module tree is preserved so
-your bundler can tree-shake at file granularity. Luxon and big.js are peer runtime dependencies that
-your bundler resolves from `node_modules`.
+your bundler can tree-shake at file granularity. Luxon and big.js are runtime dependencies that your
+bundler resolves from `node_modules`.
 
 **Browser (standalone IIFE bundle):**
 
@@ -52,6 +52,13 @@ const zmanimCalendar = new KosherZmanim.ZmanimCalendar();
 ```
 
 See the [KosherJava API documentation](https://kosherjava.com/zmanim/docs/api/index.html?overview-summary.html) for more details.
+
+> **Note about the JSDocs**
+> The JSDoc comments are copied verbatim from KosherJava's JavaDocs, so that the two stay easy to diff as
+> KosherJava changes. They therefore describe the *Java* API, and may not match KosherZmanim usage: they refer
+> to Java types (`Instant`, `LocalDate`, `Duration`, `java.util.*`) where this library returns Luxon
+> `DateTime`/`Duration`, their code samples are Java, and they occasionally name a member that KosherZmanim
+> does not have (see the list below). Where a JSDoc and this README disagree, the README is authoritative.
 
 #### Simple usage
 Alternatively, there is a `getZmanimJson()` utility method.
@@ -82,8 +89,7 @@ Javascript's `Date` object does not support setting timezones other than the sys
 All class methods that return a `DateTime` object will be in UTC.
 
 # Breaking changes from KosherJava
-* `AstronomicalCalendar.getTemporalHour()` returns `null` instead of `Long.MIN_VALUE` if the calculations cannot be completed.
-* JS/TS does not have a parallel to Java's `Long.MIN_VALUE`, so `Long_MIN_VALUE` is set to `NaN`.
+* JS/TS does not have a parallel to Java's `Double.MIN_VALUE`, so `Double_MIN_VALUE` is set to `NaN`.
 * The following methods are not supported:
   * `AstronomicalCalendar.toString()`
   * `AstronomicalCalendar.toJSON()`
@@ -95,5 +101,18 @@ All class methods that return a `DateTime` object will be in UTC.
   * `JewishCalendar.getDafYomiYerushalmi()`
   (Use `YerushalmiYomiCalculator.getDafYomiYerushalmi(jewishCalendar)` instead).
   * `ZmanimFormatter.toXML()`
+  * `Zman.toXML()`
+  * `GeoLocation.toXML()`
+  * `hashCode()` on every class that overrides it in Java (`AstronomicalCalendar`, `ZmanimCalendar`,
+  `ComprehensiveZmanimCalendar`, `AstronomicalCalculator`, `SPACalculator`, `MeeusCalculator`, `GeoLocation`, `JewishDate`
+  and `JewishCalendar`). JS has no hashing contract for `equals()` to uphold. `equals()` itself is ported.
+* The following members are named differently:
+  * `Zman`'s `DATE_ORDER`, `NAME_ORDER` and `DURATION_ORDER` `Comparator` constants are the static methods
+  `Zman.compareDateOrder()`, `Zman.compareNameOrder()` and `Zman.compareDurationOrder()`. Pass them straight
+  to `Array.prototype.sort()`, e.g. `zmanim.sort(Zman.compareDateOrder)`.
+  * `ZmanimFormatter.formatInstant()` is `formatDateTime()`, and takes a Luxon `DateTime`.
+* Times are millisecond precision, not nanosecond. KosherJava moved to `java.time.Instant` and `Duration`,
+which carry nanoseconds; Luxon's `DateTime` and `Duration` carry milliseconds, and this library rounds at
+each intermediate step. Deeply derived zmanim can differ from KosherJava by 1-2ms.
+`AstronomicalCalendar`'s `HOUR_NANOS`/`MINUTE_NANOS` constants are correspondingly `HOUR_MILLIS`/`MINUTE_MILLIS`.
 * Some method signatures are different, due to the differences between Java and JS.
-* The `Zman` class uses public members instead of getters and setters.
