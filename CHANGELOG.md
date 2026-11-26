@@ -43,8 +43,11 @@ This release brings KosherZmanim up to date with newer KosherJava commits (the v
 * `ComplexZmanimCalendar` has been renamed to `ComprehensiveZmanimCalendar`.
 * The `Parsha` spelling has gone back to `Parshah` everywhere, matching KosherJava again and reversing the v0.5.0
   rename.  
-  This covers the exported enum and the `JewishCalendar` and `HebrewDateFormatter` methods listed under *Renamed
-  methods* below.
+  This covers the exported `Parshah` constant and the `JewishCalendar` and `HebrewDateFormatter` methods listed under
+  *Renamed methods* below.
+* `Parshah` is no longer a TypeScript `enum`. It is now a frozen object with the same members, numeric values and
+  value-to-name reverse mapping (`Parshah[1] === 'BERESHIS'`), plus a `Parshah` type for the values, so existing code
+  keeps working.
 * `JewishCalendar.parshalist` was renamed to `JewishCalendar.parshahList`.
 * `Zman`'s members are now private, with Java's getters and setters: `getZman()` / `setZman()`, `getLabel()` /
   `setLabel()`, `getDuration()` / `setDuration()`, `getDescription()` / `setDescription()` and `getGeoLocation()` /

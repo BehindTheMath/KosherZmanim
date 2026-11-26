@@ -9,6 +9,7 @@
     "allowSyntheticDefaultImports": true,
     "allowImportingTsExtensions": true,
     "strict": true,
-    "noImplicitOverride": true
+    "noImplicitOverride": true,
+    "erasableSyntaxOnly": true
   }
 }

@@ -2,10 +2,105 @@ import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
 import { Daf } from './Daf.ts';
 import { JewishDate } from './JewishDate.ts';
-import { Calendar } from '../polyfills/Utils.ts'; // We still use the old Calendar.WEEKDAY constants
+import { Calendar, type ValueOf } from '../polyfills/Utils.ts'; // We still use the old Calendar.WEEKDAY constants
 import { UnsupportedError } from '../polyfills/errors.ts';
 
 const { MONDAY, TUESDAY, THURSDAY, FRIDAY, SATURDAY } = Calendar;
+
+/** The {@link Parshah} members, without the reverse mapping. */
+const parshiyos = {
+  /** NONE - A week without any <em>parshah</em> such as <em>Shabbos Chol Hamoed</em> */
+  NONE: 0,
+  BERESHIS: 1,
+  NOACH: 2,
+  LECH_LECHA: 3,
+  VAYERA: 4,
+  CHAYEI_SARA: 5,
+  TOLDOS: 6,
+  VAYETZEI: 7,
+  VAYISHLACH: 8,
+  VAYESHEV: 9,
+  MIKETZ: 10,
+  VAYIGASH: 11,
+  VAYECHI: 12,
+  SHEMOS: 13,
+  VAERA: 14,
+  BO: 15,
+  BESHALACH: 16,
+  YISRO: 17,
+  MISHPATIM: 18,
+  TERUMAH: 19,
+  TETZAVEH: 20,
+  KI_SISA: 21,
+  VAYAKHEL: 22,
+  PEKUDEI: 23,
+  VAYIKRA: 24,
+  TZAV: 25,
+  SHMINI: 26,
+  TAZRIA: 27,
+  METZORA: 28,
+  ACHREI_MOS: 29,
+  KEDOSHIM: 30,
+  EMOR: 31,
+  BEHAR: 32,
+  BECHUKOSAI: 33,
+  BAMIDBAR: 34,
+  NASSO: 35,
+  BEHAALOSCHA: 36,
+  SHLACH: 37,
+  KORACH: 38,
+  CHUKAS: 39,
+  BALAK: 40,
+  PINCHAS: 41,
+  MATOS: 42,
+  MASEI: 43,
+  DEVARIM: 44,
+  VAESCHANAN: 45,
+  EIKEV: 46,
+  REEH: 47,
+  SHOFTIM: 48,
+  KI_SEITZEI: 49,
+  KI_SAVO: 50,
+  NITZAVIM: 51,
+  VAYEILECH: 52,
+  HAAZINU: 53,
+  VZOS_HABERACHA: 54,
+  /** The double parshah of Vayakhel &amp; Pekudei */
+  VAYAKHEL_PEKUDEI: 55,
+  /** The double <em>parshah</em> of Tazria &amp; Metzora */
+  TAZRIA_METZORA: 56,
+  /** The double <em>parshah</em> of Achrei Mos &amp; Kedoshim */
+  ACHREI_MOS_KEDOSHIM: 57,
+  /** The double <em>parshah</em> of Behar &amp; Bechukosai */
+  BEHAR_BECHUKOSAI: 58,
+  /** The double <em>parshah</em> of Chukas &amp; Balak */
+  CHUKAS_BALAK: 59,
+  /** The double <em>parshah</em> of Matos &amp; Masei */
+  MATOS_MASEI: 60,
+  /** The double <em>parshah</em> of Nitzavim &amp; Vayelech */
+  NITZAVIM_VAYEILECH: 61,
+  /** The special <em>parshah</em> of Shekalim */
+  SHKALIM: 62,
+  /** The special <em>parshah</em> of Zachor */
+  ZACHOR: 63,
+  /** The special <em>parshah</em> of Para */
+  PARA: 64,
+  /** The special <em>parshah</em> of Hachodesh */
+  HACHODESH: 65,
+  /** <em>Shabbos</em> Shuva */
+  SHUVA: 66,
+  /** <em>Shabbos</em> Shira */
+  SHIRA: 67,
+  /** <em>Shabbos</em> Hagadol */
+  HAGADOL: 68,
+  /** <em>Shabbos</em> Chazon */
+  CHAZON: 69,
+  /** <em>Shabbos</em> Nachamu */
+  NACHAMU: 70,
+} as const;
+
+/** One of the {@link Parshah} values. */
+export type Parshah = ValueOf<typeof parshiyos>;
 
 /**
  * List of <em>parshiyos</em> or special <em>Shabasos</em>. {@link #NONE} indicates a week without a <em>parshah</em>, while the enum for
@@ -15,50 +110,12 @@ const { MONDAY, TUESDAY, THURSDAY, FRIDAY, SATURDAY } = Calendar;
  * @see #getSpecialShabbos()
  * @see #getParshah()
  */
-export enum Parshah {
-  /** NONE - A week without any <em>parshah</em> such as <em>Shabbos Chol Hamoed</em> */
-  NONE,
-  BERESHIS, NOACH, LECH_LECHA, VAYERA, CHAYEI_SARA, TOLDOS, VAYETZEI,
-  VAYISHLACH, VAYESHEV, MIKETZ, VAYIGASH, VAYECHI, SHEMOS, VAERA, BO,
-  BESHALACH, YISRO, MISHPATIM, TERUMAH, TETZAVEH, KI_SISA, VAYAKHEL,
-  PEKUDEI, VAYIKRA, TZAV, SHMINI, TAZRIA, METZORA, ACHREI_MOS, KEDOSHIM,
-  EMOR, BEHAR, BECHUKOSAI, BAMIDBAR, NASSO, BEHAALOSCHA, SHLACH, KORACH,
-  CHUKAS, BALAK, PINCHAS, MATOS, MASEI, DEVARIM, VAESCHANAN, EIKEV,
-  REEH, SHOFTIM, KI_SEITZEI, KI_SAVO, NITZAVIM, VAYEILECH, HAAZINU,
-  VZOS_HABERACHA,
-  /** The double parshah of Vayakhel &amp; Pekudei */
-  VAYAKHEL_PEKUDEI,
-  /** The double <em>parshah</em> of Tazria &amp; Metzora */
-  TAZRIA_METZORA,
-  /** The double <em>parshah</em> of Achrei Mos &amp; Kedoshim */
-  ACHREI_MOS_KEDOSHIM,
-  /** The double <em>parshah</em> of Behar &amp; Bechukosai */
-  BEHAR_BECHUKOSAI,
-  /** The double <em>parshah</em> of Chukas &amp; Balak */
-  CHUKAS_BALAK,
-  /** The double <em>parshah</em> of Matos &amp; Masei */
-  MATOS_MASEI,
-  /** The double <em>parshah</em> of Nitzavim &amp; Vayelech */
-  NITZAVIM_VAYEILECH,
-  /** The special <em>parshah</em> of Shekalim */
-  SHKALIM,
-  /** The special <em>parshah</em> of Zachor */
-  ZACHOR,
-  /** The special <em>parshah</em> of Para */
-  PARA,
-  /** The special <em>parshah</em> of Hachodesh */
-  HACHODESH,
-  /** <em>Shabbos</em> Shuva */
-  SHUVA,
-  /** <em>Shabbos</em> Shira */
-  SHIRA,
-  /** <em>Shabbos</em> Hagadol */
-  HAGADOL,
-  /** <em>Shabbos</em> Chazon */
-  CHAZON,
-  /** <em>Shabbos</em> Nachamu */
-  NACHAMU,
-}
+export const Parshah: Readonly<typeof parshiyos & Record<Parshah, keyof typeof parshiyos>> = Object.freeze({
+  ...parshiyos,
+  // The value-to-name reverse mapping a TypeScript enum generates (Parshah[1] === 'BERESHIS'), the equivalent of Java's
+  // Parshah.values()[n].name().
+  ...Object.fromEntries(Object.entries(parshiyos).map(([name, value]) => [value, name])),
+} as typeof parshiyos & Record<Parshah, keyof typeof parshiyos>);
 
 /**
  * The JewishCalendar extends the JewishDate class and adds calendar methods.
