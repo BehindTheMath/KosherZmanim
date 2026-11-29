@@ -83,10 +83,10 @@ export class YomiCalculator {
       throw new IllegalArgumentException(`${date.toISODate()} is prior to organized Daf Yomi Bavli cycles that started on ${YomiCalculator.dafYomiStartDate.toISODate()}`);
     }
     if ((date > YomiCalculator.shekalimChangeDate) || date.equals(YomiCalculator.shekalimChangeDate)) {
-      cycleNo = 8 + ((julianDay - YomiCalculator.shekalimJulianChangeDay) / 2711);
+      cycleNo = 8 + Math.trunc((julianDay - YomiCalculator.shekalimJulianChangeDay) / 2711);
       dafNo = ((julianDay - YomiCalculator.shekalimJulianChangeDay) % 2711);
     } else {
-      cycleNo = 1 + ((julianDay - YomiCalculator.dafYomiJulianStartDay) / 2702);
+      cycleNo = 1 + Math.trunc((julianDay - YomiCalculator.dafYomiJulianStartDay) / 2702);
       dafNo = ((julianDay - YomiCalculator.dafYomiJulianStartDay) % 2702);
     }
 

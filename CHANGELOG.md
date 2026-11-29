@@ -241,6 +241,10 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   Hebrew lists and KosherJava, so e.g. the transliterated Daf Yomi Bavli read "Shevuos" throughout *Sanhedrin* (from
   2024-12-19). The Bavli list was broken in v0.9.0, whose entry below describes the change as a *Makkos*/*Sanhedrin*
   switch; it actually swapped *Sanhedrin* and *Shevuos*.
+* `YomiCalculator.getDafYomiBavli()` returned the wrong daf throughout the 7th cycle (1968-01-31 to 1975-06-23). The
+  cycle number was computed with float division instead of Java's integer division, so it was never `<= 7` and
+  *Shekalim* kept 22 blatt instead of 13, shifting every daf from *Shekalim* onward (e.g. 1970-01-01 gave *Taanis* 25
+  instead of *Megillah* 4).
 
 # v0.9.0
 
