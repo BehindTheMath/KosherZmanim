@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { MathUtils, TimeZone, Utils } from '../polyfills/Utils.ts';
+import { DoubleUtils, MathUtils, TimeZone, Utils } from '../polyfills/Utils.ts';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.ts';
 
 /**
@@ -535,10 +535,10 @@ export class GeoLocation {
    * @see java.lang.Object#toString()
    */
   public toString(): string {
-    return (`Location Name:\t\t\t${this.getLocationName()}`)
-        .concat(`\nLatitude:\t\t\t${this.getLatitude().toString()}\u00B0`)
-        .concat(`\nLongitude:\t\t\t${this.getLongitude().toString()}\u00B0`)
-        .concat(`\nElevation:\t\t\t${this.getElevation().toString()} Meters`)
+    return (`\nLocation Name:\t\t\t${this.getLocationName()}`)
+        .concat(`\nLatitude:\t\t\t${DoubleUtils.toString(this.getLatitude())}\u00B0`)
+        .concat(`\nLongitude:\t\t\t${DoubleUtils.toString(this.getLongitude())}\u00B0`)
+        .concat(`\nElevation:\t\t\t${DoubleUtils.toString(this.getElevation())} Meters`)
         .concat(`\nTimezone ID:\t\t\t${this.getZoneId()}`)
         .concat(`\nTimezone Display Name:\t\t${TimeZone.getDisplayName(this.getZoneId())}`);
   }

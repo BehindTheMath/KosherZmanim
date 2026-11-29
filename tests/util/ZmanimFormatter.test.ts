@@ -10,6 +10,13 @@ import { ZmanimFormatter } from '../../src/util/ZmanimFormatter.ts';
 import { SunTimesCalculator } from '../../src/util/SunTimesCalculator.ts';
 import { UnsupportedError } from '../../src/polyfills/errors.ts';
 
+class ShortDurationCalendar extends ZmanimCalendar {
+  // eslint-disable-next-line class-methods-use-this
+  public getShortDuration(): Duration {
+    return Duration.fromMillis(500);
+  }
+}
+
 function zmanimFor(zoneId: string): Record<string, string> {
   const calendar = new ZmanimCalendar(new GeoLocation('x', 51.5, -0.1, zoneId));
   calendar.setLocalDate(DateTime.utc(2024, 1, 15));
@@ -38,6 +45,15 @@ describe('Test ZmanimFormatter', () => {
     const zmanim = zmanimFor('America/New_York');
     t.assert.strictEqual(zmanim.Sunrise, '2024-01-15T02:59:42-05:00');
     t.assert.strictEqual(zmanim.SeaLevelSunset, '2024-01-15T11:19:58-05:00');
+  });
+
+  // Java serializes every Duration getter, however short.
+  it('toJsonIncludesShortDurations', (t: TestContext) => {
+    t.plan(1);
+    const calendar = new ShortDurationCalendar(new GeoLocation('x', 51.5, -0.1, 'UTC'));
+    calendar.setLocalDate(DateTime.utc(2024, 1, 15));
+    const zmanim = ZmanimFormatter.toJSON(calendar).BasicZmanim as Record<string, string>;
+    t.assert.strictEqual(zmanim.ShortDuration, 'PT0.5S');
   });
 
   // Java's toJSON() catches an exception from any one getter (printStackTrace) and still emits the rest. With

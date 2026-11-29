@@ -260,12 +260,12 @@ export class Zman {
    * Please note that this class will handle cases where either the {@code Zman} is a null or {@link #getZman()} returns a null.
    */
   static compareDateOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
-    const zman1Millis = zman1.zman?.valueOf() || 0;
-    const zman2Millis = zman2.zman?.valueOf() || 0;
+    const zman1Instant = zman1.getZman();
+    const zman2Instant = zman2.getZman();
 
-    if (zman1Millis && zman2Millis) return IntegerUtils.compare(zman1Millis, zman2Millis);
-    if (zman1Millis) return -1;
-    if (zman2Millis) return 1;
+    if (zman1Instant && zman2Instant) return IntegerUtils.compare(zman1Instant.toMillis(), zman2Instant.toMillis());
+    if (zman1Instant) return -1;
+    if (zman2Instant) return 1;
 
     if (zman1.getDuration() && zman2.getDuration()) {
       return DurationUtils.compare(zman1.getDuration()!, zman2.getDuration()!);
@@ -296,19 +296,18 @@ export class Zman {
    * Please note that this class will sort cases where {@code Zman} is a null.
    */
   static compareDurationOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
-    // return IntegerUtils.compare(zman1.duration?.valueOf() || 0, zman2.duration?.valueOf() || 0);
     if (zman1.getDuration() && zman2.getDuration()) {
       return DurationUtils.compare(zman1.getDuration()!, zman2.getDuration()!);
     }
     if (zman1.getDuration()) return -1;
     if (zman2.getDuration()) return 1;
 
-    const zman1Millis = zman1.zman?.valueOf() || 0;
-    const zman2Millis = zman2.zman?.valueOf() || 0;
+    const zman1Instant = zman1.getZman();
+    const zman2Instant = zman2.getZman();
 
-    if (zman1Millis && zman2Millis) return IntegerUtils.compare(zman1Millis, zman2Millis);
-    if (zman1Millis) return -1;
-    if (zman2Millis) return 1;
+    if (zman1Instant && zman2Instant) return IntegerUtils.compare(zman1Instant.toMillis(), zman2Instant.toMillis());
+    if (zman1Instant) return -1;
+    if (zman2Instant) return 1;
 
     return 0;
   }

@@ -148,6 +148,9 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * The deprecated misspelled `getYerushlmiMasechtos()`, `getYerushlmiMasechtosTransliterated()`,
   `getYerushlmiMasechtaTransliterated()`, and `setYerushlmiMasechtaTransliterated()` have been removed. Use the
   `Yerushalmi` spellings.
+* `setMasechtaTransliterated()` and `setYerushalmiMasechtaTransliterated()` are now instance methods, as in KosherJava,
+  instead of static ones: call them on a `Daf` (`daf.setMasechtaTransliterated(…)`). They still replace the list
+  shared by every `Daf`.
 
 **`HebrewDateFormatter`:**
 
@@ -199,6 +202,11 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * `new JewishDate(0)` (a molad of 0) now throws an `IllegalArgumentException`, as in KosherJava, instead of silently
   falling back to today's date.
 * Several exception messages in `JewishDate` and `YerushalmiYomiCalculator` now match KosherJava's wording.
+* `Zman.compareDateOrder()` and `compareDurationOrder()` no longer treat a zman at the epoch (1970-01-01T00:00:00Z) as
+  missing.
+* `ZmanimFormatter.toJSON()` no longer drops durations of 1 second or less.
+* `GeoLocation.toString()` now starts with a newline and prints whole numbers with a trailing `.0` (`40.0`), as in
+  KosherJava. `Zman.toString()` indents the nested location accordingly.
 
 ### Features:
 

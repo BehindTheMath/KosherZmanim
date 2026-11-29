@@ -452,7 +452,7 @@ export class ZmanimFormatter {
         astronomicalCalendar.getGeoLocation().getZoneId());
 
     const dateList: ZmanWithZmanDate[] = [];
-    let durationList: ZmanWithDuration[] = [];
+    const durationList: ZmanWithDuration[] = [];
     const otherList: string[] = [];
 
     // Get all the methods in the calendar
@@ -499,9 +499,7 @@ export class ZmanimFormatter {
       timesData[zman.getLabel() as string] = formatter.formatXSDateTime(zman.getZman());
     });
 
-    // Filter for values in milliseconds, and not values in minutes
-    durationList = durationList.filter((zman: ZmanWithDuration) => (zman.getDuration()).valueOf() > 1000)
-        .sort(Zman.compareDurationOrder);
+    durationList.sort(Zman.compareDurationOrder);
     durationList.forEach((zman: ZmanWithDuration) => {
       timesData[zman.getLabel() as string] = formatter.format(zman.getDuration());
     });

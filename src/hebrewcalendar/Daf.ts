@@ -124,7 +124,7 @@ export class Daf {
    * @param masechtosBavliTransliterated the list of transliterated Bavli <em>masechtos</em> to set.
    * @see #getMasechtaTransliterated()
    */
-  public static setMasechtaTransliterated(masechtosBavliTransliterated: string[]): void {
+  public setMasechtaTransliterated(masechtosBavliTransliterated: string[]): void {
     Daf.masechtosBavliTransliterated = masechtosBavliTransliterated;
   }
 
@@ -160,7 +160,7 @@ export class Daf {
    *
    * @param masechtosYerushalmiTransliterated the list of transliterated Yerushalmi <em>masechtos</em> to set.
    */
-  public static setYerushalmiMasechtaTransliterated(masechtosYerushalmiTransliterated: string[]): void {
+  public setYerushalmiMasechtaTransliterated(masechtosYerushalmiTransliterated: string[]): void {
     Daf.masechtosYerushalmiTransliterated = masechtosYerushalmiTransliterated;
   }
 

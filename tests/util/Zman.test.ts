@@ -1,0 +1,47 @@
+// KosherZmanim-specific regressions for Zman (KosherJava has no ZmanTest).
+// Expected orders and strings are KosherJava's output for the same inputs.
+import { describe, it, type TestContext } from 'node:test';
+import { DateTime, Duration } from 'luxon';
+
+import { GeoLocation } from '../../src/util/GeoLocation.ts';
+import { Zman } from '../../src/util/Zman.ts';
+
+function zmanim(): Zman[] {
+  return [
+    new Zman(Duration.fromObject({ minutes: 1 }), 'd'),
+    new Zman(DateTime.fromMillis(0, { zone: 'utc' }), 'e'),
+    new Zman(DateTime.fromMillis(5, { zone: 'utc' }), 'f'),
+  ];
+}
+
+function labels(list: Zman[]): string {
+  return list.map(zman => zman.getLabel()).join('');
+}
+
+describe('Test Zman', () => {
+  // A zman at the epoch is still a zman, not a missing one.
+  it('compareDateOrderSortsEpochZman', (t: TestContext) => {
+    t.plan(1);
+    t.assert.strictEqual(labels(zmanim().sort(Zman.compareDateOrder)), 'efd');
+  });
+
+  it('compareDurationOrderSortsEpochZman', (t: TestContext) => {
+    t.plan(1);
+    t.assert.strictEqual(labels(zmanim().sort(Zman.compareDurationOrder)), 'def');
+  });
+
+  // Java indents GeoLocation.toString(), which starts with a newline, under the "GeoLocation:" line.
+  it('toStringNestsGeoLocation', (t: TestContext) => {
+    t.plan(1);
+    const zman = new Zman(DateTime.fromMillis(0, { zone: 'utc' }), 'x');
+    zman.setGeoLocation(new GeoLocation('Lakewood', 40, -74.5, 0, 'America/New_York'));
+    t.assert.ok(zman.toString().includes('\nGeoLocation:\t\n\tLocation Name:\t\t\tLakewood\n\tLatitude:\t\t\t40.0°'));
+  });
+
+  // Java's Duration.toString() normalizes into hours, minutes and seconds.
+  it('toStringPrintsDurationLikeJava', (t: TestContext) => {
+    t.plan(2);
+    t.assert.ok(new Zman(Duration.fromMillis(3_720_000), 'x').toString().includes('\nDuration:\tPT1H2M\n'));
+    t.assert.ok(new Zman(Duration.fromMillis(3_723_531), 'x').toString().includes('\nDuration:\tPT1H2M3.531S\n'));
+  });
+});
