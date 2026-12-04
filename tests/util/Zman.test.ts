@@ -30,6 +30,16 @@ describe('Test Zman', () => {
     t.assert.strictEqual(labels(zmanim().sort(Zman.compareDurationOrder)), 'def');
   });
 
+  // Java's NAME_ORDER is nullsFirst on the label, so a missing label sorts before the empty string.
+  it('compareNameOrderSortsMissingLabelFirst', (t: TestContext) => {
+    t.plan(2);
+    const unlabeled = new Zman(DateTime.fromMillis(0, { zone: 'utc' }), 'x');
+    unlabeled.setLabel(undefined as unknown as string);
+    const list = [new Zman(DateTime.fromMillis(0, { zone: 'utc' }), 'a'), new Zman(DateTime.fromMillis(0, { zone: 'utc' }), ''), unlabeled];
+    t.assert.deepStrictEqual(list.sort(Zman.compareNameOrder).map(zman => zman.getLabel()), [undefined, '', 'a']);
+    t.assert.strictEqual(Zman.compareNameOrder(unlabeled, unlabeled), 0);
+  });
+
   // Java indents GeoLocation.toString(), which starts with a newline, under the "GeoLocation:" line.
   it('toStringNestsGeoLocation', (t: TestContext) => {
     t.plan(1);

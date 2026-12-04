@@ -284,7 +284,13 @@ export class Zman {
    * as empty {@code String}s.
    */
   static compareNameOrder(zman1: Zman, zman2: Zman): number {
-    return StringUtils.compareTo(zman1.label || '', zman2.label || '');
+    // Java: Comparator.comparing(Zman::getLabel, Comparator.nullsFirst(Comparator.naturalOrder())), so a missing
+    // label sorts before every label, including the empty string.
+    const label1: string | null | undefined = zman1.getLabel();
+    const label2: string | null | undefined = zman2.getLabel();
+    if (label1 == null) return label2 == null ? 0 : -1;
+    if (label2 == null) return 1;
+    return StringUtils.compareTo(label1, label2);
   }
 
   /**

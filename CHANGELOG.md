@@ -215,6 +215,8 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * `GeoLocation` now throws an `IllegalArgumentException` for an unknown time zone ID, much as KosherJava's
   `ZoneId.of()` does. This covers the constructor, `setZoneId()` and `getZmanimJson()`'s `timeZoneId`. A typo such as
   `America/New_Yrok` used to be accepted silently, and every zman then came out as an invalid `DateTime`.
+* `Zman.compareNameOrder()` sorts a zman with no label before one labelled `''`, as KosherJava's `NAME_ORDER` does. It
+  used to treat the two as equal.
 
 ### Features:
 
