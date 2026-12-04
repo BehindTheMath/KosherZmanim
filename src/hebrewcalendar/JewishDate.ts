@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { IntegerUtils } from '../polyfills/Utils.ts';
+import { IntegerUtils, Utils } from '../polyfills/Utils.ts';
 import { IllegalArgumentException } from '../polyfills/errors.ts';
 
 /**
@@ -1251,7 +1251,7 @@ export class JewishDate {
   public clone(): JewishDate {
     // Mirrors Java's Object#clone(): a shallow field copy that preserves the runtime class, so that cloning a
     // subclass (such as JewishCalendar) returns an instance of that subclass along with its own state.
-    const clone: JewishDate = Object.assign(Object.create(Object.getPrototypeOf(this)) as JewishDate, this);
+    const clone: JewishDate = Utils.clonePreservingPrototype(this);
     clone.setAbsDate(this.getAbsDate());
     clone.setMoladHours(this.getMoladHours());
     clone.setMoladMinutes(this.getMoladMinutes());
