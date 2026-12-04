@@ -41,11 +41,9 @@
     "dist"
   ],
   "dependencies": {
-    "big.js": "^6.1.1",
     "luxon": "^1.26.0"
   },
   "devDependencies": {
-    "@types/big.js": "^6.0.2",
     "@types/luxon": "^1.26.5",
     "@types/node": "24.1.0",
     "@eslint/js": "9.39.5",

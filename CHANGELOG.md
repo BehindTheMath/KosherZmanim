@@ -194,7 +194,10 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   `com.kosherjava.zmanim.ComprehensiveZmanimCalendar`, and every getter renamed above renames its key in `Zmanim`.
 * `AstronomicalCalendar.getSunriseSolarDipFromOffset()` / `getSunsetSolarDipFromOffset()` now match KosherJava: they
   return `NaN` rather than `null` when the dip cannot be calculated (and `0` for an offset of 0 minutes), and
-  `getSunsetSolarDipFromOffset()` searches in 0.0001&deg; steps rather than 0.001&deg;.
+  `getSunsetSolarDipFromOffset()` searches in 0.0001&deg; steps rather than 0.001&deg;. Both now step with plain
+  floating-point addition, as KosherJava does, instead of exact decimals, so the returned value carries the same
+  rounding drift as KosherJava's (e.g. `16.099999999975818` rather than `16.1`). The `big.js` dependency has been
+  removed.
 * `ZmanimFormatter.formatXSDateTime()` now writes a zero offset as `Z` rather than `+00:00`, matching KosherJava's
   `yyyy-MM-dd'T'HH:mm:ssXXX` pattern.
 * `ZmanimCalendar.isAssurBemelacha()` only throws for a missing sunset when candle lighting applies that day, as in

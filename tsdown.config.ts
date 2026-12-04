@@ -15,13 +15,13 @@ export default defineConfig([
     target: 'es2022',
   },
   // Self-contained bundle for a classic browser `<script>` tag (`KosherZmanim`
-  // global). luxon & big.js are bundled in, matching the old webpack output.
+  // global). luxon is bundled in, matching the old webpack output.
   {
     entry: { 'kosher-zmanim.iife.min': 'src/kosher-zmanim.ts' },
     format: ['iife'],
     globalName: 'KosherZmanim',
     platform: 'browser',
-    deps: { alwaysBundle: ['luxon', 'big.js'] },
+    deps: { alwaysBundle: ['luxon'] },
     minify: true,
     sourcemap: true,
     target: 'es2017',

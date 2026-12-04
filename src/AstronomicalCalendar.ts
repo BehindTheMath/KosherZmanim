@@ -1,4 +1,3 @@
-import { Big } from 'big.js';
 import { DateTime, Duration, FixedOffsetZone } from 'luxon';
 
 import { DurationUtils, Utils } from './polyfills/Utils.ts';
@@ -592,24 +591,24 @@ export class AstronomicalCalendar {
     const offsetDuration: Duration = Duration.fromMillis(Math.trunc(-minutes * AstronomicalCalendar.MINUTE_MILLIS));
     const offsetByTime: DateTime = AstronomicalCalendar.getTimeOffset(seaLevelSunrise, offsetDuration);
     const offsetByTimeMilli: number = offsetByTime.toMillis();
-    let degrees: Big = new Big(0);
-    const incrementor: Big = new Big('0.0001');
+    let degrees: number = 0.0;
+    const incrementor: number = 0.0001;
     let offsetByDegrees: DateTime | null;
 
     do {
       if (minutes > 0) {
-        degrees = degrees.add(incrementor);
+        degrees += incrementor;
       } else {
-        degrees = degrees.sub(incrementor);
+        degrees -= incrementor;
       }
 
-      offsetByDegrees = this.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + degrees.toNumber());
+      offsetByDegrees = this.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + degrees);
 
-      if (offsetByDegrees == null || degrees.abs().toNumber() > 30) return NaN;
+      if (offsetByDegrees == null || Math.abs(degrees) > 30) return NaN;
     } while ((minutes > 0 && offsetByDegrees.toMillis() > offsetByTimeMilli)
     || (minutes < 0 && offsetByDegrees.toMillis() < offsetByTimeMilli));
 
-    return degrees.toNumber();
+    return degrees;
   }
 
   /**
@@ -637,24 +636,24 @@ export class AstronomicalCalendar {
     const offsetDuration: Duration = Duration.fromMillis(Math.trunc(minutes * AstronomicalCalendar.MINUTE_MILLIS));
     const offsetByTime: DateTime = AstronomicalCalendar.getTimeOffset(seaLevelSunset, offsetDuration);
     const offsetByTimeMilli: number = offsetByTime.toMillis();
-    let degrees: Big = new Big(0);
-    const incrementor: Big = new Big('0.0001');
+    let degrees: number = 0.0;
+    const incrementor: number = 0.0001;
     let offsetByDegrees: DateTime | null;
 
     do {
       if (minutes > 0) {
-        degrees = degrees.add(incrementor);
+        degrees += incrementor;
       } else {
-        degrees = degrees.sub(incrementor);
+        degrees -= incrementor;
       }
 
-      offsetByDegrees = this.getSunsetOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + degrees.toNumber());
+      offsetByDegrees = this.getSunsetOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + degrees);
 
-      if (offsetByDegrees == null || degrees.abs().toNumber() > 30) return NaN;
+      if (offsetByDegrees == null || Math.abs(degrees) > 30) return NaN;
     } while ((minutes > 0 && offsetByDegrees.toMillis() < offsetByTimeMilli)
     || (minutes < 0 && offsetByDegrees.toMillis() > offsetByTimeMilli));
 
-    return degrees.toNumber();
+    return degrees;
   }
 
   /**

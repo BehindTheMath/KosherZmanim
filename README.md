@@ -36,7 +36,7 @@ import { ComprehensiveZmanimCalendar, getZmanimJson } from "kosher-zmanim";
 ```
 
 The package entry (`dist/kosher-zmanim.js`) is unbundled ESM — the source module tree is preserved so
-your bundler can tree-shake at file granularity. Luxon and big.js are runtime dependencies that your
+your bundler can tree-shake at file granularity. Luxon is a runtime dependency that your
 bundler resolves from `node_modules`.
 
 **Browser (standalone IIFE bundle):**
