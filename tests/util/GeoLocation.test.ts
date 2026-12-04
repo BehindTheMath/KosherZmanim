@@ -163,14 +163,13 @@ describe('Test GeoLocation', () => {
     t.assert.throws(() => geoLocation.toXML(), UnsupportedError);
   });
 
-  // KosherZmanim-specific: the expected string is KosherJava's output. Java starts with a newline and prints doubles
-  // with a trailing ".0". The final "Timezone Display Name" line is not compared: Java prints the generic name
-  // ("Eastern Time") and TimeZone.getDisplayName() the standard one ("Eastern Standard Time").
+  // KosherZmanim-specific: the expected string is KosherJava's output. Java starts with a newline, prints doubles
+  // with a trailing ".0", and prints the zone's generic English name.
   it('toStringMatchesJava', (t: TestContext) => {
     t.plan(1);
     const geoLocation = new GeoLocation('Lakewood', 40, -74.5, 0, NY);
-    t.assert.ok(geoLocation.toString().startsWith('\nLocation Name:\t\t\tLakewood\nLatitude:\t\t\t40.0\u00B0'
+    t.assert.strictEqual(geoLocation.toString(), '\nLocation Name:\t\t\tLakewood\nLatitude:\t\t\t40.0\u00B0'
         + '\nLongitude:\t\t\t-74.5\u00B0\nElevation:\t\t\t0.0 Meters\nTimezone ID:\t\t\tAmerica/New_York'
-        + '\nTimezone Display Name:\t\t'));
+        + '\nTimezone Display Name:\t\tEastern Time');
   });
 });

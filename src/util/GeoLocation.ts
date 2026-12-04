@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
 
-import { DoubleUtils, MathUtils, TimeZone, Utils } from '../polyfills/Utils.ts';
+import { DoubleUtils, MathUtils, Utils, ZoneId } from '../polyfills/Utils.ts';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.ts';
 
 /**
@@ -540,7 +540,7 @@ export class GeoLocation {
         .concat(`\nLongitude:\t\t\t${DoubleUtils.toString(this.getLongitude())}\u00B0`)
         .concat(`\nElevation:\t\t\t${DoubleUtils.toString(this.getElevation())} Meters`)
         .concat(`\nTimezone ID:\t\t\t${this.getZoneId()}`)
-        .concat(`\nTimezone Display Name:\t\t${TimeZone.getDisplayName(this.getZoneId())}`);
+        .concat(`\nTimezone Display Name:\t\t${ZoneId.getDisplayName(this.getZoneId())}`);
   }
 
   /**

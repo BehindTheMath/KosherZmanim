@@ -209,7 +209,9 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   missing.
 * `ZmanimFormatter.toJSON()` no longer drops durations of 1 second or less.
 * `GeoLocation.toString()` now starts with a newline and prints whole numbers with a trailing `.0` (`40.0`), as in
-  KosherJava. `Zman.toString()` indents the nested location accordingly.
+  KosherJava. `Zman.toString()` indents the nested location accordingly. Its "Timezone Display Name" line is now the
+  zone's generic English name ("Eastern Time"), as in KosherJava. It used to be the name for the current date in the
+  default locale ("Eastern Daylight Time").
 
 ### Features:
 

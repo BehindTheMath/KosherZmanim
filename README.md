@@ -115,4 +115,9 @@ All class methods that return a `DateTime` object will be in UTC.
 which carry nanoseconds; Luxon's `DateTime` and `Duration` carry milliseconds, and this library rounds at
 each intermediate step. Deeply derived zmanim can differ from KosherJava by 1-2ms.
 `AstronomicalCalendar`'s `HOUR_NANOS`/`MINUTE_NANOS` constants are correspondingly `HOUR_MILLIS`/`MINUTE_MILLIS`.
+* `GeoLocation.toString()` prints the zone's generic English name from `Intl` (`longGeneric`), which matches
+Java's for most zones (e.g. `America/New_York` → "Eastern Time") but not all. For example, `America/Phoenix` is
+"Mountain Standard Time" (Java: "Mountain Time"), `Europe/London` is "United Kingdom Time" (Java: "British Time"),
+`Asia/Kolkata` is "India Standard Time" (Java: "India Time"), and `UTC`/`GMT` are "GMT+00:00" (Java: "Coordinated
+Universal Time"/"Greenwich Mean Time").
 * Some method signatures are different, due to the differences between Java and JS.

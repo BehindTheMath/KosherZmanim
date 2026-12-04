@@ -43,6 +43,30 @@ export abstract class Utils {
   }
 }
 
+/**
+ * Stands in for <code>java.time.ZoneId</code>'s display name.
+ */
+export abstract class ZoneId {
+  /**
+   * Mirrors Java's <code>ZoneId.getDisplayName(TextStyle.FULL, Locale.ENGLISH)</code>: the generic English name of the
+   * zone (for example "Eastern Time"), which, unlike {@link TimeZone.getDisplayName}, does not depend on the date, on
+   * whether daylight saving time is in effect, or on the default locale. A zone that <code>Intl</code> does not
+   * recognize, such as one of Luxon's fixed-offset names (<code>UTC+2</code>), falls back to Luxon's name for it.
+   * @param {string} zoneId
+   */
+  static getDisplayName(zoneId: string): string {
+    try {
+      const part = new Intl.DateTimeFormat('en', { timeZone: zoneId, timeZoneName: 'longGeneric' })
+          .formatToParts()
+          .find(formatPart => formatPart.type === 'timeZoneName');
+      if (part) return part.value;
+    } catch {
+      // Not an ID that Intl knows; fall through.
+    }
+    return Info.normalizeZone(zoneId).name;
+  }
+}
+
 export abstract class TimeZone {
   /**
    * Returns a name in the specified style of this TimeZone suitable for presentation to the user in the default locale.
