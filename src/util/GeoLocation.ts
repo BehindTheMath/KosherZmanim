@@ -1,4 +1,4 @@
-import { DateTime } from 'luxon';
+import { DateTime, Info } from 'luxon';
 
 import { DoubleUtils, MathUtils, Utils, ZoneId } from '../polyfills/Utils.ts';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.ts';
@@ -273,6 +273,11 @@ export class GeoLocation {
    * @param zoneId The zoneId to set.
    */
   public setZoneId(timeZoneId: string): void {
+    // Java's ZoneId.of() rejects an unknown ID before it can get here. Without this check, a typo would produce an
+    // invalid Luxon zone and every zman would silently come out as an invalid DateTime.
+    if (typeof timeZoneId !== 'string' || !Info.normalizeZone(timeZoneId).isValid) {
+      throw new IllegalArgumentException(`Unknown time-zone ID: ${String(timeZoneId)}`);
+    }
     this.zoneId = timeZoneId;
   }
 

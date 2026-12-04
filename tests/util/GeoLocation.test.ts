@@ -172,4 +172,13 @@ describe('Test GeoLocation', () => {
         + '\nLongitude:\t\t\t-74.5\u00B0\nElevation:\t\t\t0.0 Meters\nTimezone ID:\t\t\tAmerica/New_York'
         + '\nTimezone Display Name:\t\tEastern Time');
   });
+
+  // KosherZmanim-specific: Java's ZoneId.of() throws on an unknown ID, so an invalid zone never reaches GeoLocation.
+  it('rejectsUnknownZoneId', (t: TestContext) => {
+    t.plan(3);
+    t.assert.throws(() => new GeoLocation('Lakewood', 40, -74.5, 'America/New_Yrok'), IllegalArgumentException);
+    const geoLocation = new GeoLocation('Lakewood', 40, -74.5, NY);
+    t.assert.throws(() => geoLocation.setZoneId('Not/AZone'), IllegalArgumentException);
+    t.assert.strictEqual(geoLocation.getZoneId(), NY);
+  });
 });

@@ -212,6 +212,9 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   KosherJava. `Zman.toString()` indents the nested location accordingly. Its "Timezone Display Name" line is now the
   zone's generic English name ("Eastern Time"), as in KosherJava. It used to be the name for the current date in the
   default locale ("Eastern Daylight Time").
+* `GeoLocation` now throws an `IllegalArgumentException` for an unknown time zone ID, much as KosherJava's
+  `ZoneId.of()` does. This covers the constructor, `setZoneId()` and `getZmanimJson()`'s `timeZoneId`. A typo such as
+  `America/New_Yrok` used to be accepted silently, and every zman then came out as an invalid `DateTime`.
 
 ### Features:
 
