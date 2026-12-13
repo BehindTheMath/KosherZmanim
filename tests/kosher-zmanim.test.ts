@@ -27,7 +27,7 @@ describe('Test kosher-zmanim', () => {
 
     const expected = {
       algorithm: 'US National Oceanic and Atmospheric Administration Algorithm',
-      date: DateTime.fromJSDate(date).toFormat('yyyy-MM-dd'),
+      date: DateTime.fromJSDate(date, { zone: timeZoneId }).toFormat('yyyy-MM-dd'),
       elevation: '10.0',
       latitude: latitude.toString(),
       location: locationName,
@@ -60,7 +60,7 @@ describe('Test kosher-zmanim', () => {
 
     const expected = {
       algorithm: 'US National Oceanic and Atmospheric Administration Algorithm',
-      date: DateTime.fromJSDate(date).toFormat('yyyy-MM-dd'),
+      date: DateTime.fromJSDate(date, { zone: timeZoneId }).toFormat('yyyy-MM-dd'),
       elevation: '10.0',
       latitude: latitude.toString(),
       location: null,
@@ -72,5 +72,23 @@ describe('Test kosher-zmanim', () => {
     t.assert.deepStrictEqual(omit(zmanimJson.metadata, ['timeZoneName', 'timeZoneOffset']), expected);
     t.assert.ok(['Eastern Daylight Time', 'Eastern Standard Time'].includes(zmanimJson.metadata.timeZoneName));
     t.assert.ok(['-4.0', '-5.0'].includes(zmanimJson.metadata.timeZoneOffset));
+  });
+
+  // The date must be the date at the location, not on the host: 03:00 UTC is still the previous evening in New York.
+  // The expected values hold whatever the process's TZ is.
+  it('It reads the date in the location\'s time zone', (t: TestContext) => {
+    t.plan(5);
+    const base = { timeZoneId: 'America/New_York', latitude: 40.0821, longitude: -74.2097 };
+    const instant = '2026-03-08T03:00:00Z';
+    const dateOf = (date?: KosherZmanim.Options['date']): string => KosherZmanim.getZmanimJson({ ...base, date }).metadata.date;
+
+    t.assert.strictEqual(dateOf(new Date(instant)), '2026-03-07');
+    t.assert.strictEqual(dateOf(Date.parse(instant)), '2026-03-07');
+    t.assert.strictEqual(dateOf(instant), '2026-03-07');
+    // A date-only string is that date at the location.
+    t.assert.strictEqual(dateOf('2026-03-08'), '2026-03-08');
+    // With no date, today at the location, as new ZmanimCalendar(geoLocation) does.
+    t.assert.strictEqual(dateOf(), new KosherZmanim.ZmanimCalendar(new KosherZmanim.GeoLocation(null, base.latitude,
+        base.longitude, base.timeZoneId)).getLocalDate().toFormat('yyyy-MM-dd'));
   });
 });

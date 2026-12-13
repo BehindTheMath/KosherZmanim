@@ -73,7 +73,7 @@ Check out the [demo](https://behindthemath.github.io/KosherZmanim/), and look at
 The `options` object has the following structure and defaults:
 ```
 {
-    date: Date | string | number = new Date(),
+    date: Date | string | number | DateTime = new Date(), // read in timeZoneId; a DateTime keeps its own zone
     timeZoneId: string
     locationName?: string,
     latitude: number,

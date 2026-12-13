@@ -217,6 +217,10 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   `America/New_Yrok` used to be accepted silently, and every zman then came out as an invalid `DateTime`.
 * `Zman.compareNameOrder()` sorts a zman with no label before one labelled `''`, as KosherJava's `NAME_ORDER` does. It
   used to treat the two as equal.
+* `getZmanimJson()` now takes the date at the location (`timeZoneId`) rather than on the host. With no `date`, it uses
+  today in `timeZoneId`, as `new ZmanimCalendar(geoLocation)` does; a `Date`, epoch milliseconds or an ISO string is
+  read in `timeZoneId`. It used to use the host's zone, so a server in another zone could calculate for the wrong day
+  near midnight. A Luxon `DateTime` is still used in its own zone.
 
 ### Features:
 
