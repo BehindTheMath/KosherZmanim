@@ -907,7 +907,7 @@ export class JewishDate {
    */
   /*
       public setJewishDate(year: number, month: number, dayOfMonth: number): void {
-          this.setJewishDate(year, month, dayOfMonth, 0, 0, 0);
+          this.setJewishDate(year, month, dayOfMonth, this.getMoladHours(), this.getMoladMinutes(), this.getMoladChalakim());
       }
   */
 
