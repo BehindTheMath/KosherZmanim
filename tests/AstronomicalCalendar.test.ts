@@ -6,6 +6,7 @@ import { DateTime } from 'luxon';
 
 import { AstronomicalCalendar } from '../src/AstronomicalCalendar.ts';
 import { SunTimesCalculator } from '../src/util/SunTimesCalculator.ts';
+import { IllegalArgumentException } from '../src/polyfills/errors.ts';
 import { lakewood, norway, UTC } from './TestLocations.ts';
 import { assertInstant, closeTo } from './helpers.ts';
 
@@ -83,5 +84,15 @@ describe('Test AstronomicalCalendar', () => {
     const sunTimesSunset = sunTimes.getSunset();
 
     t.assert.notStrictEqual(noaaSunset!.toMillis(), sunTimesSunset!.toMillis());
+  });
+
+  // KosherZmanim-specific: Java's LocalDate cannot be invalid, so an invalid DateTime must not be stored.
+  it('setLocalDateRejectsInvalidDate', (t: TestContext) => {
+    t.plan(3);
+    const calendar = new AstronomicalCalendar(lakewood());
+    const before = calendar.getLocalDate();
+    t.assert.throws(() => calendar.setLocalDate(DateTime.fromISO('not-a-date')), IllegalArgumentException);
+    t.assert.throws(() => calendar.setLocalDate(DateTime.utc(2024, 2, 30)), IllegalArgumentException);
+    t.assert.ok(calendar.getLocalDate().equals(before));
   });
 });

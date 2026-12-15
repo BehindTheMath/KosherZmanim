@@ -91,4 +91,11 @@ describe('Test kosher-zmanim', () => {
     t.assert.strictEqual(dateOf(), new KosherZmanim.ZmanimCalendar(new KosherZmanim.GeoLocation(null, base.latitude,
         base.longitude, base.timeZoneId)).getLocalDate().toFormat('yyyy-MM-dd'));
   });
+
+  it('It rejects an invalid date', (t: TestContext) => {
+    t.plan(2);
+    const base = { timeZoneId: 'America/New_York', latitude: 40.0821, longitude: -74.2097 };
+    t.assert.throws(() => KosherZmanim.getZmanimJson({ ...base, date: 'not-a-date' }), KosherZmanim.IllegalArgumentException);
+    t.assert.throws(() => KosherZmanim.getZmanimJson({ ...base, date: Number.NaN }), KosherZmanim.IllegalArgumentException);
+  });
 });

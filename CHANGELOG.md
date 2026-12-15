@@ -215,6 +215,9 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * `GeoLocation` now throws an `IllegalArgumentException` for an unknown time zone ID, much as KosherJava's
   `ZoneId.of()` does. This covers the constructor, `setZoneId()` and `getZmanimJson()`'s `timeZoneId`. A typo such as
   `America/New_Yrok` used to be accepted silently, and every zman then came out as an invalid `DateTime`.
+* `AstronomicalCalendar.setLocalDate()` (and so `getZmanimJson()`'s `date`) now throws an `IllegalArgumentException`
+  for an invalid `DateTime`, such as one parsed from an unparseable string. KosherJava's `LocalDate` cannot be invalid.
+  `getZmanimJson({ date: 'not-a-date' })` used to return `"date": "Invalid DateTime"` with every zman `"N/A"`.
 * `Zman.compareNameOrder()` sorts a zman with no label before one labelled `''`, as KosherJava's `NAME_ORDER` does. It
   used to treat the two as equal.
 * `getZmanimJson()` now takes the date at the location (`timeZoneId`) rather than on the host. With no `date`, it uses

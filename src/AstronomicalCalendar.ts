@@ -5,7 +5,7 @@ import type { ValueOf } from './polyfills/Utils.ts';
 import { GeoLocation } from './util/GeoLocation.ts';
 import { AstronomicalCalculator } from './util/AstronomicalCalculator.ts';
 import { NOAACalculator } from './util/NOAACalculator.ts';
-import { UnsupportedError } from './polyfills/errors.ts';
+import { IllegalArgumentException, UnsupportedError } from './polyfills/errors.ts';
 
 /**
  * A Java calendar that calculates astronomical times such as {@link #getSunrise() sunrise}, {@link #getSunset() sunset} and twilight
@@ -825,8 +825,15 @@ export class AstronomicalCalendar {
    * location's zone and one in UTC both keep the calendar day they display.
    *
    * @param localDate The {@code LocalDate} to set.
+   * @throws IllegalArgumentException if the {@code DateTime} is invalid (e.g. parsed from an unparseable string).
    */
   public setLocalDate(date: DateTime): void {
+    // Java's LocalDate cannot be invalid. Without this check, an unparseable date would make every zman silently
+    // come out as an invalid DateTime.
+    if (!DateTime.isDateTime(date) || !date.isValid) {
+      const reason: string | null = DateTime.isDateTime(date) ? date.invalidExplanation ?? date.invalidReason : String(date);
+      throw new IllegalArgumentException(`Invalid date: ${reason}`);
+    }
     this.localDate = DateTime.utc(date.year, date.month, date.day);
   }
 
