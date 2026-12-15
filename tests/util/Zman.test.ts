@@ -48,6 +48,14 @@ describe('Test Zman', () => {
     t.assert.ok(zman.toString().includes('\nGeoLocation:\t\n\tLocation Name:\t\t\tLakewood\n\tLatitude:\t\t\t40.0°'));
   });
 
+  // Java's StringBuilder.append() prints a missing value as "null".
+  it('toStringPrintsMissingValuesAsNull', (t: TestContext) => {
+    t.plan(1);
+    const zman = new Zman(Duration.fromObject({ minutes: 1 }), 'x');
+    t.assert.strictEqual(zman.toString(),
+        '\nLabel:\tx\nZman:\tnull\nGeoLocation:\tnull\nDuration:\tPT1M\nDescription:\tnull');
+  });
+
   // Java's Duration.toString() normalizes into hours, minutes and seconds.
   it('toStringPrintsDurationLikeJava', (t: TestContext) => {
     t.plan(2);

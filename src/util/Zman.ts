@@ -346,11 +346,12 @@ export class Zman {
   }
 
   toString(): string {
-    return (`\nLabel:\t${this.label}`)
-        .concat(`\nZman:\t${this.zman}`)
+    // Java's StringBuilder.append() prints a missing value as "null".
+    return (`\nLabel:\t${this.label ?? 'null'}`)
+        .concat(`\nZman:\t${this.zman?.toString() ?? 'null'}`)
         .concat(`\nGeoLocation:\t${this.getGeoLocation()?.toString().replace(/\n/g, '\n\t') ?? 'null'}`)
-        .concat(`\nDuration:\t${this.duration && DurationUtils.toString(this.duration)}`)
-        .concat(`\nDescription:\t${this.description}`);
+        .concat(`\nDuration:\t${this.duration ? DurationUtils.toString(this.duration) : 'null'}`)
+        .concat(`\nDescription:\t${this.description ?? 'null'}`);
   }
 }
 
