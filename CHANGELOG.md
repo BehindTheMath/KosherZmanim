@@ -220,6 +220,10 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
   `getZmanimJson({ date: 'not-a-date' })` used to return `"date": "Invalid DateTime"` with every zman `"N/A"`.
 * `Zman.toString()` prints a missing label, zman, duration or description as `null`, as KosherJava does. It used to
   print `undefined`.
+* `ZmanimCalendar.isAssurBemelacha()` throws a `NullPointerException` for a `null` `tzais` on a day when melacha
+  is prohibited, as KosherJava does. It used to return `false`.
+* `GeoLocation.equals()` treats a latitude, longitude or elevation of `0` and `-0` as different, as KosherJava's
+  `Double.compare()` does.
 * `Zman.compareNameOrder()` sorts a zman with no label before one labelled `''`, as KosherJava's `NAME_ORDER` does. It
   used to treat the two as equal.
 * `getZmanimJson()` now takes the date at the location (`timeZoneId`) rather than on the host. With no `date`, it uses

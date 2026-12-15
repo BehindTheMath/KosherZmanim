@@ -1232,7 +1232,10 @@ export class ZmanimCalendar extends AstronomicalCalendar {
     }
 
     // is shabbos or YT and it is before tzais
-    return jewishCalendar.isAssurBemelacha() && currentTime <= tzais;
+    if (!jewishCalendar.isAssurBemelacha()) return false;
+    // KosherJava's `compareTo()` throws a `NullPointerException` here implicitly.
+    if (tzais === null) throw new NullPointerException();
+    return currentTime <= tzais;
   }
 
   /**

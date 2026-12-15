@@ -529,9 +529,10 @@ export class GeoLocation {
     if (!object || !(object instanceof GeoLocation)) return false;
 
     const geo: GeoLocation = object;
-    return this.latitude === geo.latitude
-        && this.longitude === geo.longitude
-        && this.elevation === geo.elevation
+    // Object.is() matches Java's Double.compare() == 0: NaN equals NaN, and 0.0 differs from -0.0.
+    return Object.is(this.latitude, geo.latitude)
+        && Object.is(this.longitude, geo.longitude)
+        && Object.is(this.elevation, geo.elevation)
         && this.locationName === geo.locationName
         && this.zoneId === geo.getZoneId();
   }

@@ -144,6 +144,12 @@ describe('Test GeoLocation', () => {
     t.assert.ok(!a.equals(c));
   });
 
+  // Java compares coordinates with Double.compare(), so 0.0 and -0.0 differ.
+  it('equalsDistinguishesNegativeZero', (t: TestContext) => {
+    t.plan(1);
+    t.assert.ok(!new GeoLocation('a', 0, 0, 'UTC').equals(new GeoLocation('a', 0, -0, 'UTC')));
+  });
+
   it('cloneProducesIndependentCopy', (t: TestContext) => {
     t.plan(4);
     const geoLocation = new GeoLocation('Lakewood, NJ', 40.0828, -74.2094, 20, NY);
