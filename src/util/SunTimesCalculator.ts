@@ -160,10 +160,9 @@ export class SunTimesCalculator extends AstronomicalCalculator {
   }
 
   /**
-   * Calculate local mean time of rising or setting. By `local' is meant the exact time at the location, assuming that
+   * Calculate local mean time of rising or setting. By 'local' is meant the exact time at the location, assuming that
    * there were no time zone. That is, the time difference between the location and the Meridian depended entirely on
    * the longitude. We can't do anything with this time directly; we must convert it to UTC and then to a local time.
-   * The result is expressed as a fractional number of hours since midnight
    *
    * @param localHour the local hour
    * @param sunRightAscensionHours the sun's right ascension in hours

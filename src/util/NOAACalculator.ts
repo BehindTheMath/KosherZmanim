@@ -12,12 +12,12 @@ import { IllegalArgumentException } from '../polyfills/errors.ts';
  * href="https://noaa.gov">NOAA - National Oceanic and Atmospheric Administration</a>'s <a href =
  * "https://www.srrb.noaa.gov/highlights/sunrise/sunrise.html">Surface Radiation Research Branch</a>. NOAA's <a
  * href="https://www.srrb.noaa.gov/highlights/sunrise/solareqns.PDF">implementation</a> is based on equations from <a
- * href="https://www.willbell.com/math/mc1.htm">Astronomical Algorithms</a> by <a
+ * href="https://www.amazon.com/Astronomical-Table-Sun-Moon-Planets/dp/1942675038/">Astronomical Algorithms</a> by <a
  * href="https://en.wikipedia.org/wiki/Jean_Meeus">Jean Meeus</a>. Added to the algorithm is an adjustment of the zenith
  * to account for elevation. The algorithm can be found in the <a
  * href="https://en.wikipedia.org/wiki/Sunrise_equation">Wikipedia Sunrise Equation</a> article.
  *
- * @author © Eliyahu Hershfeld 2011 - 2019
+ * @author © Eliyahu Hershfeld 2011 - 2026
  */
 export class NOAACalculator extends AstronomicalCalculator {
   /**
@@ -27,7 +27,7 @@ export class NOAACalculator extends AstronomicalCalculator {
   private static readonly JULIAN_DAY_JAN_1_2000: number = 2451545;
 
   /**
-   * Julian days per century
+   * Julian days per century.
    */
   private static readonly JULIAN_DAYS_PER_CENTURY: number = 36525;
 
@@ -408,7 +408,7 @@ export class NOAACalculator extends AstronomicalCalculator {
 
   /**
    * Return the <a href="https://en.wikipedia.org/wiki/Universal_Coordinated_Time">Universal Coordinated Time</a> (UTC) of the
-   * current day <a href="http://en.wikipedia.org/wiki/Noon#Solar_noon">solar noon</a> or the upcoming midnight (about 12 hours
+   * current day <a href="https://en.wikipedia.org/wiki/Noon#Solar_noon">solar noon</a> or the upcoming midnight (about 12 hours
    * after solar noon) of the given day at the given location on earth.
    *
    * @param julianDay The Julian day since <a href="https://en.wikipedia.org/wiki/Epoch_(astronomy)#J2000">J2000.0</a>.

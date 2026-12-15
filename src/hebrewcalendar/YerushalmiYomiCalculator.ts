@@ -32,18 +32,10 @@ export class YerushalmiYomiCalculator {
   */
 
   /**
-   * Returns the <a href="https://en.wikipedia.org/wiki/Daf_Yomi">Daf Yomi</a>
-   * <a href="https://en.wikipedia.org/wiki/Jerusalem_Talmud">Yerusalmi</a> page ({@link Daf}) for the given date.
-   * The first Daf Yomi cycle started on 15 Shevat (Tu Bishvat), 5740 (February, 2, 1980) and calculations
-   * prior to this date will result in an IllegalArgumentException thrown. A null will be returned on Tisha B'Av or
-   * Yom Kippur.
-   *
-   * @param jewishCalendar
-   *            the calendar date for calculation
-   * @return the {@link Daf} or null if the date is on Tisha B'Av or Yom Kippur.
-   *
-   * @throws IllegalArgumentException
-   *             if the date is prior to the February 2, 1980, the start of the first Daf Yomi Yerushalmi cycle
+   * Returns the Daf Yomi Yerushalmi page for a given Jewish date.
+   * Returns null on Yom Kippur or Tisha B’Av.
+   * @param jewishCalendar the <code>JewishCalendar</code> to set.
+   * @return the daf.
    */
   public static getDafYomiYerushalmi(jewishCalendar: JewishCalendar): Daf | null {
     const requested: DateTime = jewishCalendar.getLocalDate();

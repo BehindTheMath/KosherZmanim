@@ -77,7 +77,7 @@ export class SPACalculator extends AstronomicalCalculator {
   private temperature: number = 10;
 
   /**
-   * An <code>enum</code> to indicate what type of solar event ({@link #SUNRISE SUNRISE}, {@link #SUNSET SUNSET},
+   * An {@code enum} to indicate what type of solar event ({@link #SUNRISE SUNRISE}, {@link #SUNSET SUNSET},
    * {@link #NOON NOON} or {@link #MIDNIGHT MIDNIGHT}) is being calculated.
    */
   protected static readonly SolarEvent = {

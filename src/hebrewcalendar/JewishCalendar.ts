@@ -9,7 +9,7 @@ const { MONDAY, TUESDAY, THURSDAY, FRIDAY, SATURDAY } = Calendar;
 
 /** The {@link Parshah} members, without the reverse mapping. */
 const parshiyos = {
-  /** NONE - A week without any <em>parshah</em> such as <em>Shabbos Chol Hamoed</em> */
+  /** NONE A week without any <em>parshah</em> such as <em>Shabbos Chol Hamoed</em> */
   NONE: 0,
   BERESHIS: 1,
   NOACH: 2,
@@ -139,10 +139,10 @@ export const Parshah: Readonly<typeof parshiyos & Record<Parshah, keyof typeof p
  * @author © Eliyahu Hershfeld 2011 - 2026
  */
 export class JewishCalendar extends JewishDate {
-  /** The 14th day of Nisan, the day before Pesach (Passover). */
+  /** The 14th day of Nissan, the day before Pesach (Passover). */
   public static readonly EREV_PESACH: number = 0;
 
-  /** The holiday of Pesach (Passover) on the 15th (and 16th out of Israel) day of Nisan. */
+  /** The holiday of Pesach (Passover) on the 15th (and 16th out of Israel) day of Nissan. */
   public static readonly PESACH: number = 1;
 
   /** Chol Hamoed (interim days) of Pesach (Passover) */
@@ -230,7 +230,7 @@ export class JewishCalendar extends JewishDate {
    */
   public static readonly ROSH_CHODESH: number = 28;
 
-  /** Yom HaShoah, Holocaust Remembrance Day, usually held on the 27th of Nisan. If it falls on a Friday, it is moved
+  /** Yom HaShoah, Holocaust Remembrance Day, usually held on the 27th of Nissan. If it falls on a Friday, it is moved
    * to the 26th, and if it falls on a Sunday it is moved to the 28th. A {@link #isUseModernHolidays() modern holiday}.
    */
   public static readonly YOM_HASHOAH: number = 29;
@@ -267,7 +267,7 @@ export class JewishCalendar extends JewishDate {
   public static readonly YOM_KIPPUR_KATAN: number = 36;
 
   /**
-   * The Monday, Thursday and Monday after the first <em>Shabbos</em> after <em>Rosh Chodesh Cheshvan</em> and <em>Iyar</em> are BeHab
+   * The Monday, Thursday and Monday after the first <em>Shabbos</em> after <em>Rosh Chodesh Cheshvan</em> and <em>Iyar</em>) are BeHab
    * days. This constant is not actively in use.
    * @see #isBeHaB()
    */
@@ -319,7 +319,8 @@ export class JewishCalendar extends JewishDate {
 
   /**
    * Is this calendar set to return modern Israeli national holidays. By default, this value is false. The holidays
-   * are: <em>Yom HaShoah</em>, <em>Yom Hazikaron</em>, <em>Yom Ha'atzmaut</em> and <em>Yom Yerushalayim</em>.
+   * are {@link #YOM_HASHOAH <em>Yom HaShoah</em>}, {@link #YOM_HAZIKARON <em>Yom Hazikaron</em>}, {@link
+   * #YOM_HAATZMAUT <em>Yom Ha'atzmaut</em>} and {@link #YOM_YERUSHALAYIM <em>Yom Yerushalayim</em>}.
    *
    * @return the useModernHolidays true if set to return modern Israeli national holidays
    *
@@ -331,7 +332,8 @@ export class JewishCalendar extends JewishDate {
 
   /**
    * Sets the calendar to return modern Israeli national holidays. By default, this value is false. The holidays are:
-   * <em>Yom HaShoah</em>, <em>Yom Hazikaron</em>, <em>Yom Ha'atzmaut</em> and <em>Yom Yerushalayim</em>.
+   * {@link #YOM_HASHOAH <em>Yom HaShoah</em>}, {@link #YOM_HAZIKARON <em>Yom Hazikaron</em>}, {@link
+   * #YOM_HAATZMAUT <em>Yom Ha'atzmaut</em>} and {@link #YOM_YERUSHALAYIM <em>Yom Yerushalayim</em>}.
    *
    * @param useModernHolidays
    *            the useModernHolidays to set
@@ -352,31 +354,53 @@ export class JewishCalendar extends JewishDate {
   */
 
   /**
-   * A constructor that initializes the date to the {@link java.util.Date Date} parameter.
+   * A constructor that initializes the date to the {@link java.util.Calendar Calendar} parameter.
    *
-   * @param date
-   *            the <code>Date</code> to set the calendar to
+   * @param zonedDateTime
+   *            the <code>ZonedDateTime</code> to set the calendar to
    */
   /*
-      public JewishCalendar(date: Date) {
-          super(date);
+      public JewishCalendar(ZonedDateTime zonedDateTime) {
+          super(zonedDateTime);
       }
   */
 
   /**
-   * A constructor that initializes the date to the {@link java.util.Calendar Calendar} parameter.
+   * A constructor that initializes the date to the {@link java.time.LocalDate LocalDate} parameter.
    *
-   * @param calendar
-   *            the <code>Calendar</code> to set the calendar to
+   * @param localDate
+   *            the <code>LocalDate</code> to set the calendar to
    */
   /*
-      public JewishCalendar(calendar: GregorianCalendar) {
-          super(calendar);
+      public JewishCalendar(LocalDate localDate) {
+          super(localDate);
       }
   */
 
   /**
    * Creates a Jewish date based on a Jewish year, month and day of month.
+   *
+   * @param jewishYear
+   *            the Jewish year
+   * @param jewishMonth
+   *            the Jewish month. The method expects a 1 for Nissan ... 12 for Adar and 13 for Adar II. Use the
+   *            constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any
+   *            confusion.
+   * @param jewishDayOfMonth
+   *            the Jewish day of month. If 30 is passed in for a month with only 29 days (for example {@link #IYAR},
+   *            or {@link #KISLEV} in a year that {@link #isKislevShort()}), the 29th (last valid date of the month)
+   *            will be set
+   * @throws IllegalArgumentException
+   *             if the day of month is &lt; 1 or &gt; 30, or a year of &lt; 0 is passed in.
+   */
+  /*
+      public JewishCalendar(int jewishYear, int jewishMonth, int jewishDayOfMonth) {
+          super(jewishYear, jewishMonth, jewishDayOfMonth);
+      }
+  */
+
+  /**
+   * Creates a Jewish date based on a Jewish date and whether in Israel
    *
    * @param jewishYear
    *            the Jewish year
@@ -390,29 +414,6 @@ export class JewishCalendar extends JewishDate {
    *            will be set.
    * @param inIsrael
    *            whether in Israel. This affects <em>Yom Tov</em> calculations
-   */
-  /*
-      public JewishCalendar(jewishYear: number, jewishMonth: number, jewishDayOfMonth: number, inIsrael: boolean) {
-          super(jewishYear, jewishMonth, jewishDayOfMonth, inIsrael);
-          setInIsrael(inIsrael);
-      }
-  */
-
-  /**
-   * Creates a Jewish date based on a Jewish date and whether in Israel
-   *
-   * @param jewishYear
-   *            the Jewish year
-   * @param jewishMonth
-   *            the Jewish month. The method expects a 1 for Nissan ... 12 for Adar and 13 for Adar II. Use the
-   *            constants {@link #NISSAN} ... {@link #ADAR} (or {@link #ADAR_II} for a leap year Adar II) to avoid any
-   *            confusion.
-   * @param jewishDayOfMonth
-   *            the Jewish day of month. If 30 is passed in for a month with only 29 days (for example {@link #IYAR},
-   *            or {@link #KISLEV} in a year that {@link #isKislevShort()}), the 29th (last valid date of the month)
-   *            will be set
-   * @param inIsrael
-   *            whether in Israel. This affects Yom Tov calculations
    */
   constructor(jewishYear: number, jewishMonth: number, jewishDayOfMonth: number, inIsrael?: boolean);
   constructor(date: Date);
@@ -439,7 +440,7 @@ export class JewishCalendar extends JewishDate {
   /**
    * Gets whether Israel holiday scheme is used or not. The default (if not set) is false.
    *
-   * @return if the if the calendar is set to Israel
+   * @return if the calendar is set to Israel
    *
    * @see #setInIsrael(boolean)
    */
@@ -471,10 +472,11 @@ export class JewishCalendar extends JewishDate {
 
   /**
    * <a href="https://en.wikipedia.org/wiki/Birkat_Hachama">Birkas Hachamah</a> is recited every 28 years based on
-   * Tekufas Shmulel (Julian years) that a year is 365.25 days. The <a href="https://en.wikipedia.org/wiki/Maimonides">Rambam</a>
-   * in <a href="https://hebrewbooks.org/pdfpager.aspx?req=14278&amp;st=&amp;pgnum=323">Hilchos Kiddush Hachodesh 9:3</a> states that
-   * tekufas Nisan of year 1 was 7 days + 9 hours before molad Nisan. This is calculated as every 10,227 days (28 * 365.25).
-   * @return true for a day that Birkas Hachamah is recited.
+   * <em>Tekufas Shmuel</em> (Julian years) that a year is 365.25 days. The <a href="https://en.wikipedia.org/wiki/Maimonides"
+   * >Rambam</a> in <a href="https://hebrewbooks.org/pdfpager.aspx?req=14278&amp;st=&amp;pgnum=323">Hilchos Kiddush Hachodesh 9:3</a>
+   * states that <em>tekufas Nissan</em> of year 1 was 7 days + 9 hours before <em>molad Nissan</em>. This is calculated as every
+   * 10,227 days (28 * 365.25).
+   * @return true for a day that <em>Birkas Hachamah</em> is recited.
    */
   public isBirkasHachamah(): boolean {
     // elapsed days since molad ToHu
@@ -494,10 +496,9 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Return the type of year for parshah calculations. The algorithm follows the
+   * Return the type of year for <em>parshah</em> calculations. The algorithm follows the
    * <a href="https://hebrewbooks.org/pdfpager.aspx?req=14268&amp;st=&amp;pgnum=222">Luach Arba'ah Shearim</a> in the Tur Ohr Hachaim.
-   * @return the type of year for parshah calculations.
-   * @todo Use constants in this class.
+   * @return the type of year for <em>parshah</em> calculations.
    */
   private getParshahYearType(): number {
     // plus one to the original Rosh Hashana of year 1 to get a week starting on Sunday
@@ -621,8 +622,8 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns this week's {@link Parshah} if it is <em>Shabbos</em>.
-   * returns Parshah.NONE if a weekday or if there is no <em>parshah</em> that week (for example <em>Yomtov</em> is on <em>Shabbos</em>).
+   * Returns this week's {@link Parshah <em>Parshah</em>} if it is <em>Shabbos</em>. It returns {@link Parshah#NONE} if the date
+   * is a weekday or if there is no <em>parshah</em> that week (for example <em>Yom Tov</em> that falls on a <em>Shabbos</em>).
    *
    * @return the current <em>parshah</em>.
    */
@@ -647,8 +648,8 @@ export class JewishCalendar extends JewishDate {
   /**
    * Returns the upcoming {@link Parshah <em>Parshah</em>} regardless of if it is the weekday or <em>Shabbos</em> (where next
    * Shabbos's <em>Parshah</em> will be returned. This is unlike {@link #getParshah()} that returns {@link Parshah#NONE} if
-   * the date is not <em>Shabbos</em>. If the upcoming Shabbos is a <em>Yom Tov</em> and has no <em>Parshah</em>, the
-   * following week's <em>Parshah</em> will be returned.
+   * the date is not <em>Shabbos</em>. If the upcoming <em>Shabbos</em> is a <em>Yom Tov</em> and has no <em>Parshah</em>, the
+   * following week's <em>parshah</em> will be returned.
    *
    * @return the upcoming <em>parshah</em>.
    */
@@ -930,7 +931,7 @@ export class JewishCalendar extends JewishDate {
   /**
    * Returns true if the current day is <em>Yom Tov</em>. The method returns true even for holidays such as {@link #CHANUKAH}
    * and minor ones such as {@link #TU_BEAV} and {@link #PESACH_SHENI}. <em>Erev Yom Tov</em> (with the exception of
-   * {@link #HOSHANA_RABBA} and <em>erev</em> the second days of <em>Pesach</em>) returns false, as do {@link #isTaanis() fast
+   * {@link #HOSHANA_RABBA} and <em>erev</em> the second days of {@link #PESACH}) returns false, as do {@link #isTaanis() fast
    * days} besides {@link #YOM_KIPPUR}. Use {@link #isAssurBemelacha()} to find the days that have a prohibition of work.
    *
    * @return true if the current day is a Yom Tov
@@ -1000,7 +1001,7 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if the day has candle lighting. This will return true on erev <em>Shabbos</em>, erev <em>Yom Tov</em>, the
+   * Returns true if the day has candle lighting. This will return true on <em>Erev Shabbos</em>, <em>Erev Yom Tov</em>, the
    * first day of <em>Rosh Hashana</em> and the first days of <em>Yom Tov</em> out of Israel. It is identical
    * to calling {@link #isTomorrowShabbosOrYomTov()}.
    *
@@ -1013,8 +1014,8 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if tomorrow is <em>Shabbos</em> or <em>Yom Tov</em>. This will return true on erev <em>Shabbos</em>,
-   * <em>erev Yom Tov</em>, the first day of <em>Rosh Hashana</em> and <em>erev</em> the first days of <em>Yom Tov</em>
+   * Returns true if tomorrow is <em>Shabbos</em> or <em>Yom Tov</em>. This will return true on <em>Erev Shabbos</em>,
+   * <em>Erev Yom Tov</em>, the first day of <em>Rosh Hashana</em> and <em>erev</em> the first days of <em>Yom Tov</em>
    * out of Israel. It is identical to calling {@link #hasCandleLighting()}.
    *
    * @return will return if the next day is <em>Shabbos</em> or <em>Yom Tov</em>.
@@ -1026,8 +1027,8 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if the day is the second day of <em>Yom Tov</em>. This impacts the second day of <em>Rosh Hashana</em>
-   * everywhere, and the second days of Yom Tov in <em>chutz laaretz</em> (out of Israel).
+   * Returns true if the day is the second day of <em>Yom Tov</em>. This impacts the second day of <em>Rosh Hashana</em> everywhere and
+   * the second days of Yom Tov in <em>chutz laaretz</em> (out of Israel).
    *
    * @return  if the day is the second day of <em>Yom Tov</em>.
    */
@@ -1040,9 +1041,9 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if the current day is <em>Aseret Yemei Teshuva</em>.
+   * Returns true if the current day is <em>Aseres Yemei Teshuva</em>.
    *
-   * @return if the current day is <em>Aseret Yemei Teshuva</em>
+   * @return if the current day is <em>Aseres Yemei Teshuva</em>
    */
   public isAseresYemeiTeshuva(): boolean {
     return this.getJewishMonth() === JewishCalendar.TISHREI && this.getJewishDayOfMonth() <= 10;
@@ -1191,8 +1192,9 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if the current day is erev Yom Tov. The method returns true for <em>Erev</em> - <em>Pesach</em> (first and
-   * last days), <em>Shavuos</em>, <em>Rosh Hashana</em>, <em>Yom Kippur</em>, <em>Succos</em> and <em>Hoshana Rabba</em>.
+   * Returns true if the current day is <em>Erev Yom Tov</em>. The method returns true for <em>Erev</em> - <em>Pesach</em>
+   * (first and last days), <em>Shavuos</em>, <em>Rosh Hashana</em>, <em>Yom Kippur</em>, <em>Succos</em> and <em>Hoshana
+   * Rabba</em>.
    *
    * @return true if the current day is <em>Erev</em> - <em>Pesach</em>, <em>Shavuos</em>, <em>Rosh Hashana</em>, <em>Yom
    * Kippur</em>, <em>Succos</em> and <em>Hoshana Rabba</em>.
@@ -1214,9 +1216,9 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns true if the current day is Erev Rosh Chodesh. Returns false for Erev Rosh Hashana
+   * Returns true if the current day is <em>Erev Rosh Chodesh</em>. Returns false for <em>Erev Rosh Hashana</em>.
    *
-   * @return true if the current day is Erev Rosh Chodesh. Returns false for Erev Rosh Hashana
+   * @return true if the current day is <em>Erev Rosh Chodesh</em>. Returns false for <em>Erev Rosh Hashana</em>.
    * @see #isRoshChodesh()
    */
   public isErevRoshChodesh(): boolean {
@@ -1291,7 +1293,7 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Return true if the day is <em>Taanis Bechoros</em> (on <em>erev Pesach</em>). It will return true for the 14th
+   * Return true if the day is <em>Taanis Bechoros</em> (on <em>Erev Pesach</em>). It will return true for the 14th
    * of <em>Nissan</em> if it is not on <em>Shabbos</em>, or if the 12th of <em>Nissan</em> occurs on a Thursday.
    *
    * @return true if today is <em>Taanis Bechoros</em>.
@@ -1413,13 +1415,13 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns the molad in Standard Time in Yerushalayim as a Date. The traditional calculation uses local time. This
-   * method subtracts 20.94 minutes (20 minutes and 56.496 seconds) from the local time (Har Habayis with a longitude
-   * of 35.2354&deg; is 5.2354&deg; away from the %15 timezone longitude) to get to standard time. This method
-   * intentionally uses standard time and not dailight savings time. Java will implicitly format the time to the
+   * Returns the <em>molad</em> in Standard Time in Yerushalayim as a Date. The traditional calculation uses local time.
+   * This method subtracts 20.94 minutes (20 minutes and 56.496 seconds) from the local time (of <em>Har Habayis</em>
+   * with a longitude of 35.2354&deg; is 5.2354&deg; away from the %15 timezone longitude) to get to standard time. This
+   * method intentionally uses standard time and not daylight savings time. Java will implicitly format the time to the
    * default (or set) Timezone.
    *
-   * @return the Date representing the moment of the molad in Yerushalayim standard time (GMT + 2)
+   * @return the Date representing the moment of the <em>molad</em> in Yerushalayim standard time (GMT + 2)
    */
   public getMoladAsInstant(): DateTime {
     const molad: JewishDate = this.getMolad();
@@ -1463,28 +1465,28 @@ export class JewishCalendar extends JewishDate {
   /**
    * Returns the earliest time of <em>Kiddush Levana</em> calculated as 3 days after the molad. This method returns the time
    * even if it is during the day when <em>Kiddush Levana</em> can't be said. Callers of this method should consider
-   * displaying the next <em>tzais</em> if the zman is between <em>alos</em> and <em>tzais</em>.
+   * displaying the next <em>tzais</em> if the <em>zman</em> is between <em>alos</em> and <em>tzais</em>.
    *
    * @return the Date representing the moment 3 days after the molad.
    *
-   * @see ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana3Days()
-   * @see ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana3Days(Instant, Instant)
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana3Days()
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana3Days(Instant, Instant)
    */
   public getTchilasZmanKidushLevana3Days(): DateTime {
     return this.getMoladAsInstant().plus({ hours: 72 }); // 3 days after the molad
   }
 
   /**
-   * Returns the earliest time of Kiddush Levana calculated as 7 days after the molad as mentioned by the <a
-   * href="https://en.wikipedia.org/wiki/Yosef_Karo">Mechaber</a>. See the <a
+   * Returns the earliest time of <em>Kiddush Levana</em> calculated as 7 days after the <em>molad</em> as mentioned
+   * by the <a href="https://en.wikipedia.org/wiki/Yosef_Karo">Mechaber</a>. See the <a
    * href="https://en.wikipedia.org/wiki/Yoel_Sirkis">Bach's</a> opinion on this time. This method returns the time
    * even if it is during the day when <em>Kiddush Levana</em> can't be said. Callers of this method should consider
-   * displaying the next <em>tzais</em> if the zman is between <em>alos</em> and <em>tzais</em>.
+   * displaying the next <em>tzais</em> if the <em>zman</em> is between <em>alos</em> and <em>tzais</em>.
    *
    * @return the Date representing the moment 7 days after the molad.
    *
-   * @see ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana7Days()
-   * @see ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana7Days(Instant, Instant)
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana7Days()
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getTchilasZmanKidushLevana7Days(Instant, Instant)
    */
   public getTchilasZmanKidushLevana7Days(): DateTime {
     return this.getMoladAsInstant().plus({ hours: 168 }); // 7 days after the molad
@@ -1493,16 +1495,17 @@ export class JewishCalendar extends JewishDate {
   /**
    * Returns the latest time of Kiddush Levana according to the <a
    * href="https://en.wikipedia.org/wiki/Yaakov_ben_Moshe_Levi_Moelin">Maharil's</a> opinion that it is calculated as
-   * halfway between molad and molad. This adds half the 29 days, 12 hours and 793 chalakim time between molad and
-   * molad (14 days, 18 hours, 22 minutes and 666 milliseconds) to the month's molad. This method returns the time
-   * even if it is during the day when <em>Kiddush Levana</em> can't be said. Callers of this method should consider
-   * displaying <em>alos</em> before this time if the zman is between <em>alos</em> and <em>tzais</em>.
+   * halfway between <em>molad</em> and <em>molad</em>. This adds half the 29 days, 12 hours and 793 <em>chalakim</em>
+   * time between <em>molad</em> and <em>molad</em> (14 days, 18 hours, 22 minutes and 666 milliseconds) to the month's
+   * <em>molad</em>. This method returns the time even if it is during the day when <em>Kiddush Levana</em> can't be
+   * recited. Callers of this method should consider displaying <em>alos</em> before this time if the <em>zman</em> is
+   * between <em>alos</em> and <em>tzais</em>.
    *
-   * @return the Date representing the moment halfway between molad and molad.
+   * @return the Date representing the moment halfway between <em>molad</em> and <em>molad</em>.
    *
    * @see #getSofZmanKidushLevana15Days()
-   * @see ComprehensiveZmanimCalendar#getSofZmanKidushLevanaBetweenMoldos()
-   * @see ComprehensiveZmanimCalendar#getSofZmanKidushLevanaBetweenMoldos(Instant, Instant)
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getSofZmanKidushLevanaBetweenMoldos()
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getSofZmanKidushLevanaBetweenMoldos(Instant, Instant)
    */
   public getSofZmanKidushLevanaBetweenMoldos(): DateTime {
     const molad: DateTime = this.getMoladAsInstant();
@@ -1521,21 +1524,21 @@ export class JewishCalendar extends JewishDate {
   }
 
   /**
-   * Returns the latest time of Kiddush Levana calculated as 15 days after the molad. This is the opinion brought down
-   * in the Shulchan Aruch (Orach Chaim 426). It should be noted that some opinions hold that the
-   * <a href="https://en.wikipedia.org/wiki/Moses_Isserles">Rema</a> who brings down the opinion of the <a
-   * href="https://en.wikipedia.org/wiki/Yaakov_ben_Moshe_Levi_Moelin">Maharil's</a> of calculating
-   * {@link #getSofZmanKidushLevanaBetweenMoldos() half way between molad and mold} is of the opinion that Mechaber
-   * agrees to his opinion. Also see the Aruch Hashulchan. For additional details on the subject, See Rabbi Dovid
-   * Heber's very detailed writeup in Siman Daled (chapter 4) of <a
+   * Returns the latest time of <em>Kiddush Levana</em> calculated as 15 days after the <em>molad.</em> This is the
+   * opinion brought down in the Shulchan Aruch (Orach Chaim 426). It should be noted that some opinions hold that
+   * the <a href="https://en.wikipedia.org/wiki/Moses_Isserles">Rema</a> who brings down the <a
+   * href="https://en.wikipedia.org/wiki/Yaakov_ben_Moshe_Levi_Moelin">Maharil's</a> opinion of calculating it as
+   * {@link #getSofZmanKidushLevanaBetweenMoldos() half way between <em>molad</em> and <em>molad</em>} is of the
+   * opinion of the Mechaber as well. Also see the Aruch Hashulchan. For additional details on the subject, See Rabbi
+   * Dovid Heber's very detailed writeup in Siman Daled (chapter 4) of <a
    * href="https://www.worldcat.org/oclc/461326125">Shaarei Zmanim</a>. This method returns the time even if it is during
    * the day when <em>Kiddush Levana</em> can't be said. Callers of this method should consider displaying <em>alos</em>
-   * before this time if the zman is between <em>alos</em> and <em>tzais</em>.
+   * before this time if the <em>zman</em> is between <em>alos</em> and <em>tzais</em>.
    *
-   * @return the Date representing the moment 15 days after the molad.
+   * @return the Date representing the moment 15 days after the <em>molad</em>.
    * @see #getSofZmanKidushLevanaBetweenMoldos()
-   * @see ComprehensiveZmanimCalendar#getSofZmanKidushLevana15Days()
-   * @see ComprehensiveZmanimCalendar#getSofZmanKidushLevana15Days(Instant, Instant)
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getSofZmanKidushLevana15Days()
+   * @see com.kosherjava.zmanim.ComprehensiveZmanimCalendar#getSofZmanKidushLevana15Days(Instant, Instant)
    */
   public getSofZmanKidushLevana15Days(): DateTime {
     return this.getMoladAsInstant().plus({ hours: 24 * 15 });

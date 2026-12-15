@@ -807,9 +807,9 @@ export class HebrewDateFormatter {
    * Returns a Hebrew formatted string of a number. The method can calculate from 0 to 9999.
    * <ul>
    * <li>Single digit numbers such as 3, 30 and 100 will be returned with a ׳ (<a
-   * href="http://en.wikipedia.org/wiki/Geresh">Geresh</a>) appended as at the end. For example ג׳, ל׳ and ק׳</li>
+   * href="https://en.wikipedia.org/wiki/Geresh">Geresh</a>) appended as at the end. For example ג׳, ל׳ and ק׳</li>
    * <li>multi digit numbers such as 21 and 769 will be returned with a ״ (<a
-   * href="http://en.wikipedia.org/wiki/Gershayim">Gershayim</a>) between the second to last and last letters. For
+   * href="https://en.wikipedia.org/wiki/Gershayim">Gershayim</a>) between the second to last and last letters. For
    * example כ״א, תשכ״ט</li>
    * <li>15 and 16 will be returned as ט״ו and ט״ז</li>
    * <li>Single digit numbers (years assumed) such as 6000 (%1000=0) will be returned as ו׳אלפים</li>

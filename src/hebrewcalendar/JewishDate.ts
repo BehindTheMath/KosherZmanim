@@ -19,8 +19,8 @@ const TRANSLITERATED_MONTHS: string[] = ['Nissan', 'Iyar', 'Sivan', 'Tammuz', 'A
  * note that the calendar does not currently support dates prior to 1/1/1 Gregorian. Also keep in mind that the
  * Gregorian calendar started on October 15, 1582, so any calculations prior to that are suspect (at least from
  * a Gregorian perspective). While 1/1/1 Gregorian and forward are technically supported, any calculations prior to <a
- * href="http://en.wikipedia.org/wiki/Hillel_II">Hillel II's (Hakatan's</a>) calendar (4119 in the Jewish Calendar / 359
- * CE Julian as recorded by <a href="http://en.wikipedia.org/wiki/Hai_Gaon">Rav Hai Gaon</a>) would be just an
+ * href="https://en.wikipedia.org/wiki/Hillel_II">Hillel II's (Hakatan's</a>) calendar (4119 in the Jewish Calendar / 359
+ * CE Julian as recorded by <a href="https://en.wikipedia.org/wiki/Hai_Gaon">Rav Hai Gaon</a>) would be just an
  * approximation.
  *
  * This open source Java code was written by <a href="https://www.linkedin.com/in/avromf/">Avrom Finkelstein</a> from his C++
@@ -29,12 +29,12 @@ const TRANSLITERATED_MONTHS: string[] = ['Nissan', 'Iyar', 'Sivan', 'Tammuz', 'A
  *
  * Some of Avrom's original C++ code was translated from
  * <a href="https://web.archive.org/web/20120124134148/http://emr.cs.uiuc.edu/~reingold/calendar.C">C/C++ code</a> in
- * <a href="http://www.calendarists.com">Calendrical Calculations</a> by Nachum Dershowitz and Edward M.
+ * <a href="https://www.calendarists.com">Calendrical Calculations</a> by Nachum Dershowitz and Edward M.
  * Reingold, Software-- Practice &amp; Experience, vol. 20, no. 9 (September, 1990), pp. 899- 928. Any method with the mark
  * "ND+ER" indicates that the method was taken from this source with minor modifications.
  *
  * If you are looking for a class that implements a Jewish calendar version of the Calendar class, one is available from
- * the <a href="http://site.icu-project.org/" >ICU (International Components for Unicode)</a> project, formerly part of
+ * the <a href="https://site.icu-project.org/" >ICU (International Components for Unicode)</a> project, formerly part of
  * IBM's DeveloperWorks.
  *
  * @see JewishCalendar

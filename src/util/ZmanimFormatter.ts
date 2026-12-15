@@ -71,6 +71,7 @@ export class ZmanimFormatter {
   private useSeconds: boolean = false;
 
   /**
+   * Should milliseconds be used in formatting time.
    * @see #setSettings(boolean, boolean, boolean)
    */
   private useMillis: boolean = false;
@@ -150,14 +151,10 @@ export class ZmanimFormatter {
    * @param zoneId the {@code ZoneId} {@code Object}.
    */
   /*
-      public ZmanimFormatter(timeZone: TimeZone) {
-          this(0, new SimpleDateFormat("h:mm:ss"), timeZone);
+      public ZmanimFormatter(ZoneId zoneId) {
+          this(SEXAGESIMAL_SECONDS_FORMAT, DateTimeFormatter.ofPattern("h:mm:ss"), zoneId);
       }
   */
-
-  // public ZmanimFormatter() {
-  // this(0, new SimpleDateFormat("h:mm:ss"), TimeZone.getTimeZone("UTC"));
-  // }
 
   /**
    * ZmanimFormatter constructor using various formatting options.
@@ -355,8 +352,8 @@ export class ZmanimFormatter {
    *
    * If a zman does not occur, the value "N/A" will be returned.
    *
-   * Note that the output uses the <a href="http://www.w3.org/TR/xmlschema11-2/#dateTime">xsd:dateTime</a> format for
-   * times such as sunrise, and <a href="http://www.w3.org/TR/xmlschema11-2/#duration">xsd:duration</a> format for
+   * Note that the output uses the <a href="https://www.w3.org/TR/xmlschema11-2/#dateTime">xsd:dateTime</a> format for
+   * times such as sunrise, and <a href="https://www.w3.org/TR/xmlschema11-2/#duration">xsd:duration</a> format for
    * times that are a duration such as the length of a
    * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour}. The output of this method is
    * returned by the {@link #toString() toString}.
@@ -394,8 +391,8 @@ export class ZmanimFormatter {
    * }
    * }
    *
-   * Note that the output uses the <a href="http://www.w3.org/TR/xmlschema11-2/#dateTime">xsd:dateTime</a> format for
-   * times such as sunrise, and <a href="http://www.w3.org/TR/xmlschema11-2/#duration">xsd:duration</a> format for
+   * Note that the output uses the <a href="https://www.w3.org/TR/xmlschema11-2/#dateTime">xsd:dateTime</a> format for
+   * times such as sunrise, and <a href="https://www.w3.org/TR/xmlschema11-2/#duration">xsd:duration</a> format for
    * times that are a duration such as the length of a
    * {@link com.kosherjava.zmanim.AstronomicalCalendar#getTemporalHour() temporal hour}.
    * If a zman does not occur, the value "N/A" will be returned.

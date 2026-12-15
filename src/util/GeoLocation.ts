@@ -9,8 +9,7 @@ import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.
  * specific implementations of the {@link AstronomicalCalculator} to see if elevation is calculated as part of the
  * algorithm.
  *
- * @author &copy; Eliyahu Hershfeld 2004 - 2016
- * @version 1.1
+ * @author © Eliyahu Hershfeld 2004 - 2026
  */
 export class GeoLocation {
   /**
@@ -113,7 +112,7 @@ export class GeoLocation {
    * @param zoneId the {@code ZoneId} for the location.
    */
   /*
-      public GeoLocation(String name, double latitude, double longitude, TimeZone zoneId) {
+      public GeoLocation(String name, double latitude, double longitude, ZoneId zoneId) {
           this(name, latitude, longitude, 0, zoneId);
       }
   */
@@ -167,7 +166,7 @@ export class GeoLocation {
           setLocationName("Greenwich, England");
           setLongitude(0); // added for clarity
           setLatitude(51.4772);
-          setTimeZone(TimeZone.getTimeZone("GMT"));
+          setZoneId(ZoneId.of("GMT"));
       }
   */
 
@@ -194,25 +193,6 @@ export class GeoLocation {
   public getLatitude(): number {
     return this.latitude;
   }
-
-  /**
-   * Method to set the longitude as a <code>double</code>, for example -74.222 for Lakewood, NJ
-   *
-   * @param longitude
-   *            The degrees of longitude to set as a <code>double</code> between -180.0&deg; and 180.0&deg;. For example
-   *            -74.222 would be used for Lakewood, NJ. Note: for longitudes east of the <a href=
-   *            "https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich) a negative value
-   *            should be used.An IllegalArgumentException will be thrown if the value exceeds the limit.
-   */
-
-  /*
-      public setLongitude(longitude: number): void {
-          if (longitude > 180 || longitude < -180 || Number.isNaN(longitude)) {
-              throw new IllegalArgumentException("Longitude must be between -180 and  180");
-          }
-          this.longitude = longitude;
-      }
-  */
 
   /**
    * Method to set the longitude as a {@code double}, for example -74.222 for Lakewood, NJ

@@ -356,17 +356,15 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   }
 
   /**
-   * Method to return a <em>shaah zmanis</em> (temporal hour) calculated using a dip of 16.1&deg;. This calculation
-   * divides the day based on the opinion that the day runs from dawn to dusk. Dawn for this calculation is when the
-   * sun is 16.1&deg; below the eastern geometric horizon before sunrise and dusk is when the sun is 16.1&deg; below
-   * the western geometric horizon after sunset. This day is split into 12 equal parts with each part being a
-   * <em>shaah zmanis</em>.
+   * Method to return a <em>shaah zmanis</em> (temporal hour) calculated using a dip of 16.1°. This calculation divides the day based
+   * on the opinion that the day runs from dawn to dusk. Dawn for this calculation is when the sun is 16.1° below the eastern
+   * geometric horizon before sunrise and dusk is when the sun is 16.1° below the western geometric horizon after sunset. This day is
+   * split into 12 equal parts with each part being a <em>shaah zmanis</em>.
    *
-   * @return the <code>long</code> millisecond length of a <em>shaah zmanis</em>. If the calculation can't be computed
-   *         such as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
-   *         where the sun may not reach low enough below the horizon for this calculation, a {@link Long#MIN_VALUE}
-   *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   *
+   * @return the {@code Duration}  of a <em>shaah zmanis</em>. If the calculation can't be computed such as northern and
+   *         southern locations even south of the Arctic Circle and north of the Antarctic Circle where the sun may not reach low
+   *         enough below the horizon for this calculation, a {@code null} will be returned. See detailed explanation on top
+   *         of the {@link AstronomicalCalendar} documentation.
    * @see #getAlos16Point1Degrees()
    * @see #getTzais16Point1Degrees()
    * @see #getSofZmanShmaMGA16Point1Degrees()
@@ -2098,7 +2096,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * According to the Yereim, <em>bain hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at
    * sunset. Note that <em>lechumra</em> (of about 14 seconds) a refraction value of 0.5166° as opposed to the traditional 0.566°
    * is used. This is more inline with the actual refraction in <em>Eretz Yisrael</em> and is brought down by <a href=
-   * "http://beinenu.com/rabbis/%D7%94%D7%A8%D7%91-%D7%99%D7%93%D7%99%D7%93%D7%99%D7%94-%D7%9E%D7%A0%D7%AA">Rabbi Yedidya Manet</a>
+   * "https://beinenu.com/rabbis/%D7%94%D7%A8%D7%91-%D7%99%D7%93%D7%99%D7%93%D7%99%D7%94-%D7%9E%D7%A0%D7%AA">Rabbi Yedidya Manet</a>
    * in his <a href="https://www.nli.org.il/en/books/NNL_ALEPH002542826/NLI">Zmanei HaHalacha Lema'aseh</a> (p. 11). That is the
    * first source that I am aware of that calculates degree-based Yereim <em>zmanim</em>. The 0.5166° refraction is also used by
    * the <a href="https://zmanim.online/">Luach Itim Lebinah</a>. Calculating the Yereim's <em>bain hashmashos</em> using 18-minute
@@ -2969,7 +2967,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see JewishCalendar#getSofZmanKidushLevanaBetweenMoldos()
    */
   /*
-    public getSofZmanKidushLevanaBetweenMoldos(): Date {
+    public getSofZmanKidushLevanaBetweenMoldos(): DateTime | null {
         return this.getSofZmanKidushLevanaBetweenMoldos(null, null);
     }
 */
@@ -3030,7 +3028,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *
    */
   /*
-    public getSofZmanKidushLevana15Days(): Date {
+    public getSofZmanKidushLevana15Days(): DateTime | null {
         return this.getSofZmanKidushLevana15Days(null, null);
     }
 */
@@ -3048,7 +3046,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see JewishCalendar#getTchilasZmanKidushLevana3Days()
    */
   /*
-    public getTchilasZmanKidushLevana3Days(): Date {
+    public getTchilasZmanKidushLevana3Days(): DateTime | null {
         return this.getTchilasZmanKidushLevana3Days(null, null);
     }
 */
@@ -3174,7 +3172,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #getTchilasZmanKidushLevana3Days()
    */
   /*
-    public getTchilasZmanKidushLevana7Days(): Date {
+    public getTchilasZmanKidushLevana7Days(): DateTime | null {
         return this.getTchilasZmanKidushLevana7Days(null, null);
     }
 */

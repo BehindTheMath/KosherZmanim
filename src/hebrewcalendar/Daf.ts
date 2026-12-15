@@ -1,7 +1,7 @@
 /**
  * An Object representing a <em>daf</em> (page) in the <a href="https://en.wikipedia.org/wiki/Daf_Yomi">Daf Yomi</a> cycle.
  *
- * @author &copy; Eliyahu Hershfeld 2011 - 2023
+ * @author © Eliyahu Hershfeld 2011 - 2026
  */
 export class Daf {
   /**
@@ -165,19 +165,19 @@ export class Daf {
   }
 
   /**
-   * Getter method to allow retrieving the list of Yerushalmi masechtos transliterated into Latin chars.
+   * Getter method to allow retrieving the list of Yerushalmi <em>masechtos</em> transliterated into Latin chars.
    * The default uses Ashkenazi American English transliteration.
    *
-   * @return the array of transliterated masechta (tractate) names of the Daf Yomi Yerushalmi.
+   * @return the array of transliterated <em>masechta</em> (tractate) names of the Daf Yomi Yerushalmi.
    */
   public static getYerushalmiMasechtosTransliterated(): string[] {
     return Daf.masechtosYerushalmiTransliterated;
   }
 
   /**
-   * Getter method to allow retrieving the list of Yerushalmi masechtos.
+   * Getter method to allow retrieving the list of Yerushalmi <em>masechtos</em>.
    *
-   * @return the array of Hebrew masechta (tractate) names of the Daf Yomi Yerushalmi.
+   * @return the array of Hebrew <em>masechta</em> (tractate) names of the Daf Yomi Yerushalmi.
    */
   public static getYerushalmiMasechtos(): string[] {
     return Daf.masechtosYerushalmi;

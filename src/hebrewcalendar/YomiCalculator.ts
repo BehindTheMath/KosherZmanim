@@ -56,14 +56,15 @@ export class YomiCalculator {
    * cycle beginning on June 24, 1975, the length of the Yerushalmi Shekalim was changed from 13 to 22 daf to follow
    * the <a href="https://en.wikipedia.org/wiki/Vilna_Edition_Shas">Vilna Shas</a> that is in common use today.
    *
-   * @param calendar
-   *            the calendar date for calculation
+   * @param jewishCalendar
+   *            The JewishCalendar date for calculation. TODO: this can be changed to use a regular GregorianCalendar since
+   *            there is nothing specific to the JewishCalendar in this class.
    * @return the {@link Daf}.
    *
    * @throws IllegalArgumentException
-   *             if the date is prior to the September 11, 1923, the start date of the first Daf Yomi cycle
+   *             if the date is prior to the September 11, 1923, the start date of the first Daf Yomi cycle.
    */
-  public static getDafYomiBavli(calendar: JewishCalendar): Daf {
+  public static getDafYomiBavli(jewishCalendar: JewishCalendar): Daf {
     /*
      * The number of daf per masechta. Since the number of blatt in Shekalim changed on the 8th Daf Yomi cycle
      * beginning on June 24, 1975, from 13 to 22, the actual calculation for blattPerMasechta[4] will later be
@@ -72,7 +73,7 @@ export class YomiCalculator {
     const blattPerMasechta: number[] = [64, 157, 105, 121, 22, 88, 56, 40, 35, 31, 32, 29, 27, 122, 112, 91, 66, 49, 90, 82,
       119, 119, 176, 113, 24, 49, 76, 14, 120, 110, 142, 61, 34, 34, 28, 22, 4, 9, 5, 73];
 
-    const date: DateTime = calendar.getLocalDate();
+    const date: DateTime = jewishCalendar.getLocalDate();
 
     let dafYomi: Daf;
     const julianDay: number = this.getJulianDay(date);
@@ -122,7 +123,7 @@ export class YomiCalculator {
   }
 
   /**
-   * Return the <a href="http://en.wikipedia.org/wiki/Julian_day">Julian day</a> from a Java Calendar.
+   * Return the <a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a> from a Java Calendar.
    *
    * @param localDate
    *            The Java {@link java.time.LocalDate} of the date to be calculated

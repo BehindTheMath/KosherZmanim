@@ -391,7 +391,7 @@ export class AstronomicalCalendar {
    *         returned. See detailed explanation on top of the page.
    */
   /*
-      public getTemporalHour(): number {
+      public getTemporalHour(): Duration | null {
           return this.getTemporalHour(this.getSeaLevelSunrise(), this.getSeaLevelSunset());
       }
   */
@@ -437,8 +437,9 @@ export class AstronomicalCalendar {
    * @see com.kosherjava.zmanim.util.SunTimesCalculator#getUTCNoon(LocalDate, GeoLocation)
    */
   /*
-      public getSunTransit(): Date {
-          return this.getSunTransit(getSeaLevelSunrise(), this.getSeaLevelSunset());
+      public getSunTransit(): DateTime | null {
+          const noon = this.getAstronomicalCalculator().getUTCNoon(this.getAdjustedLocalDate(), this.getGeoLocation());
+          return this.getInstantFromTime(noon, AstronomicalCalendar.SolarEvent.NOON);
       }
   */
 
@@ -500,7 +501,7 @@ export class AstronomicalCalendar {
   }
 
   /**
-   * An enum to indicate what type of solar event is being calculated.
+   * An {@code enum} to indicate what type of solar event is being calculated.
    */
   protected static readonly SolarEvent = {
     /** SUNRISE A solar event related to sunrise */

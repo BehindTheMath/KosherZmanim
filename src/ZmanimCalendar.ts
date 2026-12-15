@@ -32,7 +32,7 @@ import { Double_MIN_VALUE, DurationUtils } from './polyfills/Utils.ts';
  * impact of elevation on <em>zmanim</em> see:
  * <ul>
  * <li><a href="https://www.nli.org.il/en/books/NNL_ALEPH002542826/NLI">Zmanei Halacha Lema'aseh</a> 4th edition by <a href=
- * "http://beinenu.com/rabbis/%D7%94%D7%A8%D7%91-%D7%99%D7%93%D7%99%D7%93%D7%99%D7%94-%D7%9E%D7%A0%D7%AA">Rabbi Yedidya Manat</a>.
+ * "https://beinenu.com/rabbis/%D7%94%D7%A8%D7%91-%D7%99%D7%93%D7%99%D7%93%D7%99%D7%94-%D7%9E%D7%A0%D7%AA">Rabbi Yedidya Manat</a>.
  * See section 1, pages 11-12 for a very concise write-up, with details in section 2, pages 37 - 63 and 133 - 151.</li>
  * <li><a href="https://www.worldcat.org/oclc/1158574217">Zmanim Kehilchasam</a> 7th edition, by Rabbi Dovid Yehuda Burstein,  vol 1,
  * chapter 2, pages 95 - 188.</li>
@@ -51,7 +51,7 @@ import { Double_MIN_VALUE, DurationUtils } from './polyfills/Utils.ts';
  */
 export class ZmanimCalendar extends AstronomicalCalendar {
   /**
-   * Is elevation factored in for some zmanim (see {@link #isUseElevation()} for additional information).
+   * Is elevation factored in for some <em>zmanim</em> (see {@link #isUseElevation()} for additional information).
    * @see #isUseElevation()
    * @see #setUseElevation(boolean)
    */
@@ -471,18 +471,32 @@ export class ZmanimCalendar extends AstronomicalCalendar {
   }
 
   /**
-   * A generic method for calculating the latest <em>zman krias shema</em> that calls {@link #getSofZmanShma(Instant, Instant, boolean)}
-   * passing <code>false</code> to the synchronous parameter since there is no way to know if the start and end of the day are
-   * synchronous. Passing true when they are not synchronous is too much of a risk. See information on that method for more details.
+   * A generic method for calculating the latest <em>zman krias shema</em> (time to recite shema in the morning) that is 3 *
+   * <em>shaos zmaniyos</em> (temporal hours) after the start of the day, calculated using the start and end of the day passed
+   * to this method. The time from the start of day to the end of day are divided into 12 <em>shaos zmaniyos</em> (temporal
+   * hours), and the latest <em>zman krias shema</em> is calculated as 3 of those <em>shaos zmaniyos</em> after the beginning of
+   * the day. If {@link #isUseAstronomicalChatzosForOtherZmanim()} is <code>true</code>, the 3 <em>shaos zmaniyos</em> will be
+   * based on 1/6 of the time between sunrise and {@link #getSunTransit() astronomical <em>chatzos</em>}. As an example, passing
+   * {@link #getSunrise() sunrise} and {@link #getSunset() sunset} or {@link #getSeaLevelSunrise() sea level
+   * sunrise} and {@link #getSeaLevelSunset() sea level sunset} to this method (or {@link #getSunriseBasedOnElevationSetting()} and
+   * {@link #getSunsetBasedOnElevationSetting()} that is driven off the {@link #isUseElevation()} setting) will return <em>sof zman
+   * krias shema</em> according to the opinion of the <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a>. In cases where
+   * the start and end dates are not synchronous such as in {@link ComprehensiveZmanimCalendar
+   * #getSofZmanShmaAlos16Point1ToTzaisGeonim7Point083Degrees()} <code>false</code> should be passed to the synchronous parameter
+   * to ensure that {@link #isUseAstronomicalChatzosForOtherZmanim()} will not be used.
+   *
    * @param startOfDay the start of day for calculating <em>zman krias shema</em>. This can be sunrise or any <em>alos</em> passed
    *         to this method.
    * @param endOfDay the end of day for calculating <em>zman krias shema</em>. This can be sunset or any <em>tzais</em> passed to
    *         this method.
+   * @param synchronous If the <em>zman</em> has a synchronous start and end of the day. If this is <code>false</code>, using a
+   *         {@link #isUseAstronomicalChatzosForOtherZmanim()} makes no sense and will be ignored even if set to true, since by
+   *         definition <em>chatzos</em> will not be the middle of the day for the <em>zman</em>.
+   * @see #isUseAstronomicalChatzosForOtherZmanim()
    * @return the <code>Instant</code> of the latest <em>zman shema</em> based on the start and end of day times passed to this
    *         method. If the calculation can't be computed such as in the Arctic Circle where there is at least one day
    *         a year where the sun does not rise, and one where it does not set, a <code>null</code> will be returned. See
    *         detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   * @see #getSofZmanShma(Instant, Instant, boolean)
    */
   public getSofZmanShma(startOfDay: DateTime | null, endOfDay: DateTime | null, synchronous?: boolean): DateTime | null {
     if (this.isUseAstronomicalChatzosForOtherZmanim() && synchronous) {
@@ -507,7 +521,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getSofZmanShma(Instant, Instant, boolean)
    */
   /*
-  public Date getSofZmanShma(Date startOfDay, Date endOfDay) {
+  public Instant getSofZmanShma(Instant startOfDay, Instant endOfDay) {
     return getSofZmanShma(startOfDay, endOfDay, false);
   }
   */
@@ -722,7 +736,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getSofZmanShma(Instant, Instant, boolean)
    */
   /*
-  public Date getSofZmanTfila(Date startOfDay, Date endOfDay) {
+  public Instant getSofZmanTfila(Instant startOfDay, Instant endOfDay) {
     return getSofZmanTfila(startOfDay, endOfDay, false);
   }
   */
@@ -829,7 +843,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getMinchaGedola(Instant, Instant, boolean)
    */
   /*
-  public Date getMinchaGedola(Date startOfDay, Date endOfDay) {
+  public Instant getMinchaGedola(Instant startOfDay, Instant endOfDay) {
     return getMinchaGedola(startOfDay, endOfDay, false);
   }
   */
@@ -913,7 +927,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getSamuchLeMinchaKetana(Instant, Instant, boolean)
    */
   /*
-  public Date getSamuchLeMinchaKetana(Date startOfDay, Date endOfDay) {
+  public Instant getSamuchLeMinchaKetana(Instant startOfDay, Instant endOfDay) {
     return getSamuchLeMinchaKetana(startOfDay, endOfDay, false);
   }
   */
@@ -971,7 +985,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getMinchaKetana(Instant, Instant, boolean)
    */
   /*
-  public Date getMinchaKetana(Date startOfDay, Date endOfDay) {
+  public Instant getMinchaKetana(Instant startOfDay, Instant endOfDay) {
     return getMinchaKetana(startOfDay, endOfDay, false);
   }
   */
@@ -1052,7 +1066,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    * @see #getPlagHamincha(Instant, Instant, boolean)
    */
   /*
-   public Date getPlagHamincha(Date startOfDay, Date endOfDay) {
+   public Instant getPlagHamincha(Instant startOfDay, Instant endOfDay) {
      return getPlagHamincha(startOfDay, endOfDay, false);
    }
   */
