@@ -187,11 +187,6 @@ export class ZmanimFormatter {
     }
 
     this.setZoneId(zoneId!);
-
-    if (this.prependZeroHours) {
-      this.hourNF = 2;
-    }
-
     this.setTimeFormat(format);
     this.setDateTimeFormatter(dateTimeFormatter);
   }

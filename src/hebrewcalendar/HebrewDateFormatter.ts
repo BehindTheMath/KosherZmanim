@@ -355,7 +355,7 @@ export class HebrewDateFormatter {
    * "צום גדליה", "ערב יום כיפור", "יום כיפור", "ערב סוכות", "סוכות", "חול המועד סוכות", "הושענא רבה", "שמיני עצרת", "שמחת תורה", "ערב חנוכה", "חנוכה", "עשרה בטבת",
    * "ט״ו בשבט", "תענית אסתר", "פורים", "שושן פורים", "פורים קטן", "ראש חודש", "יום השואה", "יום הזיכרון", "יום העצמאות", "יום ירושלים", "ל״ג בעומר", "שושן פורים קטן"]</code>
    */
-  private static readonly hebrewHolidays: string[] = ['ערב פסח', 'פסח',
+  private readonly hebrewHolidays: string[] = ['ערב פסח', 'פסח',
     'חול המועד פסח',
     'פסח שני', 'ערב שבועות',
     'שבועות',
@@ -400,11 +400,11 @@ export class HebrewDateFormatter {
     if (index === JewishCalendar.CHANUKAH) {
       const dayOfChanukah: number = jewishCalendar.getDayOfChanukah();
       return this.hebrewFormat
-          ? (`${this.formatHebrewNumber(dayOfChanukah)} ${HebrewDateFormatter.hebrewHolidays[index]}`)
+          ? (`${this.formatHebrewNumber(dayOfChanukah)} ${this.hebrewHolidays[index]}`)
           : (`${this.transliteratedHolidays[index]} ${dayOfChanukah}`);
     }
     if (index === -1) return '';
-    return this.hebrewFormat ? HebrewDateFormatter.hebrewHolidays[index] : this.transliteratedHolidays[index];
+    return this.hebrewFormat ? this.hebrewHolidays[index] : this.transliteratedHolidays[index];
   }
 
   /**
@@ -431,7 +431,7 @@ export class HebrewDateFormatter {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const _jewishCalendar = jewishCalendar.clone() as JewishCalendar;
     _jewishCalendar.setJewishMonth(month);
-    formattedRoshChodesh = this.hebrewFormat ? HebrewDateFormatter.hebrewHolidays[JewishCalendar.ROSH_CHODESH]
+    formattedRoshChodesh = this.hebrewFormat ? this.hebrewHolidays[JewishCalendar.ROSH_CHODESH]
         : this.transliteratedHolidays[JewishCalendar.ROSH_CHODESH];
     formattedRoshChodesh += ` ${this.formatMonth(_jewishCalendar)}`;
     return formattedRoshChodesh;
@@ -824,6 +824,7 @@ export class HebrewDateFormatter {
    *
    */
   public formatHebrewNumber(num: number): string {
+    // Java's parameter is an int; a JS number can have a fraction, which this method can't format.
     if (num !== Math.trunc(num)) throw new IllegalArgumentException('number must be an integer.');
 
     if (num < 0) {

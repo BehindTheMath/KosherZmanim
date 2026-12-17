@@ -845,8 +845,8 @@ export class AstronomicalCalendar {
    */
   public clone(): AstronomicalCalendar {
     const clone = Utils.clonePreservingPrototype(this);
-    clone.setGeoLocation(this.getGeoLocation().clone());
-    clone.setAstronomicalCalculator(this.getAstronomicalCalculator().clone());
+    clone.setGeoLocation(this.getGeoLocation().clone()); // consider converting the GeoLocation class to be immutable to avoid the deep copy
+    clone.setAstronomicalCalculator(this.getAstronomicalCalculator().clone()); // likely not needed
 
     return clone;
   }

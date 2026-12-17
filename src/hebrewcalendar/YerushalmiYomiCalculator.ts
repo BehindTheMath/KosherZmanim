@@ -43,7 +43,7 @@ export class YerushalmiYomiCalculator {
     let masechta: number = 0;
     let dafYomi: Daf;
 
-    // There is no Daf Yomi on Yom Kippur or Tisha B'Av.
+    // No Daf Yomi on Yom Kippur or Tisha B'Av
     if (jewishCalendar.getYomTovIndex() === JewishCalendar.YOM_KIPPUR
         || jewishCalendar.getYomTovIndex() === JewishCalendar.TISHA_BEAV) {
       return null;
@@ -53,6 +53,7 @@ export class YerushalmiYomiCalculator {
       throw new IllegalArgumentException(`${requested.toISODate()} is prior to the first Daf Yomi cycle starting on ${YerushalmiYomiCalculator.DAF_YOMI_START_DAY.toISODate()}`);
     }
 
+    // Initialize cycle dates
     let prevCycle: DateTime = YerushalmiYomiCalculator.DAF_YOMI_START_DAY;
     let nextCycle: DateTime = YerushalmiYomiCalculator.getNextCycleStart(prevCycle);
 
@@ -68,7 +69,7 @@ export class YerushalmiYomiCalculator {
     const specialDays: number = YerushalmiYomiCalculator.getNumOfSpecialDays(prevCycle, requested);
     let total: number = dafNo - specialDays;
 
-    // Find the daf.
+    // Find the daf
     // eslint-disable-next-line no-restricted-syntax
     for (const blatt of YerushalmiYomiCalculator.BLATT_PER_MASECHTA) {
       if (total < blatt) {
