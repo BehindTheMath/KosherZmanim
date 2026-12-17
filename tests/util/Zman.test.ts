@@ -56,6 +56,17 @@ describe('Test Zman', () => {
         '\nLabel:\tx\nZman:\tnull\nGeoLocation:\tnull\nDuration:\tPT1M\nDescription:\tnull');
   });
 
+  // Java wraps DATE_ORDER and DURATION_ORDER in Comparator.nullsLast() and NAME_ORDER in Comparator.nullsFirst().
+  it('comparatorsHandleNullZman', (t: TestContext) => {
+    t.plan(4);
+    const list = (): (Zman | null)[] => [null, ...zmanim(), null];
+    const order = (sorted: (Zman | null)[]): string => sorted.map(zman => zman?.getLabel() ?? '-').join('');
+    t.assert.strictEqual(order(list().sort(Zman.compareDateOrder)), 'efd--');
+    t.assert.strictEqual(order(list().sort(Zman.compareDurationOrder)), 'def--');
+    t.assert.strictEqual(order(list().sort(Zman.compareNameOrder)), '--def');
+    t.assert.strictEqual(Zman.compareDateOrder(null, null), 0);
+  });
+
   // Java's Duration.toString() normalizes into hours, minutes and seconds.
   it('toStringPrintsDurationLikeJava', (t: TestContext) => {
     t.plan(2);

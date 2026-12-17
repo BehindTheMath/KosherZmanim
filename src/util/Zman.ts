@@ -259,7 +259,11 @@ export class Zman {
    * than the second.
    * Please note that this class will handle cases where either the {@code Zman} is a null or {@link #getZman()} returns a null.
    */
-  static compareDateOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
+  static compareDateOrder(zman1: Zman | null, zman2: Zman | null): 0 | -1 | 1 {
+    // Java: Comparator.nullsLast(...)
+    if (zman1 === null) return zman2 === null ? 0 : 1;
+    if (zman2 === null) return -1;
+
     const zman1Instant = zman1.getZman();
     const zman2Instant = zman2.getZman();
 
@@ -283,7 +287,11 @@ export class Zman {
    * Please note that this class will sort cases where either the {@code Zman} is a null or {@link #label} returns a null
    * as empty {@code String}s.
    */
-  static compareNameOrder(zman1: Zman, zman2: Zman): number {
+  static compareNameOrder(zman1: Zman | null, zman2: Zman | null): number {
+    // Java: Comparator.nullsFirst(...) around the whole comparator.
+    if (zman1 === null) return zman2 === null ? 0 : -1;
+    if (zman2 === null) return 1;
+
     // Java: Comparator.comparing(Zman::getLabel, Comparator.nullsFirst(Comparator.naturalOrder())), so a missing
     // label sorts before every label, including the empty string.
     const label1: string | null | undefined = zman1.getLabel();
@@ -301,7 +309,11 @@ export class Zman {
    * Returns a negative integer, zero, or a positive integer as the first argument is less than, equal to, or greater than the second.
    * Please note that this class will sort cases where {@code Zman} is a null.
    */
-  static compareDurationOrder(zman1: Zman, zman2: Zman): 0 | -1 | 1 {
+  static compareDurationOrder(zman1: Zman | null, zman2: Zman | null): 0 | -1 | 1 {
+    // Java: Comparator.nullsLast(...)
+    if (zman1 === null) return zman2 === null ? 0 : 1;
+    if (zman2 === null) return -1;
+
     if (zman1.getDuration() && zman2.getDuration()) {
       return DurationUtils.compare(zman1.getDuration()!, zman2.getDuration()!);
     }

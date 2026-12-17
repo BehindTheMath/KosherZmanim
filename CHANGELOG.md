@@ -207,6 +207,8 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * Several exception messages in `JewishDate` and `YerushalmiYomiCalculator` now match KosherJava's wording.
 * `Zman.compareDateOrder()` and `compareDurationOrder()` no longer treat a zman at the epoch (1970-01-01T00:00:00Z) as
   missing.
+* The `Zman` comparators accept a `null` `Zman`, as KosherJava's do: `compareDateOrder()` and `compareDurationOrder()`
+  sort it last and `compareNameOrder()` sorts it first. They used to throw a `TypeError`.
 * `ZmanimFormatter.toJSON()` no longer drops durations of 1 second or less.
 * `GeoLocation.toString()` now starts with a newline and prints whole numbers with a trailing `.0` (`40.0`), as in
   KosherJava. `Zman.toString()` indents the nested location accordingly. Its "Timezone Display Name" line is now the
