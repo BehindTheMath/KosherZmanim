@@ -506,9 +506,10 @@ export class GeoLocation {
    */
   public equals(object: object): boolean {
     if (this === object) return true;
-    if (!object || !(object instanceof GeoLocation)) return false;
+    // Java: getClass() != object.getClass(), so a subclass instance is never equal to a GeoLocation.
+    if (!object || this.constructor !== object.constructor) return false;
 
-    const geo: GeoLocation = object;
+    const geo = object as GeoLocation;
     // Object.is() matches Java's Double.compare() == 0: NaN equals NaN, and 0.0 differs from -0.0.
     return Object.is(this.latitude, geo.latitude)
         && Object.is(this.longitude, geo.longitude)

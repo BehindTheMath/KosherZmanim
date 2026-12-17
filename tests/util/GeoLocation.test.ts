@@ -187,4 +187,14 @@ describe('Test GeoLocation', () => {
     t.assert.throws(() => geoLocation.setZoneId('Not/AZone'), IllegalArgumentException);
     t.assert.strictEqual(geoLocation.getZoneId(), NY);
   });
+
+  // Java's equals() requires getClass() to match, so a subclass instance never equals a GeoLocation.
+  it('equalsRejectsSubclass', (t: TestContext) => {
+    t.plan(2);
+    class SubGeoLocation extends GeoLocation {}
+    const a = new GeoLocation('Lakewood, NJ', 40.0828, -74.2094, 20, NY);
+    const b = new SubGeoLocation('Lakewood, NJ', 40.0828, -74.2094, 20, NY);
+    t.assert.ok(!a.equals(b));
+    t.assert.ok(!b.equals(a));
+  });
 });

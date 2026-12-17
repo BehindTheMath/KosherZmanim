@@ -228,7 +228,8 @@ Every method that returned a *shaah zmanis* / temporal hour as a `number` of mil
 * `ZmanimCalendar.isAssurBemelacha()` throws a `NullPointerException` for a `null` `tzais` on a day when melacha
   is prohibited, as KosherJava does. It used to return `false`.
 * `GeoLocation.equals()` treats a latitude, longitude or elevation of `0` and `-0` as different, as KosherJava's
-  `Double.compare()` does.
+  `Double.compare()` does. It also no longer treats an instance of a `GeoLocation` subclass as equal to a `GeoLocation`,
+  as KosherJava compares `getClass()`.
 * `Zman.compareNameOrder()` sorts a zman with no label before one labelled `''`, as KosherJava's `NAME_ORDER` does. It
   used to treat the two as equal.
 * `getZmanimJson()` now takes the date at the location (`timeZoneId`) rather than on the host. With no `date`, it uses
