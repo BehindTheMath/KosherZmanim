@@ -3,7 +3,7 @@ import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
 import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
-import { JewishCalendar } from '../../src/hebrewcalendar/JewishCalendar.ts';
+import { JewishCalendar, Parshah } from '../../src/hebrewcalendar/JewishCalendar.ts';
 import { HebrewDateFormatter } from '../../src/hebrewcalendar/HebrewDateFormatter.ts';
 
 const greg = (year: number, month: number, day: number): DateTime => DateTime.utc(year, month, day);
@@ -64,5 +64,13 @@ describe('JewishCalendar holiday / special-day predicates', () => {
     // An ordinary weekday is not.
     const weekday = new JewishCalendar(5784, JewishDate.CHESHVAN, 5);
     t.assert.strictEqual(weekday.isAssurBemelacha(), false);
+  });
+
+  // Java's Map.get() returns null for a parshah missing from a custom list.
+  it('formatParshahReturnsNullForMissingKey', (t: TestContext) => {
+    t.plan(1);
+    const formatter = new HebrewDateFormatter();
+    formatter.setTransliteratedParshiyosList({} as Record<Parshah, string>);
+    t.assert.strictEqual(formatter.formatParshah(Parshah.BERESHIS), null);
   });
 });

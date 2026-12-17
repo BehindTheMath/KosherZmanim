@@ -950,12 +950,13 @@ export class HebrewDateFormatter {
    *         parshah(iyos) in Hebrew for example בראשית or נצבים וילך, for a double parshah or an empty <code>String</code> if there is
    *         no parshah that week. If not set to Hebrew, it returns a string of the parshah(iyos) transliterated into Latin chars. The
    *         default uses Ashkenazi pronunciation in typical American English spelling, for example Bereshis, Nitzavim Vayeilech for
-   *         a double parshah, or an empty <code>String</code> if there are none.
+   *         a double parshah, or an empty <code>String</code> if there are none. <code>null</code> if the parshah has no entry in
+   *         the list (possible with a custom list set by {@link #setTransliteratedParshiyosList(Record)}).
    * @see #formatParshah(JewishCalendar)
    * @see #isHebrewFormat()
    * @see JewishCalendar#getParshah()
    */
-  public formatParshah(jewishCalendar: JewishCalendar): string;
+  public formatParshah(jewishCalendar: JewishCalendar): string | null;
   /**
    * Returns a <code>String</code> with the name of the current parshah(iyos). This method overloads {@link
    * #formatParshah(JewishCalendar)} and unlike that method, it will format the <em>parshah</em> passed to this method regardless of
@@ -967,20 +968,21 @@ export class HebrewDateFormatter {
    *         of the current parshah(iyos) in Hebrew for example בראשית or נצבים וילך for a double parshah, or an empty <code>String</code>
    *         if there is no parshah that week. If not set to Hebrew, it returns a string of the parshah(iyos) transliterated into
    *         Latin chars. The default uses Ashkenazi pronunciation in typical American English spelling, for example Bereshis,  or
-   *         Nitzavim Vayeilech for a double parshah, or an empty string if there are none.
+   *         Nitzavim Vayeilech for a double parshah, or an empty string if there are none. <code>null</code> if the parshah has no
+   *         entry in the list (possible with a custom list set by {@link #setTransliteratedParshiyosList(Record)}).
    * @see #formatParshah(JewishCalendar)
    * @see JewishCalendar#getUpcomingParshah()
    */
-  public formatParshah(parshah: Parshah): string;
-  public formatParshah(jewishCalendarOrParshah: JewishCalendar | Parshah): string {
+  public formatParshah(parshah: Parshah): string | null;
+  public formatParshah(jewishCalendarOrParshah: JewishCalendar | Parshah): string | null {
     if (jewishCalendarOrParshah instanceof JewishCalendar) {
       const parshah: Parshah = jewishCalendarOrParshah.getParshah();
       return this.formatParshah(parshah);
     }
 
     return this.hebrewFormat
-        ? this.hebrewParshahMap[jewishCalendarOrParshah] || ''
-        : this.transliteratedParshahMap[jewishCalendarOrParshah] || '';
+        ? this.hebrewParshahMap[jewishCalendarOrParshah] ?? null
+        : this.transliteratedParshahMap[jewishCalendarOrParshah] ?? null;
   }
 
   /**
@@ -995,12 +997,14 @@ export class HebrewDateFormatter {
    *         Hebrew for in the format of שקלים, זכור, פרה or החדש or an empty string if there are none. If not set to Hebrew, it
    *         returns a string of the special parshah transliterated into Latin chars. The default uses Ashkenazi pronunciation in
    *         typical American English spelling of Shekalim, Zachor, Parah or Hachodesh. An empty string if there are none.
+   *         <code>null</code> if the special parshah has no entry in the list (possible with a custom list set by
+   *         {@link #setTransliteratedParshiyosList(Record)}).
    */
-  public formatSpecialParshah(jewishCalendar: JewishCalendar): string {
+  public formatSpecialParshah(jewishCalendar: JewishCalendar): string | null {
     const specialParshah: Parshah = jewishCalendar.getSpecialShabbos();
     return this.hebrewFormat
-        ? this.hebrewParshahMap[specialParshah] || ''
-        : this.transliteratedParshahMap[specialParshah] || '';
+        ? this.hebrewParshahMap[specialParshah] ?? null
+        : this.transliteratedParshahMap[specialParshah] ?? null;
   }
 
   /**

@@ -49,6 +49,9 @@ This release brings KosherZmanim up to date with newer KosherJava commits (the v
   value-to-name reverse mapping (`Parshah[1] === 'BERESHIS'`), plus a `Parshah` type for the values, so existing code
   keeps working.
 * `JewishCalendar.parshalist` was renamed to `JewishCalendar.parshahList`.
+* `HebrewDateFormatter.formatParshah()` and `formatSpecialParshah()` now return `string | null`. As in KosherJava,
+  they return `null` for a parshah missing from a custom list set with `setTransliteratedParshiyosList()`, where they
+  used to return `''`. With the default lists, a week with no parshah still gives `''`.
 * `Zman`'s members are now private, with Java's getters and setters: `getZman()` / `setZman()`, `getLabel()` /
   `setLabel()`, `getDuration()` / `setDuration()`, `getDescription()` / `setDescription()` and `getGeoLocation()` /
   `setGeoLocation()`.
