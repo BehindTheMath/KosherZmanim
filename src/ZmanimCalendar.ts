@@ -1420,7 +1420,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
     const totalMillis: number = Math.trunc(shaahZmanis.toMillis() * hours);
     const offsetDuration: Duration = Duration.fromMillis(totalMillis);
 
-    // forward from start a day
+    // forward from start of day
     if (hours >= 0) return ZmanimCalendar.getTimeOffset(startOfHalfDay, offsetDuration);
 
     // subtract from end of day

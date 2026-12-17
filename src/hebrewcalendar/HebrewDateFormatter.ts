@@ -857,7 +857,7 @@ export class HebrewDateFormatter {
         sb = sb.concat(HebrewDateFormatter.GERESH);
       }
       sb = sb.concat(' ');
-      sb = sb.concat(ALAFIM); // add # of thousands plus the word "thousand" (overide alafim boolean)
+      sb = sb.concat(ALAFIM); // add # of thousands plus the word "thousand" (override alafim boolean)
       return sb;
     } else if (this.useLonghebrewYears && num >= 1000) { // if alafim boolean display thousands
       sb = sb.concat(jOnes[thousands]);

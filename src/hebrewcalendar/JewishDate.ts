@@ -6,7 +6,7 @@ import { IllegalArgumentException } from '../polyfills/errors.ts';
 /**
  * The default transliterated month names, duplicated from {@link HebrewDateFormatter#getTransliteratedMonthList()}
  * to avoid a circular dependency between {@link JewishDate} and {@link HebrewDateFormatter}. Used only to build an
- * error message in  and for {@link JewishDate.toString}.
+ * error message in {@link JewishDate.validateJewishDate} and for {@link JewishDate.toString}.
  */
 const TRANSLITERATED_MONTHS: string[] = ['Nissan', 'Iyar', 'Sivan', 'Tammuz', 'Av', 'Elul', 'Tishrei', 'Cheshvan',
   'Kislev', 'Teves', 'Shevat', 'Adar', 'Adar II', 'Adar I'];
@@ -1125,7 +1125,7 @@ export class JewishDate {
 
     const targetYear: number = this.getJewishYear() - years;
     // If we are in the month of Adar in a non-leap year and we are skipping
-    // to a year that is a leap year, we will use useAdarAlephInYear do
+    // to a year that is a leap year, we will use useAdarAlephForLeapYear to
     // decide which month to skip to.
     let month: number;
     if (this.getJewishMonth() === JewishDate.ADAR && !JewishDate.isJewishLeapYear(this.getJewishYear()) && JewishDate.isJewishLeapYear(targetYear)) {

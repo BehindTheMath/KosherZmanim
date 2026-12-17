@@ -484,8 +484,8 @@ export class JewishCalendar extends JewishDate {
     // elapsed days to the current calendar date
     elapsedDays += this.getDaysSinceStartOfJewishYear();
 
-    /* Molad Nisan year 1 was 177 days after molad tohu of Tishrei. We multiply 29.5 day months * 6 months from Tishrei
-     * to Nisan = 177. Subtract 7 days since tekufas Nisan was 7 days and 9 hours before the molad as stated in the Rambam
+    /* Molad Nissan year 1 was 177 days after molad tohu of Tishrei. We multiply 29.5 days * 6 months from Tishrei
+     * to Nissan = 177. Subtract 7 days since tekufas Nissan was 7 days and 9 hours before the molad as stated in the Rambam
      * and we are now at 170 days. Because getJewishCalendarElapsedDays and getDaysSinceStartOfJewishYear use the value for
      * Rosh Hashana as 1, we have to add 1 day for a total of 171. To this add a day since the tekufah is on a Tuesday
      * night, and we push off the bracha to Wednesday morning, resulting in the 172 used in the calculation.
@@ -636,7 +636,7 @@ export class JewishCalendar extends JewishDate {
     const roshHashanaDayOfWeek: number = JewishCalendar.getJewishCalendarElapsedDays(this.getJewishYear()) % 7;
     const day: number = roshHashanaDayOfWeek + this.getDaysSinceStartOfJewishYear();
 
-    // negative year should be impossible, but lets cover all bases
+    // negative year should be impossible, but let's cover all bases
     if (yearType >= 0) {
       return JewishCalendar.parshahList[yearType][Math.trunc(day / 7)];
     }
@@ -783,7 +783,7 @@ export class JewishCalendar extends JewishDate {
           return JewishCalendar.YOM_HAZIKARON;
         }
 
-        // if 5 Iyar falls on Wed Yom Haatzmaut is that day. If it falls on Friday or Shabbos it is moved back to
+        // if 5 Iyar falls on Wed, Yom Haatzmaut is that day. If it falls on Friday or Shabbos, it is moved back to
         // Thursday. If it falls on Monday it is moved to Tuesday
         if (this.isUseModernHolidays() && ((day === 5 && dayOfWeek === Calendar.WEDNESDAY)
             || ((day === 4 || day === 3) && dayOfWeek === Calendar.THURSDAY) || (day === 6 && dayOfWeek === Calendar.TUESDAY))) {
@@ -1301,7 +1301,7 @@ export class JewishCalendar extends JewishDate {
   public isTaanisBechoros(): boolean {
     const day: number = this.getJewishDayOfMonth();
     const dayOfWeek: number = this.getDayOfWeek();
-    // on 14 Nisan unless that is Shabbos where the fast is moved back to Thursday
+    // on 14 Nissan unless that is Shabbos where the fast is moved back to Thursday
     return this.getJewishMonth() === JewishCalendar.NISSAN && ((day === 14 && dayOfWeek !== Calendar.SATURDAY)
         || (day === 12 && dayOfWeek === Calendar.THURSDAY));
   }
