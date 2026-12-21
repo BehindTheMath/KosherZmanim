@@ -2,7 +2,7 @@
 import { describe, it, type TestContext } from 'node:test';
 import { Settings } from 'luxon';
 
-import { MathUtils, StringUtils, Utils, ZoneId, padZeros } from '../src/polyfills/Utils.ts';
+import { DoubleUtils, MathUtils, StringUtils, Utils, ZoneId, padZeros } from '../src/polyfills/Utils.ts';
 
 describe('Test Utils', () => {
   it('Tests Utils.getAllMethodNames()', (t: TestContext) => {
@@ -147,6 +147,44 @@ describe('Test StringUtils', () => {
     t.assert.strictEqual(StringUtils.compareTo('test1.ts', 'test1234'), -4);
 
     t.assert.strictEqual(StringUtils.compareTo('test12', 'test234'), -1);
+  });
+});
+
+describe('Test DoubleUtils', () => {
+  // Expected values are Java's Double.toString() output (JDK 21) for the same doubles.
+  it('DoubleUtils.toString() matches Java\'s Double.toString()', (t: TestContext) => {
+    const cases: [number, string][] = [
+      [0, '0.0'],
+      [-0, '-0.0'],
+      [NaN, 'NaN'],
+      [Infinity, 'Infinity'],
+      [-Infinity, '-Infinity'],
+      [10, '10.0'],
+      [-5, '-5.0'],
+      [40.0821, '40.0821'],
+      [-74.2097, '-74.2097'],
+      // Plain decimal notation runs from 10^-3 up to, but not including, 10^7.
+      [0.001, '0.001'],
+      [9.99e-4, '9.99E-4'],
+      [0.0005, '5.0E-4'],
+      [-0.0005, '-5.0E-4'],
+      [1e-4, '1.0E-4'],
+      [9999999, '9999999.0'],
+      [1e7, '1.0E7'],
+      [12345678, '1.2345678E7'],
+      [1e21, '1.0E21'],
+      [1e23, '1.0E23'],
+      [0.1, '0.1'],
+      [100.5, '100.5'],
+      // One digit would be enough, but Java uses a second digit when that is closer to the exact value.
+      [Number.MIN_VALUE, '4.9E-324'],
+      [Number.MAX_VALUE, '1.7976931348623157E308'],
+      [-1.5e-300, '-1.5E-300'],
+    ];
+    t.plan(cases.length);
+    for (const [value, expected] of cases) {
+      t.assert.strictEqual(DoubleUtils.toString(value), expected, `${value}`);
+    }
   });
 });
 

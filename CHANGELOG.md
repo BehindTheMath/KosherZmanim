@@ -45,6 +45,9 @@ This release brings KosherZmanim up to date with KosherJava v3.1.0.
 * Polar sunrises and sunsets near the date line stay on their own date.
 * `YerushalmiYomiCalculator`: a Yom Kippur or Tisha B'Av on the first day of a cycle extension is counted, so no *daf* is lost
   (the cycle ending in 2172 used to lose Niddah 13).
+* `DoubleUtils.toString()` matches Java's `Double.toString()` for every value, so the `getZmanimJson()` /
+  `ZmanimFormatter.toJSON()` metadata and `GeoLocation.toString()` match KosherJava's: values below 0.001 or from 10,000,000
+  up use Java's scientific notation (e.g. a longitude of -0.0005 is `"-5.0E-4"`, not `"-0.0005"`), and -0 is `"-0.0"`.
 * `JewishDate`: the *molad* of Teves 3761, on December 12 of Gregorian year 0, can be calculated. Setting a Gregorian date
   before January 1, 0001 still throws.
 

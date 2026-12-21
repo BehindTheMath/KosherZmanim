@@ -355,15 +355,53 @@ export abstract class IntegerUtils {
 
 export abstract class DoubleUtils {
   /**
-   * Formats a number the way Java's {@code Double.toString()} does, so serialized metadata matches KosherJava. In
-   * particular a whole number is rendered with a trailing {@code ".0"} (e.g. {@code 10} becomes {@code "10.0"} and
-   * {@code -5} becomes {@code "-5.0"}), while non-integers are rendered as-is (e.g. {@code 40.0821}).
+   * Formats a number the way Java's {@code Double.toString()} does (JDK 19 and later), so serialized metadata matches
+   * KosherJava. A magnitude from 10<sup>-3</sup> up to but not including 10<sup>7</sup> is written as a plain decimal with
+   * at least one digit after the point ({@code 10} becomes {@code "10.0"}, {@code 0.002} stays {@code "0.002"}); any other
+   * is written in Java's scientific notation ({@code 1e7} becomes {@code "1.0E7"}, {@code 0.0005} becomes
+   * {@code "5.0E-4"}). Zero keeps its sign ({@code "-0.0"}), and {@code NaN} and the infinities are written as Java
+   * writes them.
+   *
+   * <p>The digits are the shortest that convert back to the same double, which is what both Java and
+   * {@code Number.prototype.toExponential()} produce. The one difference is that when a single digit is enough, Java
+   * still uses a second digit if that is closer to the exact value, so {@code Double.MIN_VALUE} is {@code "4.9E-324"},
+   * not {@code "5.0E-324"}.
    *
    * @param value the number to format.
    * @return the number formatted to match Java's {@code Double.toString()}.
    */
   static toString(value: number): string {
-    return Number.isInteger(value) ? `${value}.0` : `${value}`;
+    if (!Number.isFinite(value)) return `${value}`; // "NaN", "Infinity" and "-Infinity", as in Java
+    if (value === 0) return Object.is(value, -0) ? '-0.0' : '0.0';
+
+    const sign: string = value < 0 ? '-' : '';
+    const magnitude: number = Math.abs(value);
+    let [digits, exponent] = DoubleUtils.toDigits(magnitude.toExponential());
+    if (digits.length === 1) {
+      // Java picks the closest decimal of one or two digits. toExponential(1) is the closest of two digits; it is a
+      // better choice only if its second digit is not 0 and it still converts back to the same double.
+      const twoDigits: string = magnitude.toExponential(1);
+      const [closer, closerExponent] = DoubleUtils.toDigits(twoDigits);
+      if (closer[1] !== '0' && Number(twoDigits) === magnitude) {
+        [digits, exponent] = [closer, closerExponent];
+      }
+    }
+
+    if (magnitude >= 1e-3 && magnitude < 1e7) {
+      if (exponent < 0) return `${sign}0.${'0'.repeat(-exponent - 1)}${digits}`;
+      const integerPart: string = digits.slice(0, exponent + 1).padEnd(exponent + 1, '0');
+      return `${sign}${integerPart}.${digits.slice(exponent + 1) || '0'}`;
+    }
+    return `${sign}${digits[0]}.${digits.slice(1) || '0'}E${exponent}`;
+  }
+
+  /**
+   * Splits the output of {@code toExponential()} (e.g. {@code "1.25e-7"}) into its significant digits ({@code "125"}) and
+   * its decimal exponent ({@code -7}).
+   */
+  private static toDigits(exponential: string): [string, number] {
+    const [mantissa, exponent] = exponential.split('e');
+    return [mantissa.replace('.', ''), Number(exponent)];
   }
 }
 
