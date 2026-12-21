@@ -2,6 +2,7 @@
 import { describe, it, type TestContext } from 'node:test';
 
 import { JewishDate } from '../../src/hebrewcalendar/JewishDate.ts';
+import { Calendar } from '../../src/polyfills/Utils.ts';
 
 describe('Test JewishDate navigation', () => {
   it('jewishForwardMonthToMonth', (t: TestContext) => {
@@ -40,5 +41,21 @@ describe('Test JewishDate navigation', () => {
     t.assert.strictEqual(adarBeisDate.getJewishYear(), 5784);
     t.assert.strictEqual(adarBeisDate.getJewishMonth(), JewishDate.ADAR_II);
     t.assert.strictEqual(adarBeisDate.getJewishDayOfMonth(), 10);
+  });
+
+  /**
+   * The molad of Teves 3761 is Tuesday 12 December of Gregorian year 0, which is a leap year.
+   */
+  it('moladInGregorianYear0', (t: TestContext) => {
+    t.plan(7);
+    const molad: JewishDate = new JewishDate(3761, JewishDate.TEVES, 20).getMolad();
+    const localDate = molad.getLocalDate();
+    t.assert.strictEqual(localDate.year, 0);
+    t.assert.strictEqual(localDate.month, 12);
+    t.assert.strictEqual(localDate.day, 12);
+    t.assert.strictEqual(molad.getDayOfWeek(), Calendar.TUESDAY);
+    t.assert.strictEqual(molad.getMoladHours(), 20);
+    t.assert.strictEqual(molad.getMoladMinutes(), 7);
+    t.assert.strictEqual(molad.getMoladChalakim(), 2);
   });
 });

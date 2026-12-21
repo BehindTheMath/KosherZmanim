@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file */
 import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation.ts';
@@ -49,6 +50,14 @@ import { IllegalArgumentException } from '../polyfills/errors.ts';
  * @author © Eliyahu Hershfeld 2026
  */
 export class MeeusCalculator extends AstronomicalCalculator {
+  /**
+   * {@inheritDoc} This calculator's results depend only on the arguments and on settings whose setters clear the cache.
+   */
+  // eslint-disable-next-line class-methods-use-this
+  protected override isResultCacheable(): boolean {
+    return true;
+  }
+
   /**
    * The <a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a> of January 1, 2000, known as
    * <a href="https://en.wikipedia.org/wiki/Epoch_(astronomy)#J2000">J2000.0</a>.
@@ -107,6 +116,7 @@ export class MeeusCalculator extends AstronomicalCalculator {
    */
   public setApplyDeltaT(applyDeltaT: boolean): void {
     this.applyDeltaT = applyDeltaT;
+    this.clearResultCache();
   }
 
   /**
@@ -149,7 +159,14 @@ export class MeeusCalculator extends AstronomicalCalculator {
    */
   private getUTCSunRiseSet(localDate: DateTime, geoLocation: GeoLocation, zenith: number,
                            adjustForElevation: boolean, solarEvent: ValueOf<typeof MeeusCalculator.SolarEvent>): number {
-    const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
+    let elevation: number = 0;
+    if (adjustForElevation) {
+      if (solarEvent === MeeusCalculator.SolarEvent.SUNRISE) {
+        elevation = geoLocation.getSunriseElevation();
+      } else {
+        elevation = geoLocation.getSunsetElevation();
+      }
+    }
     const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
     let riseSet: number = this.getSunRiseSetUTC(localDate, geoLocation.getLatitude(), -geoLocation.getLongitude(),
         adjustedZenith, solarEvent);
@@ -221,16 +238,104 @@ export class MeeusCalculator extends AstronomicalCalculator {
    * @return The UTC time of sunrise or sunset in minutes. {@link Double#NaN} if the event does not occur (e.g. polar day
    *         / night).
    */
+
+  /**
+   * The part of a rise / set solution that does not depend on the zenith: the equation of time and the declination at solar noon.
+   * Every zman of a day needs the same values, so the last ones calculated are kept in {@link #lastNoonSolution} and reused. The
+   * key is every input they depend on (the Julian day, the longitude and {@link #isApplyDeltaT()}), so a cached value is only ever
+   * returned for identical inputs, and the results are bit-for-bit identical to calculating them each time. Immutable, so it can be
+   * shared between threads and clones.
+   */
+  private static readonly NoonSolution = class NoonSolution {
+    /** The Julian day (0h UT) of the date. */
+    public readonly julianDay: number;
+    /** The longitude in degrees, positive west. */
+    public readonly longitude: number;
+    /** The {@link MeeusCalculator#isApplyDeltaT()} setting the values were calculated with. */
+    public readonly applyDeltaT: boolean;
+    /** The equation of time at noon, in minutes. */
+    public readonly equationOfTime: number;
+    /** The solar declination at noon, in degrees. */
+    public readonly solarDeclination: number;
+
+    /**
+     * Creates a noon solution.
+     * @param julianDay the Julian day (0h UT) of the date
+     * @param longitude the longitude in degrees, positive west
+     * @param applyDeltaT whether &Delta;T was applied
+     * @param equationOfTime the equation of time at noon, in minutes
+     * @param solarDeclination the solar declination at noon, in degrees
+     */
+    constructor(julianDay: number, longitude: number, applyDeltaT: boolean, equationOfTime: number, solarDeclination: number) {
+      this.julianDay = julianDay;
+      this.longitude = longitude;
+      this.applyDeltaT = applyDeltaT;
+      this.equationOfTime = equationOfTime;
+      this.solarDeclination = solarDeclination;
+    }
+  };
+
+  /**
+   * The last {@link NoonSolution} calculated. A single entry (callers almost always move one day at a time), so memory use is fixed
+   * and nothing accumulates. Swapped atomically as one immutable object, so concurrent callers at most recalculate, and can never see a
+   * partial or mismatched entry. Not part of {@link #equals(Object)} or {@link #hashCode()}.
+   */
+  private lastNoonSolution: InstanceType<typeof MeeusCalculator.NoonSolution> | null = null;
+
+  /**
+   * Returns the noon solution for the day and longitude, reusing the last one when every input matches.
+   * @param julianDay the Julian day
+   * @param longitude the longitude
+   * @return the noon solution
+   */
+  private getNoonSolution(julianDay: number, longitude: number): InstanceType<typeof MeeusCalculator.NoonSolution> {
+    const applyDeltaTNow: boolean = this.applyDeltaT; // read the setting once, so the key and the calculation use the same value
+    const cached: InstanceType<typeof MeeusCalculator.NoonSolution> | null = this.lastNoonSolution;
+    if (cached !== null && cached.julianDay === julianDay && cached.longitude === longitude && cached.applyDeltaT === applyDeltaTNow) {
+      return cached;
+    }
+    const noonmin: number = this.getSolarNoonMidnightUTC(julianDay, longitude, MeeusCalculator.SolarEvent.NOON);
+    const tnoon: number = this.getJulianCenturiesFromJulianDay(julianDay + noonmin / 1440);
+    const sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(tnoon); // shared by the equation of time and the declination
+    const solution: InstanceType<typeof MeeusCalculator.NoonSolution> = new MeeusCalculator.NoonSolution(julianDay, longitude, applyDeltaTNow, MeeusCalculator.getEquationOfTime(tnoon, sun),
+        MeeusCalculator.getSunDeclination(tnoon, sun));
+    if (this.applyDeltaT === applyDeltaTNow) { // only cache if the setting did not change mid calculation
+      this.lastNoonSolution = solution;
+    }
+    return solution;
+  }
+
+  /**
+   * Calculates sunrise or sunset in minutes after 0h UTC, starting from the cached noon solution and refining it with two
+   * further passes at the event time.
+   * @param localDate the date
+   * @param latitude the latitude in degrees
+   * @param longitude the longitude in degrees, positive west
+   * @param zenith the zenith in degrees
+   * @param solarEvent sunrise or sunset
+   * @return minutes after 0h UTC, or {@link Double#NaN} if the sun does not reach the zenith that day
+   */
   private getSunRiseSetUTC(localDate: DateTime, latitude: number, longitude: number, zenith: number,
                            solarEvent: ValueOf<typeof MeeusCalculator.SolarEvent>): number {
     const julianDay: number = MeeusCalculator.getJulianDay(localDate);
 
     // Use the declination at local solar noon as the starting point, then iterate.
-    const noonmin: number = this.getSolarNoonMidnightUTC(julianDay, longitude, MeeusCalculator.SolarEvent.NOON);
-    const tnoon: number = this.getJulianCenturiesFromJulianDay(julianDay + noonmin / 1440);
-    let equationOfTime: number = MeeusCalculator.getEquationOfTime(tnoon);
-    let solarDeclination: number = MeeusCalculator.getSunDeclination(tnoon);
+    const noon: InstanceType<typeof MeeusCalculator.NoonSolution> = this.getNoonSolution(julianDay, longitude); // independent of the zenith, so shared by every zman of the day
+    let equationOfTime: number = noon.equationOfTime;
+    let solarDeclination: number = noon.solarDeclination;
     let hourAngle: number = MeeusCalculator.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent);
+    if (Number.isNaN(hourAngle)) {
+      // Using the Sun's declination at noon, the Sun never reaches this zenith today. But the declination changes
+      // during the day (by up to about 0.2° in 12 hours), so the Sun may still just reach it around midnight, when it
+      // is at its lowest. Before reporting that there is no event, try again with the declination and equation of time
+      // at that solar midnight: the one before sunrise, or the one after sunset.
+      const noonmin: number = this.getSolarNoonMidnightUTC(julianDay, longitude, MeeusCalculator.SolarEvent.NOON);
+      const midnight: number = noonmin + (solarEvent === MeeusCalculator.SolarEvent.SUNRISE ? -720 : 720);
+      const tmidnight: number = this.getJulianCenturiesFromJulianDay(julianDay + midnight / 1440);
+      equationOfTime = MeeusCalculator.getEquationOfTime(tmidnight);
+      solarDeclination = MeeusCalculator.getSunDeclination(tmidnight);
+      hourAngle = MeeusCalculator.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent);
+    }
     let delta: number = longitude - MathUtils.radiansToDegrees(hourAngle);
     let timeUTC: number = 720 + (4 * delta) - equationOfTime;
 
@@ -238,8 +343,9 @@ export class MeeusCalculator extends AstronomicalCalculator {
     // implementation's two helps convergence at high latitudes).
     for (let i = 0; i < 2; i++) {
       const newt: number = this.getJulianCenturiesFromJulianDay(julianDay + timeUTC / 1440);
-      equationOfTime = MeeusCalculator.getEquationOfTime(newt);
-      solarDeclination = MeeusCalculator.getSunDeclination(newt);
+      const sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(newt); // shared by the equation of time and the declination
+      equationOfTime = MeeusCalculator.getEquationOfTime(newt, sun);
+      solarDeclination = MeeusCalculator.getSunDeclination(newt, sun);
       hourAngle = MeeusCalculator.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent);
       if (Number.isNaN(hourAngle)) {
         return NaN;
@@ -458,8 +564,16 @@ export class MeeusCalculator extends AstronomicalCalculator {
    * @param julianCenturies Terrestrial-Time centuries since J2000.0.
    * @return the sun's apparent declination in degrees.
    */
-  private static getSunDeclination(julianCenturies: number): number {
-    const sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(julianCenturies); // {lambda, beta} in degrees
+  private static getSunDeclination(julianCenturies: number): number;
+  /**
+   * {@link #getSunDeclination(double)} from already calculated apparent ecliptic coordinates.
+   * @param julianCenturies the Julian centuries (TT)
+   * @param sun {@link #getSunApparentEclipticCoordinates(double)} for the same time
+   * @return the declination in degrees
+   */
+  private static getSunDeclination(julianCenturies: number, sun: number[]): number; // {lambda, beta} in degrees
+  private static getSunDeclination(julianCenturies: number,
+                                   sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(julianCenturies)): number {
     const lambda: number = sun[0];
     const beta: number = sun[1];
     const epsilon: number = MeeusCalculator.getTrueObliquity(julianCenturies);
@@ -469,13 +583,12 @@ export class MeeusCalculator extends AstronomicalCalculator {
   }
 
   /**
-   * Return the apparent geocentric <a href="https://en.wikipedia.org/wiki/Right_ascension">right ascension</a> of the
-   * sun in degrees (0-360).
-   * @param julianCenturies Terrestrial-Time centuries since J2000.0.
-   * @return the sun's apparent right ascension in degrees.
+   * Calculates the sun's right ascension from already calculated apparent ecliptic coordinates.
+   * @param julianCenturies the Julian centuries (TT)
+   * @param sun {@link #getSunApparentEclipticCoordinates(double)} for the same time
+   * @return the right ascension in degrees
    */
-  private static getSunRightAscension(julianCenturies: number): number {
-    const sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(julianCenturies);
+  private static getSunRightAscension(julianCenturies: number, sun: number[]): number {
     const lambda: number = sun[0];
     const beta: number = sun[1];
     const epsilon: number = MeeusCalculator.getTrueObliquity(julianCenturies);
@@ -560,13 +673,22 @@ export class MeeusCalculator extends AstronomicalCalculator {
    * @param julianCenturies Terrestrial-Time centuries since J2000.0.
    * @return the equation of time in minutes of time.
    */
-  private static getEquationOfTime(julianCenturies: number): number {
+  private static getEquationOfTime(julianCenturies: number): number;
+  /**
+   * {@link #getEquationOfTime(double)} from already calculated apparent ecliptic coordinates.
+   * @param julianCenturies the Julian centuries (TT)
+   * @param sun {@link #getSunApparentEclipticCoordinates(double)} for the same time
+   * @return the equation of time in minutes
+   */
+  private static getEquationOfTime(julianCenturies: number, sun: number[]): number;
+  private static getEquationOfTime(julianCenturies: number,
+                                   sun: number[] = MeeusCalculator.getSunApparentEclipticCoordinates(julianCenturies)): number {
     const tau: number = julianCenturies / 10;
     // Mean longitude of the sun (Meeus 28.1), in degrees.
     let l0: number = 280.4664567 + tau * (360007.6982779 + tau * (0.03032028
         + tau * (1 / 49931 - tau * (1 / 15300 + tau / 2000000))));
     l0 = (l0 % 360 + 360) % 360;
-    const alpha: number = MeeusCalculator.getSunRightAscension(julianCenturies);
+    const alpha: number = MeeusCalculator.getSunRightAscension(julianCenturies, sun);
     const nut: number[] = MeeusCalculator.getNutation(julianCenturies);
     const epsilon: number = MeeusCalculator.getTrueObliquity(julianCenturies);
     let e: number = l0 - 0.0057183 - alpha + (nut[0] / 3600) * MeeusCalculator.cosDegrees(epsilon); // degrees

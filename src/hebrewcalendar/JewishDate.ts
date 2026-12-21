@@ -309,7 +309,7 @@ export class JewishDate {
    * @return the {@code LocalDate}.
    */
   private static absDateToDate(absDate: number): DateTime {
-    let year: number = Math.trunc(absDate / 366); // Search forward year by year from approximate year
+    let year: number = Math.floor(absDate / 366); // Search forward year by year from approximate year
     while (absDate >= JewishDate.gregorianDateToAbsDate(year + 1, 1, 1)) {
       year++;
     }
@@ -347,11 +347,12 @@ export class JewishDate {
     }
 
     const y = year - 1;
+    // Floor division, so that year 0, a leap year, gets its leap day
     return (absDate // days this year
       + 365 * y // days in previous years ignoring leap days
-      + Math.trunc(y / 4) // Julian leap days before this year
-      - Math.trunc(y / 100) // minus prior century years
-      + Math.trunc(y / 400)); // plus prior years divisible by 400
+      + Math.floor(y / 4) // Julian leap days before this year
+      - Math.floor(y / 100) // minus prior century years
+      + Math.floor(y / 400)); // plus prior years divisible by 400
   }
 
   /**
@@ -666,13 +667,11 @@ export class JewishDate {
   }
 
   /**
-   * Computes and sets the Jewish date fields based on the provided absolute (Gregorian) date.
+   * Computes and sets the Jewish date fields based on the provided absolute (Gregorian) date. The date may be before
+   * January 1, 0001, as the <em>molad</em> of Teves 3761 is, on December 12, 0000.
    * @param gregorianAbsDate the Gregorian absolute date.
    */
   private setAbsDate(gregorianAbsDate: number): void {
-    if (gregorianAbsDate <= 0) {
-      throw new IllegalArgumentException('Dates in the BC era are not supported');
-    }
     this.gregorianAbsDate = gregorianAbsDate;
     // Approximation from below
     this.jewishYear = Math.trunc((this.gregorianAbsDate - JewishDate.JEWISH_EPOCH) / 366);
@@ -692,8 +691,8 @@ export class JewishDate {
     // Calculate the day by subtraction
     this.jewishDay = this.gregorianAbsDate - JewishDate.jewishDateToAbsDate(this.jewishYear, this.jewishMonth, 1) + 1;
 
-    // day of week (same calculation as original)
-    this.dayOfWeek = Math.abs(this.gregorianAbsDate % 7) + 1;
+    // day of week, with floorMod so that a date before January 1, 0001 gets the right day
+    this.dayOfWeek = (((this.gregorianAbsDate % 7) + 7) % 7) + 1;
   }
 
   /**
@@ -890,6 +889,9 @@ export class JewishDate {
    */
   public setGregorianDate(localDate: DateTime): void {
     const absDate: number = JewishDate.gregorianDateToAbsDate(localDate.year, localDate.month, localDate.day);
+    if (absDate <= 0) {
+      throw new IllegalArgumentException('Dates in the BC era are not supported');
+    }
     this.setAbsDate(absDate); // convert to Jewish date
   }
 
@@ -997,7 +999,11 @@ export class JewishDate {
     if (days < 1) {
       throw new IllegalArgumentException('The number of days to subtract must be greater than zero.');
     }
-    this.setAbsDate(this.getAbsDate() - days);
+    const absDate: number = this.getAbsDate() - days;
+    if (absDate <= 0) {
+      throw new IllegalArgumentException('Dates in the BC era are not supported');
+    }
+    this.setAbsDate(absDate);
   }
 
   /**

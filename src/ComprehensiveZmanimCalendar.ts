@@ -831,14 +831,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   }
 
   /**
-   * A method to return <em>alos</em> (dawn) calculated when the sun is {@link ASTRONOMICAL_ZENITH 18°} below the
+   * A method to return <em>alos</em> (dawn) calculated when the sun is {@link #ASTRONOMICAL_ZENITH 18°} below the
    * eastern geometric horizon before sunrise.
    *
    * @return the {@code Instant} representing <em>alos</em>. If the calculation can't be computed such as northern
    *         and southern locations even south of the Arctic Circle and north of the Antarctic Circle where the sun
    *         may not reach low enough below the horizon for this calculation, a {@code null} will be returned.
    *         See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   * @see ASTRONOMICAL_ZENITH
+   * @see #ASTRONOMICAL_ZENITH
    */
   public getAlos18Degrees(): DateTime | null {
     return this.getSunriseOffsetByDegrees(ComprehensiveZmanimCalendar.ASTRONOMICAL_ZENITH);
@@ -1096,7 +1096,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * This method returns the latest <em>zman krias shema</em> (time to recite <em>Shema</em> in the morning) according
    * to the opinion of the <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> based
    * on <em>alos</em> being {@link #getAlos72Zmanis() 72} minutes <em>zmaniyos</em>, or 1/10th of the day before
-   * {@link #getSunrise()}. This time is 3 {@link #getShaahZmanis90MinutesZmanis() <em>shaos zmaniyos</em>}
+   * {@link #getSunrise()}. This time is 3 {@link #getShaahZmanis72MinutesZmanis() <em>shaos zmaniyos</em>}
    * (solar hours) after {@link #getAlos72Zmanis() dawn} based on the opinion of the MGA that the day is calculated
    * from a {@link #getAlos72Zmanis() dawn} of 72 minutes <em>zmaniyos</em>, or 1/10th of the day before
    * {@link #getSeaLevelSunrise() sea level sunrise} to {@link #getTzais72Zmanis() nightfall} of 72 minutes
@@ -1138,7 +1138,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   /**
    * This method returns the latest <em>zman krias shema</em> (time to recite Shema in the morning) according to the
    * opinion of the <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> based
-   * on <em>alos</em> being {@link #getAlos90Zmanis() 90} minutes <em>zmaniyos</em> before {@link #getSunset()
+   * on <em>alos</em> being {@link #getAlos90Zmanis() 90} minutes <em>zmaniyos</em> before {@link #getSunrise()
    * sunrise}. This time is 3 {@link #getShaahZmanis90MinutesZmanis() <em>shaos zmaniyos</em>} (solar hours) after
    * {@link #getAlos90Zmanis() dawn} based on the opinion of the MGA that the day is calculated from a {@link
    * #getAlos90Zmanis() dawn} of 90 minutes <em>zmaniyos</em> before sunrise to {@link #getTzais90Zmanis() nightfall}
@@ -1181,10 +1181,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   /**
    * This method returns the latest <em>zman krias shema</em> (time to recite Shema in the morning) according to the opinion of the
    * <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> based on <em>alos</em> being {@link
-   * #getAlos90Zmanis() 96} minutes <em>zmaniyos</em> before {@link #getSunrise()}. This time is 3 {@link
+   * #getAlos96Zmanis() 96} minutes <em>zmaniyos</em> before {@link #getSunrise()}. This time is 3 {@link
    * #getShaahZmanis96MinutesZmanis() <em>shaos zmaniyos</em>} (solar hours) after {@link #getAlos96Zmanis() dawn} based on the
    * opinion of the MGA that the day is calculated from a {@link #getAlos96Zmanis() dawn} of 96 minutes <em>zmaniyos</em> before
-   * sunrise to {@link #getTzais90Zmanis() nightfall} of 96 minutes <em>zmaniyos</em> after sunset. This returns the time of 3 *
+   * sunrise to {@link #getTzais96Zmanis() nightfall} of 96 minutes <em>zmaniyos</em> after sunset. This returns the time of 3 *
    * {@link #getShaahZmanis96MinutesZmanis()} after {@link #getAlos96Zmanis() dawn}.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
@@ -1212,7 +1212,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * Chaim 1</a>, <a href="https://hebrewbooks.org/pdfpager.aspx?req=22309&st=&pgnum=30">Lechem Shamayim, Brachos 1:2</a> and
    * <a href="https://hebrewbooks.org/pdfpager.aspx?req=1408&st=&pgnum=69">She'elos Yaavetz vol. 1 no. 40</a>), Rav Yitzchak Eizik
    * of Komarno in the Ma'aseh Oreg on Mishnayos Brachos 11:2, Shevus Yaakov, Chasan Sofer and others. See Yisrael Vehazmanim
-   * <a href="https://hebrewbooks.org/pdfpager.aspx?req=9765&st=&pgnum=83">vol. 1 7:3, page 55 - 62</a>.
+   * <a href="https://hebrewbooks.org/pdfpager.aspx?req=9765&st=&pgnum=83">vol. 1 7:3, page 55 - 62</a>. If the calculated time
+   * is before sunrise (on short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as in the Arctic Circle where there is at least one day a year when the sun does not rise, and one where
@@ -1223,7 +1224,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #isUseAstronomicalChatzos()
    */
   public getSofZmanShma3HoursBeforeChatzos(): DateTime | null {
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(), Duration.fromObject({ hours: -3 }));
+    const sofZmanShma: DateTime | null = ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(),
+        Duration.fromObject({ hours: -3 }));
+    const sunrise: DateTime | null = this.getSunriseBasedOnElevationSetting();
+    // On a short winter day, 3 hours before chatzos is before sunrise
+    if (sofZmanShma !== null && sunrise !== null && sofZmanShma < sunrise) {
+      return null;
+    }
+    return sofZmanShma;
   }
 
   /**
@@ -1264,7 +1272,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em> based on this day. If the calculation can't
    *         be computed such as northern and southern locations even south of the Arctic Circle and north of the
-   *         Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, a null
+   *         Antarctic Circle where the sun may not reach low enough below the horizon for this calculation, a {@code null}
    *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getAlos16Point1Degrees()
    * @see #getSeaLevelSunset()
@@ -1324,7 +1332,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * {@link #getAlos19Point8Degrees()} based on the opinion that the day is calculated from dawn to nightfall with both being 19.8°
    * below sunrise or sunset.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
    *         where the sun may not reach low enough below the horizon for this calculation, a {@code null} will be
    *         returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
@@ -1343,7 +1351,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * {@link #getAlos16Point1Degrees()} based on the opinion that the day is calculated from dawn to nightfall with both being 16.1°
    * below sunrise or sunset.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
    *         where the sun may not reach low enough below the horizon for this calculation, a {@code null} will be
    *         returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
@@ -1361,7 +1369,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * #getAlos18Degrees() dawn} based on the opinion that the day is calculated from dawn to nightfall with both being 18° below
    * sunrise and sunset.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such as northern and
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such as northern and
    *         southern locations even south of the Arctic Circle and north of the Antarctic Circle where the sun may not reach low
    *         enough below the horizon for this calculation, a {@code null} will be returned. See detailed explanation on top of the
    *         {@link AstronomicalCalendar} documentation.
@@ -1379,7 +1387,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * is 4 {@link #getShaahZmanis72MinutesZmanis()} after {@link #getAlos72Zmanis()} based on the opinion that the day is calculated
    * from a {@link #getAlos72Zmanis()} before sunrise to {@link #getTzais72Zmanis()} of 72 minutes <em>zmaniyos</em> after sunset.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such as in the Arctic
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a {@code null}
    *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getShaahZmanis72MinutesZmanis()
@@ -1413,7 +1421,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * #getShaahZmanis90MinutesZmanis()} after {@link #getAlos90Zmanis()} based on the opinion that the day is calculated from a {@link
    * #getAlos90Zmanis()} to {@link #getTzais90Zmanis()}.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such as in the Arctic
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a {@code null}
    *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getShaahZmanis90MinutesZmanis()
@@ -1450,11 +1458,11 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * {@link #getAlos96Zmanis()} before sunrise to {@link #getTzais96Zmanis()} after sunset. This returns the time of 4 * {@link
    * #getShaahZmanis96MinutesZmanis()} after {@link #getAlos96Zmanis()}.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such as in the Arctic
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a {@code null}
    *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   * @see #getShaahZmanis90MinutesZmanis()
-   * @see #getAlos90Zmanis()
+   * @see #getShaahZmanis96MinutesZmanis()
+   * @see #getAlos96Zmanis()
    */
   public getSofZmanTfilaMGA96MinutesZmanis(): DateTime | null {
     return this.getSofZmanTfila(this.getAlos96Zmanis(), this.getTzais96Zmanis(), true);
@@ -1468,7 +1476,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * sunrise to {@link #getTzais120Minutes()}, 120 minutes after sunset. This is an extremely early <em>zman</em> that is very
    * stringent <em>chumra</em>.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such
    *         as in the Arctic Circle where there is at least one day a year when the sun does not rise, and one where
    *         it does not set, a {@code null} will be returned. See detailed explanation on top of the
    *         {@link AstronomicalCalendar} documentation.
@@ -1482,9 +1490,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   /**
    * This method returns the latest <em>zman tfila</em> (time to recite the morning prayers) calculated as 2 hours before {@link
    * #getChatzosHayom()}. This is based on the opinions that calculate <em>sof zman krias shema</em> as {@link
-   * #getSofZmanShma3HoursBeforeChatzos()}. This returns the time of 2 hours before {@link #getChatzosHayom()}.
+   * #getSofZmanShma3HoursBeforeChatzos()}. This returns the time of 2 hours before {@link #getChatzosHayom()}. If the calculated
+   * time is before sunrise (on short winter days), a {@code null} will be returned.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such
    *         as in the Arctic Circle where there is at least one day a year when the sun does not rise, and one where
    *         it does not set, a {@code null} will be returned. See detailed explanation on top of the
    *         {@link AstronomicalCalendar} documentation.
@@ -1492,7 +1501,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #getSofZmanShma3HoursBeforeChatzos()
    */
   public getSofZmanTfila2HoursBeforeChatzos(): DateTime | null {
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(), Duration.fromObject({ hours: -2 }));
+    const sofZmanTfila: DateTime | null = ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(),
+        Duration.fromObject({ hours: -2 }));
+    const sunrise: DateTime | null = this.getSunriseBasedOnElevationSetting();
+    // On a short winter day, 2 hours before chatzos is before sunrise
+    if (sofZmanTfila !== null && sunrise !== null && sofZmanTfila < sunrise) {
+      return null;
+    }
+    return sofZmanTfila;
   }
 
   /**
@@ -1505,7 +1521,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * Aruch <a href="https://hebrewbooks.org/pdfpager.aspx?req=49624&st=&pgnum=291">Orach Chayim 234:1</a> and the Shaar Hatziyon
    * <em>seif katan ches</em>. Since this calculation is a fixed 30 minutes of regular clock time after <em>chatzos</em>, even if
    * {@link #isUseAstronomicalChatzosForOtherZmanim()} is {@code false}, this <em>mincha gedola</em> time will be affected by
-   * {@link #isUseAstronomicalChatzos()} and not by {@link #isUseAstronomicalChatzosForOtherZmanim()}.
+   * {@link #isUseAstronomicalChatzos()} and not by {@link #isUseAstronomicalChatzosForOtherZmanim()}. If the calculated time is
+   * after sunset (on short Polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of 30 minutes after <em>chatzos</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a {@code null}
@@ -1520,7 +1537,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #isUseAstronomicalChatzosForOtherZmanim()
    */
   public getMinchaGedola30Minutes(): DateTime | null {
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(), Duration.fromObject({ minutes: 30 }));
+    const minchaGedola30: DateTime | null = ComprehensiveZmanimCalendar.getTimeOffset(this.getChatzosHayom(),
+        Duration.fromObject({ minutes: 30 }));
+    const sunset: DateTime | null = this.getSunsetBasedOnElevationSetting();
+    // very short polar day: 30 minutes after chatzos is already night
+    if (minchaGedola30 !== null && sunset !== null && minchaGedola30 > sunset) {
+      return null;
+    }
+    return minchaGedola30;
   }
 
   /**
@@ -1583,6 +1607,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * <em>mincha gedola</em>}. Since calculation of this <em>zman</em> involves <em>chatzos</em> that is offset from the center of
    * the astronomical day, {@link #isUseAstronomicalChatzosForOtherZmanim()} is N/A here. Sources for an asymmetrical day-based
    * calculation can be seen in the documentation of {@link #getSofZmanShmaAlos16Point1DegreesToTzaisGeonim7Point083Degrees}.
+   * In Polar regions of very short winter days it is possible that Mincha Gedola will occur, but 30 minutes later will be after
+   * sunset. In those cases, Mincha Gedola will be returned.
    * @return the {@code Instant} of the <em>mincha gedola</em>. If the calculation can't be computed such as northern and
    *         southern locations even south of the Arctic Circle and north of the Antarctic Circle where the sun may not
    *         reach low enough below the horizon for this calculation, a {@code null} will be returned. See detailed
@@ -1594,15 +1620,11 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   public getMinchaGedolaAhavatShalom(): DateTime | null {
     const chatzos: DateTime | null = this.getChatzosHayom();
-    const minchaGedola30: DateTime | null = this.getMinchaGedola30Minutes();
     const shaahZmanis: Duration | null = this.getShaahZmanisAlos16Point1DegreesToTzaisGeonim3Point7Degrees();
-
-    if (chatzos === null || minchaGedola30 === null || shaahZmanis === null) {
+    if (chatzos === null || shaahZmanis === null) {
       return null;
     }
-
-    const minchaGedolaAhavatShalom: DateTime = ComprehensiveZmanimCalendar.getTimeOffset(chatzos, DurationUtils.divide(shaahZmanis, 2));
-    return minchaGedola30 > minchaGedolaAhavatShalom ? minchaGedola30 : minchaGedolaAhavatShalom;
+    return this.getMinchaGedolaGreaterThan30(ComprehensiveZmanimCalendar.getTimeOffset(chatzos, DurationUtils.divide(shaahZmanis, 2)));
   }
 
   /**
@@ -1610,8 +1632,9 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * #getMinchaGedola30Minutes()}. In the winter when 1/2 of a {@link #getShaahZmanisGRA() <em>shaah zmanis</em>} is less
    * than 30 minutes {@link #getMinchaGedola30Minutes()} will be returned, otherwise the mincha gedola passed in will be
    * returned. Since this calculation can be an offset of <em>chatzos</em> (if 30 clock minutes > 1/2 of a <em>shaah
-   * zmanis</em>), even if {@link #isUseAstronomicalChatzosForOtherZmanim()} is {@code false}, this <em>mincha</em>
-   * time may be affected by {@link #isUseAstronomicalChatzos()}.
+   * zmanis</em>), even if {@link #isUseAstronomicalChatzosForOtherZmanim()} is {@code false}, this <em>mincha</em> time
+   * may be affected by {@link #isUseAstronomicalChatzos()}. In Polar regions of very short winter days it is possible that
+   * Mincha Gedola will occur, but 30 minutes later will be after sunset. In those cases, Mincha Gedola will be returned.
    *
    * @param minchaGedola the mincha gedola to be compared to {@link #getMinchaGedola30Minutes()}.
    * @return the {@code Instant} of the later of {@link #getMinchaGedolaGRA()} and {@link #getMinchaGedola30Minutes()}.
@@ -1624,11 +1647,15 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *
    */
   public getMinchaGedolaGreaterThan30(minchaGedola: DateTime | null): DateTime | null {
-    if (this.getMinchaGedola30Minutes() === null || minchaGedola === null) {
+    if (minchaGedola === null) {
       return null;
     }
-
-    return DateTime.max(this.getMinchaGedola30Minutes()!, minchaGedola);
+    const minchaGedola30: DateTime | null = this.getMinchaGedola30Minutes();
+    // check for polar regions on a very short day where Mincha Gedola can occur, but 30 minutes later will be after sunset
+    if (minchaGedola30 === null) {
+      return minchaGedola;
+    }
+    return minchaGedola30 > minchaGedola ? minchaGedola30 : minchaGedola;
   }
 
   /**
@@ -1637,14 +1664,15 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * #getMinchaGedola30Minutes()} will be returned, otherwise {@link #getMinchaGedolaGRA()} will be returned. Since this
    * calculation can be an offset of <em>chatzos</em> (if 30 clock minutes > 1/2 of a <em>shaah zmanis</em>), even if {@link
    * #isUseAstronomicalChatzosForOtherZmanim()} is {@code false}, this <em>mincha</em> time may be affected by
-   * {@link #isUseAstronomicalChatzos()}.
+   * {@link #isUseAstronomicalChatzos()}. In Polar regions of very short winter days it is possible that Mincha Gedola will occur,
+   * but 30 minutes later will be after sunset. In those cases, Mincha Gedola will be returned.
    *
    * @return the {@code Instant} of the later of {@link #getMinchaGedolaGRA()} and {@link #getMinchaGedola30Minutes()}.
    *         If the calculation can't be computed such as in the Arctic Circle where there is at least one day a year
    *         where the sun does not rise, and one where it does not set, a {@code null} will be returned. See detailed
    *         explanation on top of the {@link AstronomicalCalendar} documentation.
    * @todo Consider adjusting this to calculate the time as 30 minutes after {@link #getChatzosHayom()} that uses {@link
-   *         isUseAstronomicalChatzos()} to determine the type of <em>chatzos</em> to utilize (if the {@link
+   *         #isUseAstronomicalChatzos()} to determine the type of <em>chatzos</em> to utilize (if the {@link
    *         com.kosherjava.zmanim.util.AstronomicalCalculator calculator} support astronomical <em>chatzos</em>),
    *         based on the {@link #isUseAstronomicalChatzos()} setting.
    * @see #getMinchaGedolaGRA()
@@ -1682,7 +1710,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * {@link #getTzaisGeonim3Point8Degrees()} with <em>shaos zmaniyos</em> calculated based on a day starting at {@link
    * #getAlos16Point1Degrees()} and ending at {@link #getTzaisGeonim3Point8Degrees()}. <em>Mincha ketana</em> is the preferred
    * earliest time to pray <em>mincha</em> according to the opinion of the <a href="https://en.wikipedia.org/wiki/Maimonides"
-   * >Rambam</a> and others. For more information on <em>mincha ketana</em> see the documentation on {@link #getMinchaKetanaGRA()}.
+   * >Rambam</a> and others. For more information on <em>mincha ketana</em> see the documentation on {@link #getMinchaKetanaGRA()}. If the calculated time is after sunset (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the time of <em>mincha ketana</em>. If the calculation can't be computed such as
    *         northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle where the
@@ -1698,7 +1726,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
     if (shaahZmanis === null) return null;
 
     const totalMillis = Math.trunc(-shaahZmanis.toMillis() * 2.5);
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getTzaisGeonim3Point8Degrees(), Duration.fromMillis(totalMillis));
+    return this.nullIfAfterSunset(ComprehensiveZmanimCalendar.getTimeOffset(this.getTzaisGeonim3Point8Degrees(),
+        Duration.fromMillis(totalMillis)));
   }
 
   /**
@@ -1972,7 +2001,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * of the Bais Horaah of Yeshivat Chevrat Ahavat Shalom that that <em>plag hamincha</em> is calculated as 1.25 * {@link
    * #getShaahZmanisAlos16Point1DegreesToTzaisGeonim3Point8Degrees} before {@link #getTzaisGeonim3Point8Degrees()}. Sources for an
    * asymmetrical day-based calculation can be seen in the documentation of
-   * {@link #getSofZmanShmaAlos16Point1DegreesToTzaisGeonim7Point083Degrees}.
+   * {@link #getSofZmanShmaAlos16Point1DegreesToTzaisGeonim7Point083Degrees}. If the calculated time is after sunset (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the <em>plag</em>. If the calculation can't be computed such as northern and
    *         southern locations even south of the Arctic Circle and north of the Antarctic Circle where the sun may not
@@ -1987,7 +2016,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
     if (shaahZmanis === null) return null;
 
     const totalMillis = Math.trunc(-shaahZmanis.toMillis() * 1.25);
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getTzaisGeonim3Point8Degrees(), Duration.fromMillis(totalMillis));
+    return this.nullIfAfterSunset(ComprehensiveZmanimCalendar.getTimeOffset(this.getTzaisGeonim3Point8Degrees(),
+        Duration.fromMillis(totalMillis)));
   }
 
   /**
@@ -2075,7 +2105,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * This method returns the beginning of <em>bain hashmashos</em> (twilight) according to the <a href=
    * "https://en.wikipedia.org/wiki/Eliezer_ben_Samuel">Yereim (Rabbi Eliezer of Metz)</a> calculated as 18 minutes or 3/4 of a
    * 24-minute <a href="https://en.wikipedia.org/wiki/Biblical_mile">mil</a> before sunset. According to the Yereim, <em>bain
-   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset.
+   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset. If the calculated time is before {@link #getPlagHaminchaGRA() <em>plag hamincha</em>}
+   * (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of 18 minutes before sunset. If the calculation can't be computed such as in the
    *         Arctic Circle where there is at least one day a year when the sun does not rise, and one where it does
@@ -2084,7 +2115,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #getBainHashmashosYereim3Point05Degrees()
    */
   public getBainHashmashosYereim18Minutes(): DateTime | null {
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(), Duration.fromObject({ minutes: -18 }));
+    return this.nullIfBeforePlagHaminchaGRA(ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(),
+        Duration.fromObject({ minutes: -18 })));
   }
 
   /**
@@ -2120,8 +2152,9 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
   /**
    * This method returns the beginning of <em>bain hashmashos</em> (twilight) according to the <a href=
    * "https://en.wikipedia.org/wiki/Eliezer_ben_Samuel">Yereim (Rabbi Eliezer of Metz)</a> calculated as 16.875 minutes or 3/4 of a
-   * 22.5-minute <a href="https://en.wikipedia.org/wiki/Biblical_milet">mil</a> before sunset. According to the Yereim, <em>bain
-   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset.
+   * 22.5-minute <a href="https://en.wikipedia.org/wiki/Biblical_mile">mil</a> before sunset. According to the Yereim, <em>bain
+   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset. If the calculated time is before {@link #getPlagHaminchaGRA() <em>plag hamincha</em>}
+   * (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of 16.875 minutes before sunset. If the calculation can't be computed such as in the
    *         Arctic Circle where there is at least one day a year when the sun does not rise, and one where it does
@@ -2131,7 +2164,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   public getBainHashmashosYereim16Point875Minutes(): DateTime | null {
     const totalMillis = Math.trunc(-16.875 * ComprehensiveZmanimCalendar.MINUTE_MILLIS);
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(), Duration.fromMillis(totalMillis));
+    return this.nullIfBeforePlagHaminchaGRA(ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(),
+        Duration.fromMillis(totalMillis)));
   }
 
   /**
@@ -2160,7 +2194,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * This method returns the beginning of <em>bain hashmashos</em> (twilight) according to the <a href=
    * "https://en.wikipedia.org/wiki/Eliezer_ben_Samuel">Yereim (Rabbi Eliezer of Metz)</a> calculated as 13.5 minutes or 3/4 of
    * an 18-minute <a href="https://en.wikipedia.org/wiki/Biblical_mile">mil</a> before sunset. According to the Yereim, <em>bain
-   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset.
+   * hashmashos</em> starts 3/4 of a mil before sunset and <em>tzais</em> or nightfall starts at sunset. If the calculated time is before {@link #getPlagHaminchaGRA() <em>plag hamincha</em>}
+   * (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of 13.5 minutes before sunset. If the calculation can't be computed such as in the
    *         Arctic Circle where there is at least one day a year when the sun does not rise, and one where it does
@@ -2170,7 +2205,38 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    */
   public getBainHashmashosYereim13Point5Minutes(): DateTime | null {
     const totalMillis = Math.trunc(-13.5 * ComprehensiveZmanimCalendar.MINUTE_MILLIS);
-    return ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(), Duration.fromMillis(totalMillis));
+    return this.nullIfBeforePlagHaminchaGRA(ComprehensiveZmanimCalendar.getTimeOffset(this.getSunsetBasedOnElevationSetting(),
+        Duration.fromMillis(totalMillis)));
+  }
+
+  /**
+   * Returns the time passed in, or {@code null} if it is after {@link #getSunsetBasedOnElevationSetting() sunset}, as can happen
+   * on very short winter days for <em>zmanim</em> calculated from a day that extends past sunset.
+   *
+   * @param zman the time to check
+   * @return the time passed in, or {@code null} if it is {@code null} or after sunset
+   */
+  private nullIfAfterSunset(zman: DateTime | null): DateTime | null {
+    const sunset: DateTime | null = this.getSunsetBasedOnElevationSetting();
+    if (zman !== null && sunset !== null && zman > sunset) { // very short winter day
+      return null;
+    }
+    return zman;
+  }
+
+  /**
+   * Returns the time passed in, or {@code null} if it is before {@link #getPlagHaminchaGRA() <em>plag hamincha</em>}, as can
+   * happen on very short winter days when a fixed offset before sunset reaches back into the morning.
+   *
+   * @param zman the time to check
+   * @return the time passed in, or {@code null} if it is {@code null} or before <em>plag hamincha</em>
+   */
+  private nullIfBeforePlagHaminchaGRA(zman: DateTime | null): DateTime | null {
+    const plagHamincha: DateTime | null = this.getPlagHaminchaGRA();
+    if (zman !== null && plagHamincha !== null && zman < plagHamincha) { // very short winter day
+      return null;
+    }
+    return zman;
   }
 
   /**
@@ -2565,7 +2631,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * asymmetrical day-based calculation can be seen in the documentation of
    * {@link #getSofZmanShmaAlos16Point1DegreesToTzaisGeonim7Point083Degrees}.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em> based on this calculation. If the
+   * @return the {@code Instant} of the latest <em>zman tfila</em> based on this calculation. If the
    *         calculation can't be computed such as in the Arctic Circle where there is at least one day a year where
    *         the sun does not rise, and one where it does not set, a {@code null} will be returned. See detailed
    *         explanation on top of the {@link AstronomicalCalendar} documentation.
@@ -2614,7 +2680,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * according to the opinion of the <a href="https://en.wikipedia.org/wiki/Maimonides">Rambam</a> and others.
    * For more information on this see the documentation on {@link #getMinchaGedolaGRA() <em>mincha gedola</em>}. This is
    * calculated as 9.5 {@link #getShaahZmanisAteretTorah() solar hours} after {@link #getAlos72Zmanis() <em>alos</em>}.
-   * The calculation used is 9.5 * {@link #getShaahZmanisAteretTorah()} after {@link #getAlos72Zmanis() <em>alos</em>}.
+   * The calculation used is 9.5 * {@link #getShaahZmanisAteretTorah()} after {@link #getAlos72Zmanis() <em>alos</em>}. If the calculated time is after sunset (on very short winter days), a {@code null} will be returned.
    *
    * @see #getAlos72Zmanis()
    * @see #getTzaisAteretTorah()
@@ -2629,7 +2695,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *         {@link AstronomicalCalendar} documentation.
    */
   public getMinchaKetanaAteretTorah(): DateTime | null {
-    return this.getMinchaKetana(this.getAlos72Zmanis(), this.getTzaisAteretTorah());
+    return this.nullIfAfterSunset(this.getMinchaKetana(this.getAlos72Zmanis(), this.getTzaisAteretTorah()));
   }
 
   /**
@@ -2639,10 +2705,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * via {@link #setAteretTorahSunsetOffset(double)}). <em>shaos zmaniyos</em> are calculated based on this day and
    * added to {@link #getAlos72Zmanis() <em>alos</em>} to reach this time. This time is 10.75
    * {@link #getShaahZmanisAteretTorah() <em>shaos zmaniyos</em>} (temporal hours) after {@link #getAlos72Zmanis()
-   * dawn}.
+   * dawn}. If the calculated time is after sunset (on very short winter days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the <em>plag</em>. If the calculation can't be computed such as in the Arctic Circle
-   *         where there is at least one day a year when the sun does not rise, and one where it does not set, a null
+   *         where there is at least one day a year when the sun does not rise, and one where it does not set, a {@code null}
    *         will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getAlos72Zmanis()
    * @see #getTzaisAteretTorah()
@@ -2651,7 +2717,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #getAteretTorahSunsetOffset()
    */
   public getPlagHaminchaAteretTorah(): DateTime | null {
-    return this.getPlagHamincha(this.getAlos72Zmanis(), this.getTzaisAteretTorah());
+    return this.nullIfAfterSunset(this.getPlagHamincha(this.getAlos72Zmanis(), this.getTzaisAteretTorah()));
   }
 
   /**
@@ -2859,7 +2925,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
 
   /**
    * A method that returns the local time for fixed <em>chatzos</em>. This time is noon and adjusted from
-   * standard time to account for the local latitude. The 360° of the globe divided by 24 calculates to 15°
+   * standard time to account for the local longitude. The 360° of the globe divided by 24 calculates to 15°
    * per hour with 4 minutes per degree, so at a longitude of 0 , 15, 30 etc... <em>Chatzos</em> is at exactly 12:00
    * noon. This is the time of <em>chatzos</em> according to the <a href=
    * "https://en.wikipedia.org/wiki/Aruch_HaShulchan">Aruch Hashulchan</a> in <a href=
@@ -2870,14 +2936,25 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * Lakewood, N.J., with a longitude of -74.222, is 0.778 away from the closest multiple of 15 at -75°. This
    * is multiplied by 4 to yield 3 minutes and 7 seconds for a <em>chatzos</em> of 11:56:53. This method is not tied
    * to the theoretical 15° time zones, but will adjust to the actual time zone and <a
-   * href="https://en.wikipedia.org/wiki/Daylight_saving_time">Daylight saving time</a>.
+   * href="https://en.wikipedia.org/wiki/Daylight_saving_time">Daylight saving time</a>. On very short polar days, fixed local
+   * <em>chatzos</em> can fall before sunrise or after sunset; in those cases a {@code null} is returned. Days without a sunrise
+   * or sunset (polar day or night) are not affected.
    *
-   * @return the Instant representing the local <em>chatzos</em>
+   * @return the Instant representing the local <em>chatzos</em>, or {@code null} if it is before sunrise or after sunset.
    * @see GeoLocation#getLocalMeanTimeOffset(Instant)
    * @see #getLocalMeanTime(LocalTime)
    */
-  public getFixedLocalChatzosHayom(): DateTime {
-    return this.getLocalMeanTime(DateTime.fromObject({ hour: 12, zone: 'UTC' }));
+  public getFixedLocalChatzosHayom(): DateTime | null {
+    const fixedLocalChatzos: DateTime | null = this.getLocalMeanTime(DateTime.fromObject({ hour: 12, zone: 'UTC' }));
+    if (fixedLocalChatzos === null) {
+      return null;
+    }
+    const sunrise: DateTime | null = this.getSunriseBasedOnElevationSetting();
+    const sunset: DateTime | null = this.getSunsetBasedOnElevationSetting();
+    if ((sunrise !== null && fixedLocalChatzos < sunrise) || (sunset !== null && fixedLocalChatzos > sunset)) {
+      return null; // very short polar day: fixed local chatzos is outside the day
+    }
+    return fixedLocalChatzos;
   }
 
   /**
@@ -2891,10 +2968,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *
    * @param alos the beginning of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and
    *         ending at <em>tzais</em>), the time returned will be <em>alos</em>. If either the <em>alos</em> or <em>tzais</em>
-   *         parameters are null, no daytime adjustment will be made.
+   *         parameters are {@code null}, no daytime adjustment will be made.
    * @param tzais the end of the Jewish day. If Kidush Levana occurs during the day (starting at <em>alos</em> and ending at
    *         <em>tzais</em>), the time returned will be <em>alos</em>. If either the <em>alos</em> or <em>tzais</em> parameter
-   *         are null, no daytime adjustment will be made.
+   *         are {@code null}, no daytime adjustment will be made.
    * @return the Instant representing the moment halfway between molad and molad. If the time occurs between
    *         <em>alos</em> and <em>tzais</em>, <em>alos</em> will be returned. If the <em>zman</em> will not occur on this day, a
    *         {@code null} will be returned.
@@ -2923,12 +3000,12 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @param moladBasedTime the <em>molad</em> based time such as <em>molad</em>, <em>tchilas</em> and <em>sof zman Kiddush
    *         Levana</em>
    * @param alos optional start of day to limit <em>molad</em> times to the end of the night before or beginning of the next night.
-   *         Ignored if either <em>alos</em> or <em>tzais</em> are null.
+   *         Ignored if either <em>alos</em> or <em>tzais</em> are {@code null}.
    * @param tzais optional end of day to limit <em>molad</em> times to the end of the night before or beginning of the next night.
-   *         Ignored if either <em>tzais</em> or <em>alos</em> are null
+   *         Ignored if either <em>tzais</em> or <em>alos</em> are {@code null}
    * @param techila is it the start of <em>Kiddush Levana</em> time or the end? If it is start roll it to the next <em>tzais</em>,
    *         and if it is the end, return the end of the previous night (<em>alos</em> passed in). Ignored if either
-   *         <em>alos</em> or <em>tzais</em> are null.
+   *         <em>alos</em> or <em>tzais</em> are {@code null}.
    * @return the <em>molad</em> based time. If the <em>zman</em> does not occur during the current date, {@code null} will be
    *         returned.
    */
@@ -2982,11 +3059,11 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * see Rabbi Dovid Heber's very detailed write-up in <em>Siman Daled</em> (chapter 4) of <a href=
    * "https://hebrewbooks.org/53000">Shaarei Zmanim</a>. If the time of <em>sof zman Kiddush Levana</em> occurs during
    * the day (between the <em>alos</em> and <em>tzais</em> passed in as parameters), it returns the <em>alos</em> passed in. If a
-   * null <em>alos</em> or <em>tzais</em> are passed to this method, the non-daytime adjusted time will be returned.
+   * {@code null} <em>alos</em> or <em>tzais</em> are passed to this method, the non-daytime adjusted time will be returned.
    *
    * @param alos the beginning of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and
    *         ending at <em>tzais</em>), the time returned will be <em>alos</em>. If either the <em>alos</em> or <em>tzais</em>
-   *         parameters are null, no daytime adjustment will be made.
+   *         parameters are {@code null}, no daytime adjustment will be made.
    * @param tzais the end of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and ending
    *         at <em>tzais</em>), the time returned will be <em>alos</em>. If either the <em>alos</em> or <em>tzais</em> parameters
    *         are {@code null}, no daytime adjustment will be made.
@@ -3055,15 +3132,15 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * Returns the earliest time of <em>Kiddush Levana</em> according to <a href=
    * "https://en.wikipedia.org/wiki/Yonah_Gerondi">Rabbeinu Yonah</a>'s opinion that it can be said 3 days after the <em>molad</em>.
    * If the time of <em>tchilas zman Kiddush Levana</em> occurs during the day (between <em>alos</em> and <em>tzais</em> passed to
-   * this method) it will return the following <em>tzais</em>. If null is passed for either <em>alos</em> or <em>tzais</em>, the
+   * this method) it will return the following <em>tzais</em>. If {@code null} is passed for either <em>alos</em> or <em>tzais</em>, the
    * actual <em>tchilas zman Kiddush Levana</em> will be returned, regardless of if it is during the day or not.
    *
    * @param alos the beginning of the Jewish day. If Kidush Levana occurs during the day (starting at <em>alos</em> and ending at
    *         <em>tzais</em>), the time returned will be <em>tzais</em>. If either the <em>alos</em> or <em>tzais</em> parameters
-   *         are null, no daytime adjustment will be made.
+   *         are {@code null}, no daytime adjustment will be made.
    * @param tzais the end of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and ending
    *         at <em>tzais</em>), the time returned will be <em>tzais</em>. If either the <em>alos</em> or <em>tzais</em> parameters
-   *         are null, no daytime adjustment will be made.
+   *         are {@code null}, no daytime adjustment will be made.
    * @return the Instant representing the moment 3 days after the molad. If the time occurs between <em>alos</em> and
    *         <em>tzais</em>, <em>tzais</em> will be returned. If the <em>zman</em> will not occur on this day, a {@code null}
    *         will be returned.
@@ -3134,7 +3211,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    *
    * @param alos the beginning of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and
    *         ending at <em>tzais</em>), the time returned will be <em>tzais</em>. If either the <em>alos</em> or <em>tzais</em>
-   *         parameters are null, no daytime adjustment will be made.
+   *         parameters are {@code null}, no daytime adjustment will be made.
    * @param tzais the end of the Jewish day. If <em>Kidush Levana</em> occurs during the day (starting at <em>alos</em> and ending
    *         at <em>tzais</em>), the time returned will be <em>tzais</em>. If either the <em>alos</em> or <em>tzais</em> parameters
    *         are {@code null}, no daytime adjustment will be made.
@@ -3468,7 +3545,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * on the opinion of the Baal Hatanya that the day is calculated from sunrise to sunset. This returns the time 6.5
    * * {@link #getShaahZmanisBaalHatanya()} after {@link #getSunriseBaalHatanya() <em>netz amiti</em> ("real" sunrise)}.
    * @todo Consider adjusting this to calculate the time as 30 clock or <em>zmaniyos </em> minutes after either {@link
-   *         getSunTransit() astronomical <em>chatzos</em>} or {@link #getChatzosHayomAsHalfDay() <em>chatzos</em> as half a
+   *         #getSunTransit() astronomical <em>chatzos</em>} or {@link #getChatzosHayomAsHalfDay() <em>chatzos</em> as half a
    *         day} for {@link AstronomicalCalculator calculators} that support it, based on {@link #isUseAstronomicalChatzos()}.
    * @see #getMinchaGedola(Instant, Instant)
    * @see #getShaahZmanisBaalHatanya()
@@ -3551,6 +3628,7 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * day is calculated from dawn to nightfall, but calculated using the first half of the day only. The half a day starts
    * at <em>alos</em> defined as {@link #getAlos18Degrees() 18°} and ends at {@link #getFixedLocalChatzosHayom() fixed local
    * chatzos}. <em>Sof Zman Shema</em> is 3 <em>shaos zmaniyos</em> (solar hours) after <em>alos</em> or half of this half-day.
+   * If fixed local <em>chatzos</em> is before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
@@ -3570,7 +3648,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * opinion of the <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> that the day is calculated
    * from dawn to nightfall, but calculated using the first half of the day only. The half a day starts at <em>alos</em> defined
    * as {@link #getAlos16Point1Degrees() 16.1°} and ends at {@link #getFixedLocalChatzosHayom() fixed local chatzos}. <em>Sof Zman
-   * Shema</em> is 3 <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day.
+   * Shema</em> is 3 <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day. If fixed local
+   * <em>chatzos</em> is before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
@@ -3590,7 +3669,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * the <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> that the day is calculated from dawn to
    * nightfall, but calculated using the first half of the day only. The half a day starts at <em>alos</em> defined as {@link
    * #getAlos90Minutes() 90 minutes before sunrise} and ends at {@link #getFixedLocalChatzosHayom() fixed local chatzos}. <em>Sof
-   * Zman Shema</em> is 3 <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day.
+   * Zman Shema</em> is 3 <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day. If fixed local
+   * <em>chatzos</em> is before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
@@ -3610,7 +3690,8 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * the <a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a> that the day is calculated from dawn to
    * nightfall, but calculated using the first half of the day only. The half a day starts at <em>alos</em> defined as {@link
    * #getAlos72Minutes() 72 minutes before sunrise} and ends at {@link #getFixedLocalChatzosHayom()}. <em>Sof Zman Shema</em> is 3
-   * <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day.
+   * <em>shaos zmaniyos</em> (solar hours) after this <em>alos</em> or half of this half-day. If fixed local <em>chatzos</em> is
+   * before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
@@ -3630,13 +3711,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * of the <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a> that the day is calculated from sunrise to sunset, but
    * calculated using the first half of the day only. The half a day starts at {@link #getSunrise()} and
    * ends at {@link #getFixedLocalChatzosHayom() fixed local chatzos}. <em>Sof zman Shema</em> is 3 <em>shaos zmaniyos</em> (solar
-   * hours) after sunrise or half of this half-day.
+   * hours) after sunrise or half of this half-day. If fixed local <em>chatzos</em> is before sunrise or after sunset (on very
+   * short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
    *         where the sun may not reach low enough below the horizon for this calculation, a {@code null} will be
    *         returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   * @see #getSunset()
+   * @see #getSunrise()
    * @see #getFixedLocalChatzosHayom()
    * @see #getHalfDayBasedZman(Instant, Instant, double)
    */
@@ -3650,13 +3732,14 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * according to the opinion of the <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a> that the day is
    * calculated from sunrise to sunset, but calculated using the first half of the day only. The half a day starts at
    * {@link #getSunrise()} and ends at {@link #getFixedLocalChatzosHayom() fixed local chatzos}. <em>Sof zman
-   * tefila</em> is 4 <em>shaos zmaniyos</em> (solar hours) after sunrise or 2/3 of this half-day.
+   * tefila</em> is 4 <em>shaos zmaniyos</em> (solar hours) after sunrise or 2/3 of this half-day. If fixed local
+   * <em>chatzos</em> is before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
-   * @return the {@code Instant} of the latest <em>zman krias shema</em>. If the calculation can't be computed such
+   * @return the {@code Instant} of the latest <em>zman tfila</em>. If the calculation can't be computed such
    *         as northern and southern locations even south of the Arctic Circle and north of the Antarctic Circle
    *         where the sun may not reach low enough below the horizon for this calculation, a {@code null} will be
    *         returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
-   * @see #getSunset()
+   * @see #getSunrise()
    * @see #getFixedLocalChatzosHayom()
    * @see #getHalfDayBasedZman(Instant, Instant, double)
    */
@@ -3666,9 +3749,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
 
   /**
    * This method returns <a href="https://en.wikipedia.org/wiki/Moshe_Feinstein">Rav Moshe Feinstein's</a> opinion of
-   * the calculation of <em>mincha gedola</em>, the earliest time one can pray <em>mincha</em> according to the<a href=
+   * the calculation of <em>mincha gedola</em>, the earliest time one can pray <em>mincha</em> according to the <a href=
    * "https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a> calculated as 30 minutes after {@link #getFixedLocalChatzosHayom() fixed
-   * local chatzos}.
+   * local chatzos}. If fixed local <em>chatzos</em> is before sunrise or after sunset, or the calculated time is after sunset (on
+   * very short polar days), a {@code null} will be returned.
    *
    * @return the {@code Instant} of the time of <em>mincha gedola</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a
@@ -3678,7 +3762,13 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * @see #getMinchaKetanaGRAFixedLocalChatzosToSunset
    */
   public getMinchaGedolaGRAFixedLocalChatzos30Minutes(): DateTime | null {
-    return ZmanimCalendar.getTimeOffset(this.getFixedLocalChatzosHayom(), Duration.fromObject({ minutes: 30 }));
+    const minchaGedola30: DateTime | null = ZmanimCalendar.getTimeOffset(this.getFixedLocalChatzosHayom(),
+        Duration.fromObject({ minutes: 30 }));
+    const sunset: DateTime | null = this.getSunsetBasedOnElevationSetting();
+    if (minchaGedola30 !== null && sunset !== null && minchaGedola30 > sunset) { // very short polar day
+      return null;
+    }
+    return minchaGedola30;
   }
 
   /**
@@ -3686,9 +3776,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * of the calculation of <em>mincha ketana</em> (the preferred time to recite the <em>mincha prayers</em> according to
    * the opinion of the <a href="https://en.wikipedia.org/wiki/Maimonides">Rambam</a> and others) calculated according
    * to the <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a> that is 3.5 <em>shaos zmaniyos</em> (solar
-   * hours) after {@link #getFixedLocalChatzosHayom() fixed local chatzos}.
+   * hours) after {@link #getFixedLocalChatzosHayom() fixed local chatzos}. If fixed local <em>chatzos</em> is before sunrise
+   * or after sunset (on very short polar days), a {@code null} will be returned.
    *
-   * @return the {@code Instant} of the time of <em>mincha gedola</em>. If the calculation can't be computed such as in the Arctic
+   * @return the {@code Instant} of the time of <em>mincha ketana</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a
    *         {@code null} will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getMinchaGedolaGRA()
@@ -3704,9 +3795,10 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * This method returns <a href="https://en.wikipedia.org/wiki/Moshe_Feinstein">Rav Moshe Feinstein's</a> opinion
    * of the calculation of <em>plag hamincha</em>. This method returns <em>plag hamincha</em> calculated according to the
    * <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a> that the day ends at sunset and is 4.75 <em>shaos
-   * zmaniyos</em> (solar hours) after {@link #getFixedLocalChatzosHayom() fixed local chatzos}.
+   * zmaniyos</em> (solar hours) after {@link #getFixedLocalChatzosHayom() fixed local chatzos}. If fixed local <em>chatzos</em>
+   * is before sunrise or after sunset (on very short polar days), a {@code null} will be returned.
    *
-   * @return the {@code Instant} of the time of <em>mincha gedola</em>. If the calculation can't be computed such as in the Arctic
+   * @return the {@code Instant} of the time of <em>plag hamincha</em>. If the calculation can't be computed such as in the Arctic
    *         Circle where there is at least one day a year when the sun does not rise, and one where it does not set, a
    *         {@code null} will be returned. See detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    * @see #getPlagHaminchaGRA()
@@ -3843,7 +3935,19 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * "https://hebrewbooks.org/pdfpager.aspx?req=1401&pgnum=461">רב פעלים – חלק ב׳, סוד ישרים ס׳ ד׳</a>. This time is close to six hours
    * before {@link #getSunTransit() astronomical <em>chatzos hayom</em>}, but depending on the time of year and location in the
    *  Arctic / Antarctic, it can be up to 46 minutes before or after this time.
-   *
+   *  <p>All Polar zmanim can be calculated using the Ben Ish Chai's start and end of day using the following sample code.
+   * {@snippet lang='java' :
+   * String locationName = "Thule, Greenland";
+   * double latitude =  79.997;
+   * double longitude = -69.258;
+   * ZoneId zoneId = ZoneId.of("America/Thule");
+   * GeoLocation location = new GeoLocation(locationName, latitude, longitude, 0, zoneId);
+   * ComprehensiveZmanimCalendar czc = new ComprehensiveZmanimCalendar(location);
+   * Instant sofZmanKriasShema = czc.getSofZmanShma(czc.getPolarSunriseBenIshChai(), czc.getPolarSunsetBenIshChai());
+   * Instant sofZmanTefila = czc.getSofZmanTfila(czc.getPolarSunriseBenIshChai(), czc.getPolarSunsetBenIshChai());
+   * Instant minchaGedola = czc.getMinchaGedola(czc.getPolarSunriseBenIshChai(), czc.getPolarSunsetBenIshChai());
+   * }
+   * Dedicated methods for these zmanim may be added at a future point.
    * @return Sunrise calculated as the easternmost solar position (azimuth 90°) in Polar regions on days that there is no sunrise.
    *         If there is sunrise that day, a {@code null} will be returned. While unlikely, it is theoretically possible for a
    *         {@code null} to be returned by the code even in Polar regions.
@@ -3898,22 +4002,17 @@ export class ComprehensiveZmanimCalendar extends ZmanimCalendar {
    * <p> It should be noted that in the <span>מועדים וזמנים</span> linked above that was published in 1961, Rav Moshe
    * Sternbuch mentions that [<span>ולתפלה, היום מתהלק, עד י״ב שעות שחרית,  ומאז מנחה, ומעריב מתפלל סמוך ללילה כרבי יהודה כנל״ד ...</span>].
    * This comment (in () in the original, and [] in the new edition published in 2023) was not brought down in the
-   * <span>תשובות והנהגות</span> vol. 1 that was published in 1977 nor in vol. 5. published in 2009. Since it is not clear to me if this
-   * constitutes a retraction, the calculations for the start of <em>mincha</em> mentioned in the Moadim Uzmanim was omitted. This
-   * is 12 hours after the start of the day (either {@link #getChatzosHalayla()}  in the Polar summer, or {@link #getChatzosHayom()}
-   * in the Polar winter. {@link #getPolarPlagHaminchaTeshuvosVehanhagos()} was included and is the start of the time that
-   * <em>maariv</em> can be recited (until the end of the Polar day).
-   * was omitted.
-   *
-   *  <em>plag hamincha</em>
-   * were not implemented. For those* who want the zmanim, the end of <em>Shacharis</em> is essentially 12 hours after the start of the day (either {@link
-   * #getChatzosHalayla()}  in the Polar summer, or {@link #getChatzosHayom()} in the Polar winter, while mincha will start at that
-   * point and can in daven mincha until night (or plag).
+   * <span>תשובות והנהגות</span> vol. 1 that was published in 1977 nor in vol. 5. published in 2009. His grandson Rav Yonah Sternbuch
+   * confirmed that it is not a retraction. The Moadim Uzmanim lists the end of Shacharis as 12 hours after the start of the day
+   * (either {@link #getChatzosHalayla()}  in the Polar summer, or {@link #getChatzosHayom()} in the Polar winter). At this point
+   * the time for <em>mincha</em> starts. The time for <em>maariv</em> in this opinion starts at {@link
+   * #getPolarPlagHaminchaTeshuvosVehanhagos()} and ends at the end of the Polar day (the value returned by this method). Regarding
+   * the time for Krias Shema, the מועדים וזמנים states that <span>ורק אני מסתפק בענין ק״ש שתלוי בעצם בשכיבה וקימה ולא ביום ולילה, אולי יש דין ק״ש יום
+   * ולילה גם במקומות אלו...</span>.
    * <p>FIXME:
    * <ul>
-   *   <li>Attempt to clarify the discrepancy.</li>
-   *   <li>Research if an earlier alos such as 18° should be used</li>
-   *   <li>Consider logic for day with EITHER an <em>alos</em> or a sunset</li>
+   *   <li>Research if an earlier alos such as 18° should be used.</li>
+   *   <li>Consider logic for day with EITHER an <em>alos</em> or a sunset (the day of transit into 24-hour day/night.</li>
    * </ul>
    * @return the time of the Jewish calendar transition to the next day in Polar regions according to Rav Moshe Sternbuch.
    * @see #getPolarPlagHaminchaTeshuvosVehanhagos()

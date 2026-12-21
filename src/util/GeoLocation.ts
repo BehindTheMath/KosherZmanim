@@ -48,6 +48,26 @@ export class GeoLocation {
   private elevation!: number;
 
   /**
+   * The elevation in Meters above sea level of the horizon at the point where the sun rises that day.
+   * This point is not simply due east and shifts through the year as the sunrise azimuth changes with the season.
+   * Defaults to 0.
+   * @see #getHorizonElevationAtSunrise()
+   * @see #setHorizonElevationAtSunrise(double)
+   * @see #getSunriseElevation()
+   */
+  private horizonElevationAtSunrise: number = 0;
+
+  /**
+   * The elevation in Meters above sea level of the horizon at the point where the sun sets that day.
+   * This point is not simply due west and shifts through the year as the sunset azimuth changes with the season.
+   * Defaults to 0.
+   * @see #getHorizonElevationAtSunset()
+   * @see #setHorizonElevationAtSunset(double)
+   * @see #getSunsetElevation()
+   */
+  private horizonElevationAtSunset: number = 0;
+
+  /**
    * Constant for a distance type calculation.
    * @see #getGeodesicDistance(GeoLocation)
    */
@@ -101,6 +121,87 @@ export class GeoLocation {
   }
 
   /**
+   * Method to return the elevation in Meters above sea level of the horizon at the point where the sun rises that day.
+   *
+   * @return the horizon elevation at sunrise in Meters.
+   * @see #setHorizonElevationAtSunrise(double)
+   */
+  public getHorizonElevationAtSunrise(): number {
+    return this.horizonElevationAtSunrise;
+  }
+
+  /**
+   * Method to set the elevation in Meters above sea level of the horizon at the point where the sun rises that day.
+   * This point is not simply due east and shifts through the year as the sunrise azimuth changes with the season.
+   * Sunrise is calculated with the observer's height above this horizon instead of above sea level.
+   * @param horizonElevationAtSunrise the horizon elevation at sunrise in Meters. An IllegalArgumentException will be thrown
+   *         if the value is a negative, {@link java.lang.Double#isNaN(double)} or {@link java.lang.Double#isInfinite(double)}.
+   * @see #getSunriseElevation()
+   */
+  public setHorizonElevationAtSunrise(horizonElevationAtSunrise: number): void {
+    GeoLocation.validateHorizonElevation(horizonElevationAtSunrise);
+    this.horizonElevationAtSunrise = horizonElevationAtSunrise;
+  }
+
+  /**
+   * Method to return the elevation in Meters above sea level of the horizon at the point where the sun sets that day.
+   *
+   * @return the horizon elevation at sunset in Meters.
+   * @see #setHorizonElevationAtSunset(double)
+   */
+  public getHorizonElevationAtSunset(): number {
+    return this.horizonElevationAtSunset;
+  }
+
+  /**
+   * Method to set the elevation in Meters above sea level of the horizon at the point where the sun sets that day.
+   * This point is not simply due west and shifts through the year as the sunset azimuth changes with the season.
+   * Sunset is calculated with the observer's height above this horizon instead of above sea level.
+   * @param horizonElevationAtSunset the horizon elevation at sunset in Meters. An IllegalArgumentException will be thrown
+   *         if the value is a negative, {@link java.lang.Double#isNaN(double)} or {@link java.lang.Double#isInfinite(double)}.
+   * @see #getSunsetElevation()
+   */
+  public setHorizonElevationAtSunset(horizonElevationAtSunset: number): void {
+    GeoLocation.validateHorizonElevation(horizonElevationAtSunset);
+    this.horizonElevationAtSunset = horizonElevationAtSunset;
+  }
+
+  /**
+   * Throws if a horizon elevation is not a usable height in Meters above sea level.
+   * @param horizonElevation the value to check.
+   */
+  private static validateHorizonElevation(horizonElevation: number): void {
+    if (horizonElevation < 0) {
+      throw new IllegalArgumentException('Horizon elevation cannot be negative');
+    }
+    if (Number.isNaN(horizonElevation) || !Number.isFinite(horizonElevation)) {
+      throw new IllegalArgumentException('Horizon elevation cannot be NaN or infinite');
+    }
+  }
+
+  /**
+   * The height in Meters of the observer above the {@link #getHorizonElevationAtSunrise() sunrise horizon}.
+   * A higher horizon returns 0, since <em>halachically</em> land blocking the sun does not delay sunrise.
+   *
+   * @return the observer's height above the sunrise horizon in Meters, never negative. With the default sea-level horizon
+   *         this is the same as {@link #getElevation()}.
+   */
+  public getSunriseElevation(): number {
+    return Math.max(this.elevation - this.horizonElevationAtSunrise, 0);
+  }
+
+  /**
+   * The height in Meters of the observer above the {@link #getHorizonElevationAtSunset() sunset horizon}.
+   * A higher horizon returns 0, since <em>halachically</em> land blocking the sun does not make sunset earlier.
+   *
+   * @return the observer's height above the sunset horizon in Meters, never negative. With the default sea-level horizon
+   *         this is the same as {@link #getElevation()}.
+   */
+  public getSunsetElevation(): number {
+    return Math.max(this.elevation - this.horizonElevationAtSunset, 0);
+  }
+
+  /**
    * GeoLocation constructor with parameters for all required fields.
    *
    * @param name The location name for display, for example "Lakewood, NJ".
@@ -129,21 +230,51 @@ export class GeoLocation {
    * @param elevation the elevation above sea level in Meters.
    * @param zoneId the {@code ZoneId} for the location.
    */
+  /**
+   * GeoLocation constructor for a location whose horizon at sunrise or sunset is not at sea level.
+   *
+   * @param name The location name for display, for example "Lakewood, NJ".
+   * @param latitude the latitude as a {@code double}, for example 40.096 for Lakewood, NJ. <b>Note:</b> For latitudes south of
+   *         the equator, a negative value should be used.
+   * @param longitude the longitude as a {@code double}, for example -74.222 for Lakewood, NJ. <b>Note:</b> For longitudes west
+   *         of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich), a negative value should
+   *         be used.
+   * @param elevation the elevation above sea level in Meters.
+   * @param horizonElevationAtSunrise the elevation above sea level in Meters of the horizon at the point where the sun rises
+   *         that day.
+   * @param horizonElevationAtSunset the elevation above sea level in Meters of the horizon at the point where the sun sets
+   *         that day.
+   * @param zoneId the {@code ZoneId} for the location.
+   * @see #setHorizonElevationAtSunrise(double)
+   */
+  constructor(name: string | null, latitude: number, longitude: number, elevation: number, horizonElevationAtSunrise: number,
+    horizonElevationAtSunset: number, zoneId: string);
   constructor(name: string | null, latitude: number, longitude: number, elevation: number, zoneId: string);
   constructor(name: string | null, latitude: number, longitude: number, zoneId: string);
   constructor();
   constructor(name: string | null = 'Greenwich, England', latitude: number = 51.4772,
-              longitude: number = 0, elevationOrZoneId?: number | string, zoneId?: string) {
+              longitude: number = 0, elevationOrZoneId?: number | string, zoneIdOrHorizonElevationAtSunrise?: string | number,
+              horizonElevationAtSunset?: number, zoneId?: string) {
     let elevation: number = 0;
     let _zoneId: string = 'GMT';
+    let horizonElevations: [number, number] | null = null;
     if (typeof elevationOrZoneId === 'number') {
-      // (name, latitude, longitude, elevation, zoneId).
-      // KosherJava has no overload that takes an elevation without a zone, so don't silently treat the elevation as a zone ID.
-      if (zoneId === undefined) {
-        throw new IllegalArgumentException('A zoneId is required when an elevation is passed');
+      if (typeof zoneIdOrHorizonElevationAtSunrise === 'number') {
+        // (name, latitude, longitude, elevation, horizonElevationAtSunrise, horizonElevationAtSunset, zoneId)
+        if (horizonElevationAtSunset === undefined || zoneId === undefined) {
+          throw new IllegalArgumentException('A horizon elevation at sunset and a zoneId are required when a horizon elevation at sunrise is passed');
+        }
+        horizonElevations = [zoneIdOrHorizonElevationAtSunrise, horizonElevationAtSunset];
+        _zoneId = zoneId;
+      } else {
+        // (name, latitude, longitude, elevation, zoneId).
+        // KosherJava has no overload that takes an elevation without a zone, so don't silently treat the elevation as a zone ID.
+        if (zoneIdOrHorizonElevationAtSunrise === undefined) {
+          throw new IllegalArgumentException('A zoneId is required when an elevation is passed');
+        }
+        _zoneId = zoneIdOrHorizonElevationAtSunrise;
       }
       elevation = elevationOrZoneId;
-      _zoneId = zoneId;
     } else if (elevationOrZoneId !== undefined) {
       // (name, latitude, longitude, zoneId)
       _zoneId = elevationOrZoneId;
@@ -154,6 +285,10 @@ export class GeoLocation {
     this.setLongitude(longitude);
     this.setElevation(elevation);
     this.setZoneId(_zoneId);
+    if (horizonElevations) {
+      this.setHorizonElevationAtSunrise(horizonElevations[0]);
+      this.setHorizonElevationAtSunset(horizonElevations[1]);
+    }
   }
 
   /**
@@ -514,6 +649,8 @@ export class GeoLocation {
     return Object.is(this.latitude, geo.latitude)
         && Object.is(this.longitude, geo.longitude)
         && Object.is(this.elevation, geo.elevation)
+        && Object.is(this.horizonElevationAtSunrise, geo.horizonElevationAtSunrise)
+        && Object.is(this.horizonElevationAtSunset, geo.horizonElevationAtSunset)
         && this.locationName === geo.locationName
         && this.zoneId === geo.getZoneId();
   }
@@ -526,6 +663,8 @@ export class GeoLocation {
         .concat(`\nLatitude:\t\t\t${DoubleUtils.toString(this.getLatitude())}\u00B0`)
         .concat(`\nLongitude:\t\t\t${DoubleUtils.toString(this.getLongitude())}\u00B0`)
         .concat(`\nElevation:\t\t\t${DoubleUtils.toString(this.getElevation())} Meters`)
+        .concat(`\nHorizon Elevation At Sunrise:\t${DoubleUtils.toString(this.getHorizonElevationAtSunrise())} Meters`)
+        .concat(`\nHorizon Elevation At Sunset:\t${DoubleUtils.toString(this.getHorizonElevationAtSunset())} Meters`)
         .concat(`\nTimezone ID:\t\t\t${this.getZoneId()}`)
         .concat(`\nTimezone Display Name:\t\t${ZoneId.getDisplayName(this.getZoneId())}`);
   }

@@ -4,8 +4,9 @@ import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
 import { MeeusCalculator } from '../../src/util/MeeusCalculator.ts';
+import { GeoLocation } from '../../src/util/GeoLocation.ts';
 import { IllegalArgumentException } from '../../src/polyfills/errors.ts';
-import { geo } from '../TestLocations.ts';
+import { geo, UTC } from '../TestLocations.ts';
 import { closeTo } from '../helpers.ts';
 
 const DELTA = 1e-8;
@@ -183,6 +184,27 @@ describe('Test MeeusCalculator', () => {
       const calc = calculator();
       calc.setApplyDeltaT(false);
       assertUtcHour(t, label, expected, calc.getUTCSunrise(date(iso), geo(loc), ZENITH, true));
+    }
+  });
+
+  /**
+   * Days when the Sun only just reaches the zenith, around midnight. Using the Sun's declination at noon the zenith looks
+   * out of reach, but using the declination at solar midnight it is reached, so these return a time rather than NaN.
+   */
+  it('getUTCSunRiseSetWhenOnlyJustReached', (t: TestContext) => {
+    const london = new GeoLocation('London', 51.5074, -0.1278, 0, UTC);
+    const arctic = new GeoLocation('Arctic', 75.51550698948259, -0.9961193842273985, 1516.0617032522935, UTC);
+    const cases: [label: string, location: GeoLocation, iso: string, zenith: number, sunrise: boolean, expected: number][] = [
+      ['London 16.1\u00b0 alos, Sun just reaches it', london, '2024-06-03', 106.1, true, 0.17268715],
+      ['London 18\u00b0 tzais, Sun just reaches it', london, '2024-07-20', 108.0, false, 23.85897993],
+      ['75.5\u00b0N sunrise just after midnight', arctic, '2093-04-22', ZENITH, true, 0.22098753],
+    ];
+    t.plan(cases.length);
+    for (const [label, location, iso, zenith, sunrise, expected] of cases) {
+      const actual: number = sunrise
+        ? calculator().getUTCSunrise(date(iso), location, zenith, zenith === ZENITH)
+        : calculator().getUTCSunset(date(iso), location, zenith, zenith === ZENITH);
+      assertUtcHour(t, label, expected, actual);
     }
   });
 

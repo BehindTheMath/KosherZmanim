@@ -3,7 +3,7 @@ import { describe, it, type TestContext } from 'node:test';
 import { DateTime } from 'luxon';
 
 import { ZmanimCalendar } from '../src/ZmanimCalendar.ts';
-import { NullPointerException } from '../src/polyfills/errors.ts';
+import { IllegalStateException } from '../src/polyfills/errors.ts';
 import { lakewood } from './TestLocations.ts';
 import { assertInstant, closeTo } from './helpers.ts';
 
@@ -78,16 +78,21 @@ describe('Test ZmanimCalendar', () => {
     t.assert.notStrictEqual(atDefault!.toMillis(), toggled!.toMillis());
   });
 
-  // KosherJava's currentTime.compareTo(tzais) throws a NullPointerException for a null tzais, but only on a day when
-  // melacha is prohibited (the && short-circuits otherwise).
+  // As in KosherJava, a null tzais (such as in polar regions) is only an error when it is needed, on Shabbos or Yom Tov.
+  // Then an IllegalStateException is thrown rather than guessing. Erev Shabbos needs only sunset.
   it('isAssurBemelachaWithNullTzais', (t: TestContext) => {
-    t.plan(2);
+    t.plan(4);
     const calendar = fixtureCalendar(); // Tuesday
     const noon = DateTime.utc(2017, 10, 17, 16);
-    t.assert.strictEqual(calendar.isAssurBemelacha(noon, null as unknown as DateTime, false), false);
+    t.assert.strictEqual(calendar.isAssurBemelacha(noon, null, false), false);
 
     calendar.setLocalDate(DateTime.utc(2017, 10, 21)); // Shabbos
     const shabbosNoon = noon.plus({ days: 4 });
-    t.assert.throws(() => calendar.isAssurBemelacha(shabbosNoon, null as unknown as DateTime, false), NullPointerException);
+    t.assert.throws(() => calendar.isAssurBemelacha(shabbosNoon, null, false), IllegalStateException);
+
+    calendar.setLocalDate(DateTime.utc(2017, 10, 20)); // erev Shabbos
+    const fridayNoon = noon.plus({ days: 3 });
+    t.assert.strictEqual(calendar.isAssurBemelacha(fridayNoon, null, false), false);
+    t.assert.strictEqual(calendar.isAssurBemelacha(calendar.getSunset()!.plus({ minutes: 1 }), null, false), true);
   });
 });

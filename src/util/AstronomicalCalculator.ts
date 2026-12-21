@@ -1,8 +1,22 @@
+/* eslint-disable max-classes-per-file */
 import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation.ts';
 import { MathUtils, Utils } from '../polyfills/Utils.ts';
+import type { ValueOf } from '../polyfills/Utils.ts';
 import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.ts';
+
+/** The calculator method a cached result came from. A rise and a set at the same zenith are different times. */
+const ResultEvent = Object.freeze({
+  /** Sunrise. */
+  SUNRISE: 0,
+  /** Sunset. */
+  SUNSET: 1,
+  /** Solar noon. */
+  NOON: 2,
+  /** Solar midnight. */
+  MIDNIGHT: 3,
+});
 
 /**
  * An abstract class that all sun time calculating classes extend. This allows the algorithm used to be changed at
@@ -13,6 +27,254 @@ import { IllegalArgumentException, UnsupportedError } from '../polyfills/errors.
  * @author © Eliyahu Hershfeld 2004 - 2026
  */
 export abstract class AstronomicalCalculator {
+  /**
+   * Whether this calculator's rise / set / noon / midnight results may be cached (see {@link #isResultCacheable()}). On by default;
+   * see {@link #setUseResultCache(boolean)}.
+   */
+  private useResultCache: boolean = true;
+
+  /**
+   * The cached results for the most recently used dates, newest first, at most {@link #RESULT_CACHE_DATES}. The array is never
+   * modified after it is published; a new date is added by publishing a new array. Each date's values are held in a concurrent
+   * map, so a calculator shared between threads stays correct (at most a value is computed twice). Cleared by every setter that
+   * can change a result, so a cached value is only ever returned for identical inputs and settings. Not part of {@link
+   * #equals(Object)} or {@link #hashCode()}.
+   */
+  private resultCaches: InstanceType<typeof AstronomicalCalculator.ResultCache>[] | null = null;
+
+  /** Number of dates kept in the result cache. A day's zmanim use one date (and rarely a neighbouring one). */
+  private static readonly RESULT_CACHE_DATES: number = 3;
+
+  /** The cache key: every location input a calculator can use, the zenith, the elevation adjustment and the event. */
+  private static readonly ResultKey = class ResultKey {
+    /** The latitude in degrees. */
+    private readonly latitude: number;
+    /** The longitude in degrees. */
+    private readonly longitude: number;
+    /** The elevation in meters. */
+    private readonly elevation: number;
+    /** The eastern (sunrise) horizon elevation. */
+    private readonly horizonElevationAtSunrise: number;
+    /** The western (sunset) horizon elevation. */
+    private readonly horizonElevationAtSunset: number;
+    /** The zenith in degrees. */
+    private readonly zenith: number;
+    /** Whether the zenith was adjusted for elevation. */
+    private readonly adjustForElevation: boolean;
+    /** The event calculated. */
+    private readonly event: ValueOf<typeof ResultEvent>;
+
+    /**
+     * Creates a key from every input the result depends on.
+     * @param geoLocation the location
+     * @param zenith the zenith in degrees
+     * @param adjustForElevation whether the zenith is adjusted for elevation
+     * @param event the event calculated
+     */
+    constructor(geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean, event: ValueOf<typeof ResultEvent>) {
+      this.latitude = geoLocation.getLatitude();
+      this.longitude = geoLocation.getLongitude();
+      this.elevation = geoLocation.getElevation();
+      this.horizonElevationAtSunrise = geoLocation.getHorizonElevationAtSunrise();
+      this.horizonElevationAtSunset = geoLocation.getHorizonElevationAtSunset();
+      this.zenith = zenith;
+      this.adjustForElevation = adjustForElevation;
+      this.event = event;
+    }
+
+    /**
+     * Stands in for Java's {@code equals()}/{@code hashCode()}: a {@code Map} key that is equal for two keys exactly when Java's
+     * {@code equals()} would be. Like {@code Double.compare()}, it tells {@code 0.0} from {@code -0.0} and treats {@code NaN} as equal
+     * to itself.
+     * @return the key as a string
+     */
+    public toMapKey(): string {
+      const doubleKey = (value: number): string => (Object.is(value, -0) ? '-0' : String(value));
+      return [this.latitude, this.longitude, this.elevation, this.horizonElevationAtSunrise, this.horizonElevationAtSunset, this.zenith]
+          .map(doubleKey)
+          .concat(String(this.adjustForElevation), String(this.event))
+          .join('|');
+    }
+  };
+
+  /** The cached results of one date. */
+  private static readonly ResultCache = class ResultCache {
+    /** The date these results are for. */
+    public readonly date: DateTime;
+    /** The results, by key. */
+    public readonly values: Map<string, number> = new Map<string, number>();
+
+    /**
+     * Creates an empty cache for a date.
+     * @param date the date
+     */
+    constructor(date: DateTime) {
+      this.date = date;
+    }
+  };
+
+  /**
+   * Whether this calculator's results depend only on the method arguments and on settings whose setters call {@link
+   * #clearResultCache()}, so they can be cached. Defaults to {@code false}, so a calculator written without the cache in mind is
+   * never cached. A subclass that returns {@code true} must call {@link #clearResultCache()} from every setter that can change a
+   * rise, set, noon or midnight result.
+   * @return whether results may be cached
+   */
+  // eslint-disable-next-line class-methods-use-this
+  protected isResultCacheable(): boolean {
+    return false;
+  }
+
+  /**
+   * Discards all cached results. Called by every setter that can change a result.
+   */
+  protected clearResultCache(): void {
+    this.resultCaches = null;
+  }
+
+  /**
+   * Whether rise / set / noon / midnight results are cached (when the calculator supports it, see {@link #isResultCacheable()}).
+   * Caching never changes a result. A full day of <em>zmanim</em> makes several hundred calculator calls that resolve to a few
+   * dozen distinct solutions, so the cache removes most of the astronomical work.
+   * @return whether results are cached. Defaults to {@code true}.
+   */
+  public isUseResultCache(): boolean {
+    return this.useResultCache;
+  }
+
+  /**
+   * Sets whether rise / set / noon / midnight results are cached. Caching never changes a result; turning it off is only useful for
+   * benchmarking, or as a safeguard if a subclass's results depend on state the cache can not see.
+   * @param useResultCache whether to cache results
+   */
+  public setUseResultCache(useResultCache: boolean): void {
+    this.useResultCache = useResultCache;
+    this.clearResultCache();
+  }
+
+  /**
+   * Returns the result map for a date, creating it if needed. Up to {@link #RESULT_CACHE_DATES} dates are kept, newest first; the
+   * array is replaced, never modified, so readers on other threads always see a consistent set.
+   * @param localDate the date
+   * @return the results for that date
+   */
+  private getResultCache(localDate: DateTime): Map<string, number> {
+    const caches: InstanceType<typeof AstronomicalCalculator.ResultCache>[] | null = this.resultCaches;
+    if (caches !== null) {
+      for (const cache of caches) {
+        if (AstronomicalCalculator.isSameLocalDate(cache.date, localDate)) {
+          return cache.values;
+        }
+      }
+    }
+    const cache: InstanceType<typeof AstronomicalCalculator.ResultCache> = new AstronomicalCalculator.ResultCache(localDate);
+    const keep: number = caches === null ? 0 : Math.min(caches.length, AstronomicalCalculator.RESULT_CACHE_DATES - 1);
+    const updated: InstanceType<typeof AstronomicalCalculator.ResultCache>[] = [cache];
+    if (keep > 0) {
+      updated.push(...caches!.slice(0, keep));
+    }
+    this.resultCaches = updated;
+    return cache.values;
+  }
+
+  /**
+   * Stands in for Java's {@code LocalDate.equals()}: whether two {@code DateTime}s used as a {@code LocalDate} fall on the same
+   * calendar date.
+   * @param date1 the first date
+   * @param date2 the second date
+   * @return whether the year, month and day are equal
+   */
+  private static isSameLocalDate(date1: DateTime, date2: DateTime): boolean {
+    return date1.year === date2.year && date1.month === date2.month && date1.day === date2.day;
+  }
+
+  /**
+   * Whether results are cached: caching is on and the calculator supports it.
+   * @return true if results are cached
+   */
+  private isCaching(): boolean {
+    return this.useResultCache && this.isResultCacheable();
+  }
+
+  /**
+   * Looks up a cached result, computing and storing it on a miss.
+   * @param localDate the date
+   * @param key the cache key
+   * @param compute calculates the value on a miss
+   * @return the cached or computed value
+   */
+  private getCachedValue(localDate: DateTime, key: InstanceType<typeof AstronomicalCalculator.ResultKey>, compute: () => number): number {
+    const cache: Map<string, number> = this.getResultCache(localDate);
+    const mapKey: string = key.toMapKey();
+    let value: number | undefined = cache.get(mapKey);
+    if (value === undefined) {
+      value = compute();
+      cache.set(mapKey, value);
+    }
+    return value;
+  }
+
+  /**
+   * {@link #getUTCSunrise(LocalDate, GeoLocation, double, boolean)} with result caching (see {@link #isUseResultCache()}). Used by
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar}; the result is always identical to the uncached method.
+   * @param localDate the date
+   * @param geoLocation the location
+   * @param zenith the zenith
+   * @param adjustForElevation whether to adjust for elevation
+   * @return as {@link #getUTCSunrise(LocalDate, GeoLocation, double, boolean)}
+   */
+  public getCachedUTCSunrise(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
+    if (!this.isCaching()) {
+      return this.getUTCSunrise(localDate, geoLocation, zenith, adjustForElevation);
+    }
+    const key: InstanceType<typeof AstronomicalCalculator.ResultKey> = new AstronomicalCalculator.ResultKey(geoLocation, zenith, adjustForElevation, ResultEvent.SUNRISE);
+    return this.getCachedValue(localDate, key, () => this.getUTCSunrise(localDate, geoLocation, zenith, adjustForElevation));
+  }
+
+  /**
+   * {@link #getUTCSunset(LocalDate, GeoLocation, double, boolean)} with result caching (see {@link #isUseResultCache()}).
+   * @param localDate the date
+   * @param geoLocation the location
+   * @param zenith the zenith
+   * @param adjustForElevation whether to adjust for elevation
+   * @return as {@link #getUTCSunset(LocalDate, GeoLocation, double, boolean)}
+   */
+  public getCachedUTCSunset(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
+    if (!this.isCaching()) {
+      return this.getUTCSunset(localDate, geoLocation, zenith, adjustForElevation);
+    }
+    const key: InstanceType<typeof AstronomicalCalculator.ResultKey> = new AstronomicalCalculator.ResultKey(geoLocation, zenith, adjustForElevation, ResultEvent.SUNSET);
+    return this.getCachedValue(localDate, key, () => this.getUTCSunset(localDate, geoLocation, zenith, adjustForElevation));
+  }
+
+  /**
+   * {@link #getUTCNoon(LocalDate, GeoLocation)} with result caching (see {@link #isUseResultCache()}).
+   * @param localDate the date
+   * @param geoLocation the location
+   * @return as {@link #getUTCNoon(LocalDate, GeoLocation)}
+   */
+  public getCachedUTCNoon(localDate: DateTime, geoLocation: GeoLocation): number {
+    if (!this.isCaching()) {
+      return this.getUTCNoon(localDate, geoLocation);
+    }
+    const key: InstanceType<typeof AstronomicalCalculator.ResultKey> = new AstronomicalCalculator.ResultKey(geoLocation, 0, false, ResultEvent.NOON);
+    return this.getCachedValue(localDate, key, () => this.getUTCNoon(localDate, geoLocation));
+  }
+
+  /**
+   * {@link #getUTCMidnight(LocalDate, GeoLocation)} with result caching (see {@link #isUseResultCache()}).
+   * @param localDate the date
+   * @param geoLocation the location
+   * @return as {@link #getUTCMidnight(LocalDate, GeoLocation)}
+   */
+  public getCachedUTCMidnight(localDate: DateTime, geoLocation: GeoLocation): number {
+    if (!this.isCaching()) {
+      return this.getUTCMidnight(localDate, geoLocation);
+    }
+    const key: InstanceType<typeof AstronomicalCalculator.ResultKey> = new AstronomicalCalculator.ResultKey(geoLocation, 0, false, ResultEvent.MIDNIGHT);
+    return this.getCachedValue(localDate, key, () => this.getUTCMidnight(localDate, geoLocation));
+  }
+
   /**
    * The commonly used average solar refraction in degrees that defaults to 34′, or 0.5666°.
    * <a href="https://www.cs.tau.ac.il//~nachum/calendar-book/index.shtml">Calendrical Calculations</a> lists a more accurate
@@ -62,6 +324,7 @@ export abstract class AstronomicalCalculator {
    */
   public setUseApparentSolarRadius(useApparentSolarRadius: boolean): void {
     this.useApparentSolarRadius = useApparentSolarRadius;
+    this.clearResultCache();
   }
 
   /**
@@ -100,6 +363,7 @@ export abstract class AstronomicalCalculator {
    */
   public setEarthRadius(earthRadius: number): void {
     this.earthRadius = earthRadius;
+    this.clearResultCache();
   }
 
   /**
@@ -331,6 +595,7 @@ export abstract class AstronomicalCalculator {
    */
   public setRefraction(refraction: number): void {
     this.refraction = refraction;
+    this.clearResultCache();
   }
 
   /**
@@ -383,6 +648,7 @@ export abstract class AstronomicalCalculator {
     }
     this.solarRadius = solarRadius;
     this.useApparentSolarRadius = false;
+    this.clearResultCache();
   }
 
   /**

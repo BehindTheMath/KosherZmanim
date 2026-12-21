@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file */
 import { DateTime } from 'luxon';
 
 import { GeoLocation } from './GeoLocation.ts';
@@ -58,6 +59,14 @@ import { IllegalArgumentException } from '../polyfills/errors.ts';
  * @author © Eliyahu Hershfeld 2026; NREL SPA (Reda and Andreas) port
  */
 export class SPACalculator extends AstronomicalCalculator {
+  /**
+   * {@inheritDoc} This calculator's results depend only on the arguments and on settings whose setters clear the cache.
+   */
+  // eslint-disable-next-line class-methods-use-this
+  protected override isResultCacheable(): boolean {
+    return true;
+  }
+
   /** The <a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a> of J2000.0. */
   private static readonly JULIAN_DAY_JAN_1_2000: number = 2451545;
 
@@ -91,6 +100,91 @@ export class SPACalculator extends AstronomicalCalculator {
     MIDNIGHT: 3,
   } as const;
 
+  /**
+   * The part of a rise / set solution that does not depend on the zenith: the declination and the equation of time at solar
+   * noon. Every zman of a day needs the same values, so the last one calculated is kept in {@link #lastNoonSolution} and reused.
+   * The key is every input the values depend on (the Julian day, the longitude and the two &Delta;T settings), so a cached value is
+   * only ever returned for identical inputs, and the results are bit-for-bit identical to calculating them each time. Immutable, so
+   * it can be shared between threads and clones.
+   */
+  private static readonly NoonSolution = class NoonSolution {
+    /** The Julian day (0h UT) of the date. */
+    public readonly jdDay: number;
+    /** The longitude in degrees, positive west. */
+    public readonly lonWest: number;
+    /** The {@link SPACalculator#isApplyDeltaT()} setting the values were calculated with. */
+    public readonly applyDeltaT: boolean;
+    /** The &Delta;T override the values were calculated with, or {@code null} for the estimate. */
+    public readonly deltaTOverride: number | null;
+    /** The solar declination at noon, in degrees. */
+    public readonly declNoon: number;
+    /** The equation of time at noon, in minutes. */
+    public readonly eot: number;
+
+    /**
+     * Creates a noon solution.
+     * @param jdDay the Julian day (0h UT) of the date
+     * @param lonWest the longitude in degrees, positive west
+     * @param applyDeltaT whether &Delta;T was applied
+     * @param deltaTOverride the &Delta;T override, or {@code null}
+     * @param declNoon the solar declination at noon, in degrees
+     * @param eot the equation of time at noon, in minutes
+     */
+    constructor(jdDay: number, lonWest: number, applyDeltaT: boolean, deltaTOverride: number | null, declNoon: number, eot: number) {
+      this.jdDay = jdDay;
+      this.lonWest = lonWest;
+      this.applyDeltaT = applyDeltaT;
+      this.deltaTOverride = deltaTOverride;
+      this.declNoon = declNoon;
+      this.eot = eot;
+    }
+
+    /**
+     * Whether this solution was calculated for exactly these inputs.
+     * @param jdDay the Julian day (0h UT) of the date
+     * @param lonWest the longitude in degrees, positive west
+     * @param applyDeltaT whether &Delta;T is applied
+     * @param deltaTOverride the &Delta;T override, or {@code null}
+     * @return true if every input matches
+     */
+    public matches(jdDay: number, lonWest: number, applyDeltaT: boolean, deltaTOverride: number | null): boolean {
+      // Java's Objects.equals() on a Double: NaN equals NaN, and 0.0 differs from -0.0, as with Object.is().
+      return this.jdDay === jdDay && this.lonWest === lonWest && this.applyDeltaT === applyDeltaT
+          && Object.is(this.deltaTOverride, deltaTOverride);
+    }
+  };
+
+  /**
+   * The last {@link NoonSolution} calculated. A single entry (callers almost always move one day at a time), so memory use is fixed
+   * and nothing accumulates. Swapped atomically as one immutable object, so concurrent callers at most recalculate, and can never see a
+   * partial or mismatched entry. Not part of {@link #equals(Object)} or {@link #hashCode()}.
+   */
+  private lastNoonSolution: InstanceType<typeof SPACalculator.NoonSolution> | null = null;
+
+  /**
+   * Returns the noon solution for the day and longitude, reusing the last one when every input matches.
+   * @param jdDay the Julian day
+   * @param lonWest the longitude, positive west
+   * @return the noon solution
+   */
+  private getNoonSolution(jdDay: number, lonWest: number): InstanceType<typeof SPACalculator.NoonSolution> {
+    const applyDeltaTNow: boolean = this.applyDeltaT; // read the settings once, so the key and the calculation use the same values
+    const deltaTOverrideNow: number | null = this.deltaTOverride;
+    const cached: InstanceType<typeof SPACalculator.NoonSolution> | null = this.lastNoonSolution;
+    if (cached !== null && cached.matches(jdDay, lonWest, applyDeltaTNow, deltaTOverrideNow)) {
+      return cached;
+    }
+    const noonMin: number = this.solveNoonMidnight(jdDay, lonWest, SPACalculator.SolarEvent.NOON);
+    const declNoon: number = this.solarCoords(jdDay + noonMin / 1440)[1];
+    const eot: number = this.equationOfTime(jdDay + noonMin / 1440);
+    const solution: InstanceType<typeof SPACalculator.NoonSolution> = new SPACalculator.NoonSolution(jdDay, lonWest, applyDeltaTNow, deltaTOverrideNow, declNoon, eot);
+    // only cache if the settings did not change mid calculation
+    if (this.applyDeltaT === applyDeltaTNow && Object.is(this.deltaTOverride, deltaTOverrideNow)) {
+      this.lastNoonSolution = solution;
+    }
+    return solution;
+  }
+
   /** Default constructor of the SPACalculator. */
   // eslint-disable-next-line @typescript-eslint/no-useless-constructor
   constructor() {
@@ -112,6 +206,7 @@ export class SPACalculator extends AstronomicalCalculator {
    */
   public setApplyDeltaT(applyDeltaT: boolean): void {
     this.applyDeltaT = applyDeltaT;
+    this.clearResultCache();
   }
 
   /**
@@ -129,6 +224,7 @@ export class SPACalculator extends AstronomicalCalculator {
    */
   public setDeltaTOverride(deltaTSeconds: number | null): void {
     this.deltaTOverride = deltaTSeconds;
+    this.clearResultCache();
   }
 
   /**
@@ -150,6 +246,7 @@ export class SPACalculator extends AstronomicalCalculator {
    */
   public setPressure(pressureMillibars: number): void {
     this.pressure = pressureMillibars;
+    this.clearResultCache();
   }
 
   /**
@@ -169,6 +266,7 @@ export class SPACalculator extends AstronomicalCalculator {
    */
   public setTemperature(temperatureCelsius: number): void {
     this.temperature = temperatureCelsius;
+    this.clearResultCache();
   }
 
   /**
@@ -206,7 +304,14 @@ export class SPACalculator extends AstronomicalCalculator {
    */
   private getUTCSunRiseSet(localDate: DateTime, geoLocation: GeoLocation, zenith: number,
                            adjustForElevation: boolean, solarEvent: ValueOf<typeof SPACalculator.SolarEvent>): number {
-    const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
+    let elevation: number = 0;
+    if (adjustForElevation) {
+      if (solarEvent === SPACalculator.SolarEvent.SUNRISE) {
+        elevation = geoLocation.getSunriseElevation();
+      } else {
+        elevation = geoLocation.getSunsetElevation();
+      }
+    }
     const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
     let riseSet: number = this.solveRiseSet(localDate, geoLocation, adjustedZenith, solarEvent);
     if (Number.isNaN(riseSet)) {
@@ -234,37 +339,403 @@ export class SPACalculator extends AstronomicalCalculator {
     const elevation: number = geoLocation.getElevation();
 
     // Closed-form first guess using the geocentric declination at local apparent noon.
-    const noonMin: number = this.solveNoonMidnight(jdDay, lonWest, SPACalculator.SolarEvent.NOON);
-    const noonCoords: number[] = this.solarCoords(jdDay + noonMin / 1440);
-    const declNoon: number = noonCoords[1];
-    const eot: number = this.equationOfTime(jdDay + noonMin / 1440);
+    const noon: InstanceType<typeof SPACalculator.NoonSolution> = this.getNoonSolution(jdDay, lonWest); // independent of the zenith, so shared by every zman of the day
+    const { declNoon } = noon;
+    const { eot } = noon;
     const cosH0: number = (SPACalculator.cosDegrees(adjustedZenith) - SPACalculator.sinDegrees(lat) * SPACalculator.sinDegrees(declNoon))
         / (SPACalculator.cosDegrees(lat) * SPACalculator.cosDegrees(declNoon));
     if (cosH0 < -1 || cosH0 > 1) {
-      return NaN; // sun never reaches this zenith (polar day / night)
+      // the estimate says no event: let the exact search decide
+      return this.bracketRiseSet(jdDay, lat, geoLocation.getLongitude(), elevation, adjustedZenith, solarEvent);
     }
     const h0: number = SPACalculator.acosDegrees(cosH0); // degrees, positive
     const signed: number = (solarEvent === SPACalculator.SolarEvent.SUNRISE) ? h0 : -h0;
     const guess: number = 720 + 4 * (lonWest - signed) - eot; // minutes
 
-    // Secant refinement on f(t) = topocentricTrueZenith(t) - adjustedZenith.
+    // Fast path: the secant on interpolated solar coordinates, accepted only after it is verified exactly and lies in the window.
+    const stats: number[] = [0, 0];
+    const ti: number = this.secant(jdDay, lat, geoLocation.getLongitude(), elevation, adjustedZenith, guess, true, stats);
+    const fastWindow: number[] = SPACalculator.getRiseSetWindowMinutes(geoLocation.getLongitude(), solarEvent);
+    const fastInWindow: boolean = solarEvent === SPACalculator.SolarEvent.SUNRISE
+      ? ti > fastWindow[0] && ti <= fastWindow[1]
+      : ti >= fastWindow[0] && ti < fastWindow[1];
+    if (fastInWindow && this.isInterpolatedSolutionAcceptable(ti, stats, jdDay, lat, geoLocation.getLongitude(), elevation, adjustedZenith)) {
+      return ti;
+    }
+
+    // Exact path: secant refinement on f(t) = topocentricTrueZenith(t) - adjustedZenith.
     let t0: number = guess;
     let t1: number = guess + 0.5;
     let f0: number = this.topocentricTrueZenith(jdDay + t0 / 1440, lat, geoLocation.getLongitude(), elevation) - adjustedZenith;
     let f1: number = this.topocentricTrueZenith(jdDay + t1 / 1440, lat, geoLocation.getLongitude(), elevation) - adjustedZenith;
+    let minSlope: number = Math.abs((f1 - f0) / (t1 - t0)); // degrees per minute
     for (let i = 0; i < 12 && Math.abs(f1) > 1e-9; i++) {
       const denom: number = (f1 - f0);
       if (denom === 0) {
         break;
       }
+      minSlope = Math.min(minSlope, Math.abs(denom / (t1 - t0)));
       const t2: number = t1 - f1 * (t1 - t0) / denom;
       t0 = t1;
       f0 = f1;
       t1 = t2;
       f1 = this.topocentricTrueZenith(jdDay + t1 / 1440, lat, geoLocation.getLongitude(), elevation) - adjustedZenith;
     }
+    // Accept the secant result only if it converged onto the requested zenith inside this date's window. Otherwise (no
+    // convergence near the poles or on a grazing day, or a crossing belonging to a neighbouring date) use the bracketing search.
+    const window: number[] = SPACalculator.getRiseSetWindowMinutes(geoLocation.getLongitude(), solarEvent);
+    const inWindow: boolean = solarEvent === SPACalculator.SolarEvent.SUNRISE
+      ? t1 > window[0] && t1 <= window[1]
+      : t1 >= window[0] && t1 < window[1];
+    // A slow crossing anywhere along the path means a near-grazing day, where the secant can settle on a near miss (the closest
+    // approach to the zenith) or on another crossing; the bracketing search decides those days.
+    if (inWindow && Math.abs(f1) <= SPACalculator.MAX_ZENITH_RESIDUAL && minSlope >= SPACalculator.GRAZING_MIN_SLOPE) {
+      return t1;
+    }
+    return this.bracketRiseSet(jdDay, lat, geoLocation.getLongitude(), elevation, adjustedZenith, solarEvent);
+  }
+
+  /**
+   * Verifies a rise / set time found with the interpolated solar coordinates. It is accepted only if the search was well conditioned
+   * all along its path (the sun crossed the zenith at no less than {@link #GUARD_MIN_SLOPE}), so it converged to the same crossing the
+   * exact solve would, and if the exact zenith at that time is within {@link #GUARD_TOLERANCE_MINUTES} of the target. Otherwise the
+   * caller repeats the solve exactly.
+   * @param t the time found, in minutes from 0h UT of the date
+   * @param stats the path statistics from {@link #secant}: {minimum |slope|, last slope}, in degrees per minute
+   * @param jdDay the Julian day (0h UT) of the date
+   * @param lat the latitude in degrees
+   * @param longitude the longitude in degrees
+   * @param elevation the elevation in meters
+   * @param adjustedZenith the target zenith in degrees
+   * @return true if the interpolated solution can be used, false if the solve must be repeated exactly
+   */
+  private isInterpolatedSolutionAcceptable(t: number, stats: number[], jdDay: number, lat: number, longitude: number, elevation: number,
+                                           adjustedZenith: number): boolean {
+    if (!Number.isFinite(t) || !(stats[0] >= SPACalculator.GUARD_MIN_SLOPE)) {
+      return false;
+    }
+    const exactResidual: number = this.topocentricTrueZenith(jdDay + t / 1440, lat, longitude, elevation, false) - adjustedZenith;
+    return Math.abs(exactResidual / stats[1]) <= SPACalculator.GUARD_TOLERANCE_MINUTES;
+  }
+
+  /**
+   * The secant search for the time (minutes from 0h UT) at which the topocentric true zenith equals the adjusted zenith. With
+   * interpolate false this is exactly the original algorithm.
+   * @param jdDay the Julian day (0h UT) of the date
+   * @param lat the latitude in degrees
+   * @param longitude the longitude in degrees
+   * @param elevation the elevation in meters
+   * @param adjustedZenith the target zenith in degrees
+   * @param guess the starting guess, in minutes from 0h UT
+   * @param interpolate whether to use the interpolated series values
+   * @param stats if not null, receives {minimum |slope| along the path (0 if not converged), last slope}, slopes in degrees per minute
+   * @return the time in minutes from 0h UT of the date (not checked for convergence; see the callers)
+   */
+  private secant(jdDay: number, lat: number, longitude: number, elevation: number, adjustedZenith: number, guess: number,
+                 interpolate: boolean, stats: number[] | null): number {
+    let t0: number = guess;
+    let t1: number = guess + 0.5;
+    let f0: number = this.topocentricTrueZenith(jdDay + t0 / 1440, lat, longitude, elevation, interpolate) - adjustedZenith;
+    let f1: number = this.topocentricTrueZenith(jdDay + t1 / 1440, lat, longitude, elevation, interpolate) - adjustedZenith;
+    let minSlope: number = Number.MAX_VALUE;
+    let lastSlope: number = (f1 - f0) / (t1 - t0);
+    for (let i = 0; i < 12 && Math.abs(f1) > 1e-9; i++) {
+      const denom: number = (f1 - f0);
+      if (denom === 0) {
+        break;
+      }
+      lastSlope = denom / (t1 - t0);
+      minSlope = Math.min(minSlope, Math.abs(lastSlope));
+      const t2: number = t1 - f1 * (t1 - t0) / denom;
+      t0 = t1;
+      f0 = f1;
+      t1 = t2;
+      f1 = this.topocentricTrueZenith(jdDay + t1 / 1440, lat, longitude, elevation, interpolate) - adjustedZenith;
+    }
+    if (stats !== null) {
+      stats[0] = Math.abs(f1) > 1e-6 ? 0 : Math.min(minSlope, Math.abs(lastSlope)); // not converged: use the exact path
+      stats[1] = lastSlope;
+    }
     return t1;
   }
+
+  /** Interpolation nodes per one day (TT) window: 5 nodes, so quartic interpolation. */
+  private static readonly INTERPOLATION_NODES: number = 5;
+  /** Number of day windows kept. A day's zmanim span at most two or three UT/TT days, so 4 avoids thrashing. */
+  private static readonly INTERPOLATION_WINDOWS: number = 4;
+  /** Minimum rate (degrees per minute) at which the sun must cross the zenith along the whole search for an interpolated result to be used. */
+  private static readonly GUARD_MIN_SLOPE: number = 0.02;
+  /** Maximum time error (minutes) of an interpolated result, checked with one exact evaluation: 0.5 ms. */
+  private static readonly GUARD_TOLERANCE_MINUTES: number = 0.5 / 60000;
+
+  /**
+   * The exact VSOP87 Earth series (heliocentric longitude and latitude in degrees, radius vector in AU) and nutation
+   * (&Delta;&psi;, &Delta;&epsilon; in degrees).
+   * @param jme the Julian ephemeris millennium
+   * @param jce the Julian ephemeris century
+   * @return {L, B, R, &Delta;&psi;, &Delta;&epsilon;}
+   */
+  private static exactSeries(jme: number, jce: number): number[] {
+    const nut: number[] = SPACalculator.nutation(jce);
+    return [MathUtils.radiansToDegrees(SPACalculator.sumSeries(SPACalculator.EARTH_L, jme)),
+      MathUtils.radiansToDegrees(SPACalculator.sumSeries(SPACalculator.EARTH_B, jme)), SPACalculator.sumSeries(SPACalculator.EARTH_R, jme),
+      nut[0], nut[1]];
+  }
+
+  /**
+   * The exact series values at {@link #INTERPOLATION_NODES} evenly spaced times across one day (TT), used to interpolate the series
+   * within that day. The series depend only on the time (TT), not on the location or any setting. Immutable.
+   */
+  private static readonly SeriesWindow = class SeriesWindow {
+    /** The Julian ephemeris day (TT) at the start of the window. */
+    public readonly start: number;
+    /** The exact series values at each node, as {@link #exactSeries(double, double)}. */
+    public readonly nodes: number[][];
+
+    /**
+     * Calculates the exact series values at the window's nodes.
+     * @param start the Julian ephemeris day (TT) at the start of the window
+     */
+    constructor(start: number) {
+      this.start = start;
+      this.nodes = [];
+      for (let k = 0; k < SPACalculator.INTERPOLATION_NODES; k++) {
+        const jce: number = (start + k / (SPACalculator.INTERPOLATION_NODES - 1) - SPACalculator.JULIAN_DAY_JAN_1_2000)
+          / SPACalculator.JULIAN_DAYS_PER_CENTURY;
+        this.nodes[k] = SPACalculator.exactSeries(jce / 10, jce);
+      }
+    }
+  };
+
+  /**
+   * The most recently used day windows, newest first, at most {@link #INTERPOLATION_WINDOWS}. The array is never modified after it
+   * is published: a new window is added by publishing a new array, so concurrent callers can not see a partial state (at most one
+   * window is computed twice). Fixed memory. Not part of {@link #equals(Object)} or {@link #hashCode()}.
+   */
+  private seriesWindows: InstanceType<typeof SPACalculator.SeriesWindow>[] | null = null;
+
+  /**
+   * Returns the series values at a time, interpolated (Lagrange, through all nodes) within its one day window.
+   * @param jde the Julian ephemeris day (TT)
+   * @return {L, B, R, &Delta;&psi;, &Delta;&epsilon;} as {@link #exactSeries(double, double)}
+   */
+  private getInterpolatedSeries(jde: number): number[] {
+    const start: number = Math.floor(jde - 0.5) + 0.5;
+    let window: InstanceType<typeof SPACalculator.SeriesWindow> | null = null;
+    const windows: InstanceType<typeof SPACalculator.SeriesWindow>[] | null = this.seriesWindows;
+    if (windows !== null) {
+      for (const w of windows) {
+        if (w.start === start) {
+          window = w;
+          break;
+        }
+      }
+    }
+    if (window === null) {
+      window = new SPACalculator.SeriesWindow(start);
+      const keep: number = windows === null ? 0 : Math.min(windows.length, SPACalculator.INTERPOLATION_WINDOWS - 1);
+      const updated: InstanceType<typeof SPACalculator.SeriesWindow>[] = [window];
+      if (keep > 0) {
+        updated.push(...windows!.slice(0, keep));
+      }
+      this.seriesWindows = updated;
+    }
+    const x: number = (jde - start) * (SPACalculator.INTERPOLATION_NODES - 1);
+    const weights: number[] = [];
+    for (let i = 0; i < SPACalculator.INTERPOLATION_NODES; i++) {
+      let w: number = 1;
+      for (let j = 0; j < SPACalculator.INTERPOLATION_NODES; j++) {
+        if (j !== i) {
+          w *= (x - j) / (i - j);
+        }
+      }
+      weights[i] = w;
+    }
+    const result: number[] = [];
+    for (let c = 0; c < 5; c++) {
+      let sum: number = 0;
+      for (let i = 0; i < SPACalculator.INTERPOLATION_NODES; i++) {
+        sum += weights[i] * window.nodes[i][c];
+      }
+      result[c] = sum;
+    }
+    return result;
+  }
+
+  /**
+   * Largest distance in degrees between the requested zenith and the Sun's zenith at an accepted secant result. Converged results end
+   * within about 1e-7&deg; to 8e-7&deg; (the time resolution of a Julian date held in a double), failed ones far away; 1e-4&deg; is well
+   * above the first and below SPA's stated &plusmn;0.0003&deg; accuracy.
+   */
+  private static readonly MAX_ZENITH_RESIDUAL: number = 1e-4;
+
+  /**
+   * Minimum rate, in degrees per minute, at which the Sun must cross the zenith along the whole secant search for its result to be
+   * used. Ordinary crossings are about 0.1 - 0.25&deg;/min; below this the day is near grazing and the bracketing search is used.
+   */
+  private static readonly GRAZING_MIN_SLOPE: number = 0.02;
+
+  /**
+   * The window, in minutes from 0h UT of the date, in which a rise or set belongs to the date. These are exactly the windows
+   * {@link com.kosherjava.zmanim.AstronomicalCalendar} uses when it converts the 0 - 24 hour result back to an instant (by local mean
+   * time: a rise after 18:00 belongs to the previous date, a set before 06:00 to the next), so a result found here always maps back
+   * to the right instant. Rises: (18:00 local mean time the evening before, 18:00]; sets: [06:00, 06:00 the next morning).
+   * @param longitude the longitude in degrees, positive east
+   * @param solarEvent {@link SolarEvent#SUNRISE} or {@link SolarEvent#SUNSET}
+   * @return {start, end} in minutes from 0h UT of the date
+   */
+  private static getRiseSetWindowMinutes(longitude: number, solarEvent: ValueOf<typeof SPACalculator.SolarEvent>): number[] {
+    const startHours: number = (solarEvent === SPACalculator.SolarEvent.SUNRISE ? -6 : 6) - longitude / 15;
+    return [startHours * 60, (startHours + 24) * 60];
+  }
+
+  /** Bracket resolution of the search: one millisecond, in hours (as solarpositioning). */
+  private static readonly TIME_TOLERANCE: number = 1 / 3600 / 1000;
+  /** Allowance for Julian date quantisation and floating point evaluation (as solarpositioning). */
+  private static readonly ROUNDING_ERROR: number = 1e-8;
+
+  /**
+   * Finds the first rise (or set) crossing of the adjusted zenith inside this date's window (see {@link
+   * #getRiseSetWindowMinutes(double, SolarEvent)}) with the bracketing search of Klaus Brunner's solarpositioning library 3.0
+   * ({@code SolarEvents}): the interval is split until a bracket with a guaranteed sign change is found, then refined with ITP to one
+   * millisecond, keeping the later endpoint. A tangency is not a crossing. Returns NaN when no crossing exists in the window.
+   * @param jdDay the Julian day (0h UT) of the date
+   * @param latitude the latitude in degrees
+   * @param longitude the longitude in degrees
+   * @param elevation the elevation in meters
+   * @param adjustedZenith the target zenith in degrees
+   * @param solarEvent sunrise or sunset
+   * @return minutes from 0h UT of the date, or NaN
+   */
+  private bracketRiseSet(jdDay: number, latitude: number, longitude: number, elevation: number, adjustedZenith: number,
+                         solarEvent: ValueOf<typeof SPACalculator.SolarEvent>): number {
+    const window: number[] = SPACalculator.getRiseSetWindowMinutes(longitude, solarEvent);
+    const startHours: number = window[0] / 60;
+    const hours: number = (window[1] - window[0]) / 60;
+    const direction: number = solarEvent === SPACalculator.SolarEvent.SUNRISE ? 1 : -1;
+    const horizon: number = Math.sin(MathUtils.degreesToRadians(90 - adjustedZenith));
+    // Engineering estimate for |f''| in hours, as solarpositioning: daily rotation contributes about (2*pi/24)^2 * cos(latitude).
+    const curvature: number = 0.1 * Math.abs(Math.cos(MathUtils.degreesToRadians(latitude))) + 0.0001;
+    const f = (t: number): number => direction
+        * (Math.sin(MathUtils.degreesToRadians(this.topocentric(jdDay + (startHours + t) / 24, latitude, longitude, elevation)[0])) - horizon);
+    const search = new SPACalculator.CrossingSearch(f, curvature);
+    const b: number = search.value(hours);
+    let crossing: number = search.find(0, hours, search.value(0), b);
+    if (Number.isNaN(crossing) && b === 0) {
+      // Include a zero endpoint only when it crosses, rather than touches, the horizon.
+      if (search.value(Math.max(0, hours - SPACalculator.TIME_TOLERANCE)) < 0 && search.value(hours + SPACalculator.TIME_TOLERANCE) > 0) {
+        crossing = hours;
+      }
+    }
+    return Number.isNaN(crossing) ? NaN : (startHours + crossing) * 60;
+  }
+
+  /** The bracketing crossing search of solarpositioning 3.0 ({@code SolarEvents.CrossingSearch}), unchanged. */
+  private static readonly CrossingSearch = class CrossingSearch {
+    /** The function whose sign change is searched for, of time in hours from the window start. */
+    private readonly function: (time: number) => number;
+    /** An upper bound estimate of |f''|, used to decide when an interval can't hide a crossing. */
+    private readonly curvature: number;
+
+    /**
+     * Creates a search.
+     * @param function the function whose sign change is searched for
+     * @param curvature an upper bound estimate of |f''|
+     */
+    constructor(func: (time: number) => number, curvature: number) {
+      this.function = func;
+      this.curvature = curvature;
+    }
+
+    /**
+     * Evaluates the function.
+     * @param time hours from the window start
+     * @return the function value
+     */
+    public value(time: number): number {
+      return this.function(time);
+    }
+
+    /**
+     * Recursively splits the interval until a bracket with a sign change is found, then refines it.
+     * @param start the interval start
+     * @param end the interval end
+     * @param a the function value at start
+     * @param b the function value at end
+     * @return the crossing time, or NaN if the interval holds none
+     */
+    public find(start: number, end: number, a: number, b: number): number {
+      const width: number = end - start;
+      const slope: number = (b - a) / width;
+      const slopeError: number = this.curvature * width / 2 + 2 * SPACalculator.ROUNDING_ERROR / width;
+      // Standard interpolation bounds, using the conservative curvature estimate above:
+      // slope error M*w/2, chord error M*w*w/8 (https://dlmf.nist.gov/3.3.E5).
+      // Discard only intervals that cannot rise through zero; otherwise search left first.
+      if (slope + slopeError <= 0
+          || ((a > 0) === (b > 0) && Math.min(Math.abs(a), Math.abs(b)) > this.curvature * width * width / 8 + SPACalculator.ROUNDING_ERROR)) {
+        return NaN;
+      }
+      if (a < 0 && b >= 0 && slope > slopeError) {
+        return this.refine(start, end, a, b);
+      }
+      if (width <= SPACalculator.TIME_TOLERANCE) {
+        return a < 0 && b > 0 ? end : NaN;
+      }
+      let middle: number = start + width / 2;
+      let m: number = this.value(middle);
+      // Keep a shallow crossing inside a bracket instead of splitting at zero.
+      // Stay strictly inside the interval so both recursive searches progress.
+      if (m === 0 && (a !== 0 || b !== 0)) {
+        middle += Math.min(SPACalculator.TIME_TOLERANCE, width / 4);
+        m = this.value(middle);
+      }
+      const left: number = this.find(start, middle, a, m);
+      return Number.isNaN(left) ? this.find(middle, end, m, b) : left;
+    }
+
+    /**
+     * Refines a bracket with a sign change to the crossing using ITP.
+     * @param start the bracket start
+     * @param end the bracket end
+     * @param a the function value at start
+     * @param b the function value at end
+     * @return the crossing time (the later endpoint of the final bracket)
+     */
+    public refine(start: number, end: number, a: number, b: number): number {
+      // ITP (Oliveira & Takahashi): https://doi.org/10.1145/3423597.
+      // Use k1 = 0.2 / initial width, k2 = 2, n0 = 1. The projection allows
+      // at most one extra iteration over bisection while favouring interpolation.
+      const scale: number = 0.2 / (end - start);
+      // Maximum remaining width after a step; halve the allowance each time.
+      let maxWidth: number = SPACalculator.TIME_TOLERANCE;
+      while (maxWidth < end - start) {
+        maxWidth *= 2;
+      }
+      /* eslint-disable no-param-reassign */
+      while (end - start > SPACalculator.TIME_TOLERANCE) {
+        const width: number = end - start;
+        const middle: number = start + width / 2;
+        // Equal values can occur on a rounded zero; use the midpoint then.
+        const interpolated: number = a === b ? middle : start - a * width / (b - a);
+        const towardsMiddle: number = middle - interpolated;
+        const truncated: number = interpolated + MathUtils.copySign(Math.min(scale * width * width, Math.abs(towardsMiddle)), towardsMiddle);
+        const radius: number = Math.max(0, maxWidth - width / 2);
+        const trial: number = middle + Math.max(-radius, Math.min(radius, truncated - middle));
+        const value: number = this.value(trial);
+        if (value > 0) {
+          end = trial;
+          b = value;
+        } else {
+          start = trial;
+          a = value;
+        }
+        maxWidth /= 2;
+      }
+      /* eslint-enable no-param-reassign */
+      // Keep the later endpoint, so the next search cannot rediscover this crossing.
+      return end;
+    }
+  };
 
   /**
    * {@inheritDoc}
@@ -363,21 +834,32 @@ export class SPACalculator extends AstronomicalCalculator {
    * @return {alpha (geocentric apparent RA, deg 0-360), delta (geocentric apparent declination, deg), epsilon (true
    *         obliquity, deg), nu (apparent Greenwich sidereal time, deg 0-360), radius (AU), lambda (apparent longitude, deg)}.
    */
-  private solarCoords(julianDayUT: number): number[] {
+  private solarCoords(julianDayUT: number): number[];
+  /**
+   * Solar coordinates, optionally with the VSOP87 series and nutation taken from the per-day interpolation (see
+   * {@link #getInterpolatedSeries(double)}). Only the first rise / set search uses interpolated values, and its result is always
+   * verified exactly (see {@link #isInterpolatedSolutionAcceptable}); everything else is exact.
+   * @param julianDayUT the Julian day (UT)
+   * @param interpolate whether to use the interpolated series values
+   * @return the same values as {@link #solarCoords(double)}
+   */
+  private solarCoords(julianDayUT: number, interpolate: boolean): number[];
+  private solarCoords(julianDayUT: number, interpolate: boolean = false): number[] {
     const deltaTSeconds: number = this.applyDeltaT ? (this.deltaTOverride ?? SPACalculator.estimateDeltaT(julianDayUT)) : 0;
     const jde: number = julianDayUT + deltaTSeconds / 86400;
     const jce: number = (jde - SPACalculator.JULIAN_DAY_JAN_1_2000) / SPACalculator.JULIAN_DAYS_PER_CENTURY;
     const jc: number = (julianDayUT - SPACalculator.JULIAN_DAY_JAN_1_2000) / SPACalculator.JULIAN_DAYS_PER_CENTURY;
     const jme: number = jce / 10;
 
-    const earthL: number = MathUtils.radiansToDegrees(SPACalculator.sumSeries(SPACalculator.EARTH_L, jme));
-    const earthB: number = MathUtils.radiansToDegrees(SPACalculator.sumSeries(SPACalculator.EARTH_B, jme));
-    const radius: number = SPACalculator.sumSeries(SPACalculator.EARTH_R, jme); // AU
+    const series: number[] = interpolate ? this.getInterpolatedSeries(jde) : SPACalculator.exactSeries(jme, jce);
+    const earthL: number = series[0];
+    const earthB: number = series[1];
+    const radius: number = series[2]; // AU
 
     const theta: number = (earthL + 180) % 360; // geocentric longitude
     const beta: number = -earthB; // geocentric latitude
 
-    const nut: number[] = SPACalculator.nutation(jce); // {Δψ, Δε} in degrees
+    const nut: number[] = [series[3], series[4]]; // {Δψ, Δε} in degrees
     const epsilon: number = SPACalculator.meanObliquity(jme) + nut[1];
     const aberration: number = -20.4898 / (3600 * radius); // degrees
     const lambda: number = theta + nut[0] + aberration; // apparent longitude
@@ -408,8 +890,20 @@ export class SPACalculator extends AstronomicalCalculator {
    * @return {trueElevation (topocentric, no refraction, deg), observedElevation (refraction-corrected, deg),
    *         azimuth (eastward from north, deg 0-360)}.
    */
-  private topocentric(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number): number[] {
-    const sc: number[] = this.solarCoords(julianDayUT);
+  private topocentric(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number): number[];
+  /**
+   * As {@link #topocentric(double, double, double, double)}, optionally using the interpolated series values.
+   * @param julianDayUT the Julian day (UT)
+   * @param latitude the latitude in degrees
+   * @param longitude the longitude in degrees
+   * @param elevationMeters the elevation in meters
+   * @param interpolate whether to use the interpolated series values
+   * @return as {@link #topocentric(double, double, double, double)}
+   */
+  private topocentric(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number, interpolate: boolean): number[];
+  private topocentric(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number,
+                      interpolate: boolean = false): number[] {
+    const sc: number[] = this.solarCoords(julianDayUT, interpolate);
     const alpha: number = sc[0];
     const delta: number = sc[1];
     const nu: number = sc[3];
@@ -455,8 +949,21 @@ export class SPACalculator extends AstronomicalCalculator {
    * @param elevationMeters observer elevation in meters.
    * @return the topocentric true zenith in degrees.
    */
-  private topocentricTrueZenith(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number): number {
-    return 90 - this.topocentric(julianDayUT, latitude, longitude, elevationMeters)[0];
+  private topocentricTrueZenith(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number): number;
+  /**
+   * As {@link #topocentricTrueZenith(double, double, double, double)}, optionally using the interpolated series values.
+   * @param julianDayUT the Julian day (UT)
+   * @param latitude the latitude in degrees
+   * @param longitude the longitude in degrees
+   * @param elevationMeters the elevation in meters
+   * @param interpolate whether to use the interpolated series values
+   * @return the topocentric zenith angle in degrees, without refraction
+   */
+  private topocentricTrueZenith(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number,
+    interpolate: boolean): number;
+  private topocentricTrueZenith(julianDayUT: number, latitude: number, longitude: number, elevationMeters: number,
+                                interpolate: boolean = false): number {
+    return 90 - this.topocentric(julianDayUT, latitude, longitude, elevationMeters, interpolate)[0];
   }
 
   /**
@@ -552,17 +1059,189 @@ export class SPACalculator extends AstronomicalCalculator {
    * @param jce Julian centuries of ephemeris time since J2000.0.
    * @return {Δψ, Δε} in degrees.
    */
+  /**
+   * Nutation in longitude and obliquity, using the full 63-term SPA series (Reda &amp; Andreas, Table A4.3) as implemented in
+   * Klaus Brunner's solarpositioning library (same operations, including fused multiply-add).
+   * @param jce Julian ephemeris century
+   * @return {&Delta;&psi;, &Delta;&epsilon;} in degrees
+   */
   private static nutation(jce: number): number[] {
-    const t: number = jce;
-    const omega: number = 125.04452 - 1934.136261 * t + 0.0020708 * t * t + t * t * t / 450000;
-    const lSun: number = 280.4665 + 36000.7698 * t;
-    const lMoon: number = 218.3165 + 481267.8813 * t;
-    const deltaPsiArcsec: number = -17.20 * SPACalculator.sinDegrees(omega) - 1.32 * SPACalculator.sinDegrees(2 * lSun)
-        - 0.23 * SPACalculator.sinDegrees(2 * lMoon) + 0.21 * SPACalculator.sinDegrees(2 * omega);
-    const deltaEpsArcsec: number = 9.20 * SPACalculator.cosDegrees(omega) + 0.57 * SPACalculator.cosDegrees(2 * lSun)
-        + 0.10 * SPACalculator.cosDegrees(2 * lMoon) - 0.09 * SPACalculator.cosDegrees(2 * omega);
-    return [deltaPsiArcsec / 3600, deltaEpsArcsec / 3600];
+    const x: number[] = [];
+    for (let i = 0; i < SPACalculator.NUTATION_COEFFS.length; i++) {
+      x[i] = SPACalculator.polynomial(jce, ...SPACalculator.NUTATION_COEFFS[i]);
+    }
+    let deltaPsi: number = 0;
+    let deltaEpsilon: number = 0;
+    for (let i = 0; i < SPACalculator.TERMS_PE.length; i++) {
+      let sum: number = 0;
+      for (let j = 0; j < x.length; j++) {
+        sum = MathUtils.fma(x[j], SPACalculator.TERMS_Y[i][j], sum);
+      }
+      const xjYtermSum: number = MathUtils.degreesToRadians(sum);
+      const termsPeI: number[] = SPACalculator.TERMS_PE[i];
+      deltaPsi = MathUtils.fma(MathUtils.fma(termsPeI[1], jce, termsPeI[0]), Math.sin(xjYtermSum), deltaPsi);
+      deltaEpsilon = MathUtils.fma(MathUtils.fma(termsPeI[3], jce, termsPeI[2]), Math.cos(xjYtermSum), deltaEpsilon);
+    }
+    return [deltaPsi / 36_000_000, deltaEpsilon / 36_000_000];
   }
+
+  /**
+   * Polynomial with coefficients in ascending order, evaluated with fused multiply-add (as solarpositioning's MathUtil).
+   * @param x the variable
+   * @param coeffs the coefficients, constant term first
+   * @return the polynomial's value at x
+   */
+  private static polynomial(x: number, ...coeffs: number[]): number {
+    const n: number = coeffs.length - 1;
+    let sum: number = coeffs[n];
+    for (let i = n - 1; i >= 0; i--) {
+      sum = MathUtils.fma(x, sum, coeffs[i]);
+    }
+    return sum;
+  }
+
+  /** Polynomial coefficients of the nutation arguments X0 - X4 (Reda &amp; Andreas, equations 15 - 19). */
+  private static readonly NUTATION_COEFFS: number[][] = [
+    [297.85036, 445267.111480, -0.0019142, 1 / 189474],
+    [357.52772, 35999.050340, -0.0001603, -1 / 300000],
+    [134.96298, 477198.867398, 0.0086972, 1 / 56250],
+    [93.27191, 483202.017538, -0.0036825, 1 / 327270],
+    [125.04452, -1934.136261, 0.0020708, 1 / 450000],
+  ];
+
+  /** Multipliers of X0 - X4 for each of the 63 nutation terms (Reda &amp; Andreas, Table A4.3). */
+  private static readonly TERMS_Y: number[][] = [
+    [0, 0, 0, 0, 1],
+    [-2, 0, 0, 2, 2],
+    [0, 0, 0, 2, 2],
+    [0, 0, 0, 0, 2],
+    [0, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [-2, 1, 0, 2, 2],
+    [0, 0, 0, 2, 1],
+    [0, 0, 1, 2, 2],
+    [-2, -1, 0, 2, 2],
+    [-2, 0, 1, 0, 0],
+    [-2, 0, 0, 2, 1],
+    [0, 0, -1, 2, 2],
+    [2, 0, 0, 0, 0],
+    [0, 0, 1, 0, 1],
+    [2, 0, -1, 2, 2],
+    [0, 0, -1, 0, 1],
+    [0, 0, 1, 2, 1],
+    [-2, 0, 2, 0, 0],
+    [0, 0, -2, 2, 1],
+    [2, 0, 0, 2, 2],
+    [0, 0, 2, 2, 2],
+    [0, 0, 2, 0, 0],
+    [-2, 0, 1, 2, 2],
+    [0, 0, 0, 2, 0],
+    [-2, 0, 0, 2, 0],
+    [0, 0, -1, 2, 1],
+    [0, 2, 0, 0, 0],
+    [2, 0, -1, 0, 1],
+    [-2, 2, 0, 2, 2],
+    [0, 1, 0, 0, 1],
+    [-2, 0, 1, 0, 1],
+    [0, -1, 0, 0, 1],
+    [0, 0, 2, -2, 0],
+    [2, 0, -1, 2, 1],
+    [2, 0, 1, 2, 2],
+    [0, 1, 0, 2, 2],
+    [-2, 1, 1, 0, 0],
+    [0, -1, 0, 2, 2],
+    [2, 0, 0, 2, 1],
+    [2, 0, 1, 0, 0],
+    [-2, 0, 2, 2, 2],
+    [-2, 0, 1, 2, 1],
+    [2, 0, -2, 0, 1],
+    [2, 0, 0, 0, 1],
+    [0, -1, 1, 0, 0],
+    [-2, -1, 0, 2, 1],
+    [-2, 0, 0, 0, 1],
+    [0, 0, 2, 2, 1],
+    [-2, 0, 2, 0, 1],
+    [-2, 1, 0, 2, 1],
+    [0, 0, 1, -2, 0],
+    [-1, 0, 1, 0, 0],
+    [-2, 1, 0, 0, 0],
+    [1, 0, 0, 0, 0],
+    [0, 0, 1, 2, 0],
+    [0, 0, -2, 2, 2],
+    [-1, -1, 1, 0, 0],
+    [0, 1, 1, 0, 0],
+    [0, -1, 1, 2, 2],
+    [2, -1, -1, 2, 2],
+    [0, 0, 3, 2, 2],
+    [2, -1, 0, 2, 2],
+  ];
+
+  /** The a, b, c, d coefficients of &Delta;&psi; and &Delta;&epsilon; for each of the 63 nutation terms (Reda &amp; Andreas, Table A4.3). */
+  private static readonly TERMS_PE: number[][] = [
+    [-171996, -174.2, 92025, 8.9],
+    [-13187, -1.6, 5736, -3.1],
+    [-2274, -0.2, 977, -0.5],
+    [2062, 0.2, -895, 0.5],
+    [1426, -3.4, 54, -0.1],
+    [712, 0.1, -7, 0],
+    [-517, 1.2, 224, -0.6],
+    [-386, -0.4, 200, 0],
+    [-301, 0, 129, -0.1],
+    [217, -0.5, -95, 0.3],
+    [-158, 0, 0, 0],
+    [129, 0.1, -70, 0],
+    [123, 0, -53, 0],
+    [63, 0, 0, 0],
+    [63, 0.1, -33, 0],
+    [-59, 0, 26, 0],
+    [-58, -0.1, 32, 0],
+    [-51, 0, 27, 0],
+    [48, 0, 0, 0],
+    [46, 0, -24, 0],
+    [-38, 0, 16, 0],
+    [-31, 0, 13, 0],
+    [29, 0, 0, 0],
+    [29, 0, -12, 0],
+    [26, 0, 0, 0],
+    [-22, 0, 0, 0],
+    [21, 0, -10, 0],
+    [17, -0.1, 0, 0],
+    [16, 0, -8, 0],
+    [-16, 0.1, 7, 0],
+    [-15, 0, 9, 0],
+    [-13, 0, 7, 0],
+    [-12, 0, 6, 0],
+    [11, 0, 0, 0],
+    [-10, 0, 5, 0],
+    [-8, 0, 3, 0],
+    [7, 0, -3, 0],
+    [-7, 0, 0, 0],
+    [-7, 0, 3, 0],
+    [-7, 0, 3, 0],
+    [6, 0, 0, 0],
+    [6, 0, -3, 0],
+    [6, 0, -3, 0],
+    [-6, 0, 3, 0],
+    [-6, 0, 3, 0],
+    [5, 0, 0, 0],
+    [-5, 0, 3, 0],
+    [-5, 0, 3, 0],
+    [-5, 0, 3, 0],
+    [4, 0, 0, 0],
+    [4, 0, 0, 0],
+    [4, 0, 0, 0],
+    [-4, 0, 0, 0],
+    [-4, 0, 0, 0],
+    [-4, 0, 0, 0],
+    [3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+    [-3, 0, 0, 0],
+  ];
 
   /**
    * Estimate ΔT = TT−UT in seconds (Espenak and Meeus polynomials). Approximate but good to a few seconds for
@@ -570,24 +1249,75 @@ export class SPACalculator extends AstronomicalCalculator {
    * @param julianDay the (UT) Julian day.
    * @return ΔT in seconds.
    */
+  /**
+   * &Delta;T (TT - UT) estimate in seconds for a Julian day, as solarpositioning's {@code DeltaT.estimate(LocalDate)}: the
+   * Espenak &amp; Meeus polynomials with its post-2005 extrapolation, evaluated at the decimal year of the date's month. Beyond
+   * the year 3000, where that library declines to estimate, its last branch is extrapolated.
+   * @param julianDay the Julian day (UT)
+   * @return &Delta;T in seconds
+   */
   private static estimateDeltaT(julianDay: number): number {
-    const year: number = 2000 + (julianDay - SPACalculator.JULIAN_DAY_JAN_1_2000) / 365.25;
-    let t: number;
-    if (year >= 2005 && year < 2050) {
-      t = year - 2000;
-      return 62.92 + 0.32217 * t + 0.005589 * t * t;
-    } else if (year >= 1986 && year < 2005) {
-      t = year - 2000;
-      return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t * t * t
-          + 0.000651814 * Math.pow(t, 4) + 0.00002373599 * Math.pow(t, 5);
-    } else if (year >= 1961 && year < 1986) {
-      t = year - 1975;
-      return 45.45 + 1.067 * t - t * t / 260 - t * t * t / 718;
-    } else if (year >= 2050 && year < 2150) {
-      return -20 + 32 * Math.pow((year - 1820) / 100, 2) - 0.5628 * (2150 - year);
+    const date: DateTime = DateTime.fromMillis(Math.floor(julianDay - 2440587.5) * 86_400_000, { zone: 'UTC' });
+    return SPACalculator.estimateDeltaTForYear(date.year + (date.month - 0.5) / 12);
+  }
+
+  /**
+   * Estimates &Delta;T for a decimal year, using the same branches and coefficients as solarpositioning 3.0.
+   * @param year the decimal year
+   * @return &Delta;T in seconds
+   */
+  private static estimateDeltaTForYear(year: number): number {
+    let deltaT: number;
+
+    if (year < -500) {
+      const u: number = (year - 1820) / 100;
+      deltaT = SPACalculator.polynomial(u, -20, 0, 32);
+    } else if (year < 500) {
+      const u: number = year / 100;
+      deltaT = SPACalculator.polynomial(u, 10583.6, -1014.41, 33.78311, -5.952053, -0.1798452, 0.022174192, 0.0090316521);
+    } else if (year < 1600) {
+      const u: number = (year - 1000) / 100;
+      deltaT = SPACalculator.polynomial(u, 1574.2, -556.01, 71.23472, 0.319781, -0.8503463, -0.005050998, 0.0083572073);
+    } else if (year < 1700) {
+      const t: number = year - 1600;
+      deltaT = SPACalculator.polynomial(t, 120, -0.9808, -0.01532, 1 / 7129);
+    } else if (year < 1800) {
+      const t: number = year - 1700;
+      deltaT = SPACalculator.polynomial(t, 8.83, 0.1603, -0.0059285, 0.00013336, -1 / 1174000);
+    } else if (year < 1860) {
+      const t: number = year - 1800;
+      deltaT = SPACalculator.polynomial(t, 13.72, -0.332447, 0.0068612, 0.0041116, -0.00037436, 0.0000121272, -0.0000001699, 0.000000000875);
+    } else if (year < 1900) {
+      const t: number = year - 1860;
+      deltaT = SPACalculator.polynomial(t, 7.62, 0.5737, -0.251754, 0.01680668, -0.0004473624, 1 / 233174);
+    } else if (year < 1920) {
+      const t: number = year - 1900;
+      deltaT = SPACalculator.polynomial(t, -2.79, 1.494119, -0.0598939, 0.0061966, -0.000197);
+    } else if (year < 1941) {
+      const t: number = year - 1920;
+      deltaT = SPACalculator.polynomial(t, 21.20, 0.84493, -0.076100, 0.0020936);
+    } else if (year < 1961) {
+      const t: number = year - 1950;
+      deltaT = SPACalculator.polynomial(t, 29.07, 0.407, -1 / 233, 1 / 2547);
+    } else if (year < 1986) {
+      const t: number = year - 1975;
+      deltaT = SPACalculator.polynomial(t, 45.45, 1.067, -1 / 260, -1 / 718);
+    } else if (year < 2005) {
+      const t: number = year - 2000;
+      deltaT = SPACalculator.polynomial(t, 63.86, 0.3345, -0.060374, 0.0017275, 0.000651814, 0.00002373599);
+    } else if (year < 2015) {
+      const t: number = year - 2005;
+      deltaT = SPACalculator.polynomial(t, 64.69, 0.2930);
+    } else if (year < 2026.5) {
+      const t: number = year - 2015;
+      // Retain full precision; the branches join in value and slope at 2015 and 2026.5.
+      deltaT = SPACalculator.polynomial(t, 67.62, 0.2930, 0.08753166427153103, -0.020049795884351372, 0.0009758496126416308);
+    } else {
+      const t: number = year - 2026.5;
+      deltaT = SPACalculator.polynomial(t, 69.14, 0.28805287963416737, 0.0057380400318460655); // beyond 3000 this branch is extrapolated
     }
-    const u: number = (year - 1820) / 100;
-    return -20 + 32 * u * u;
+
+    return deltaT;
   }
 
   /**

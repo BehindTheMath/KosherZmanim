@@ -326,7 +326,7 @@ export class AstronomicalCalendar {
    */
   public getUTCSunrise(zenith: number): number {
     return this.getAstronomicalCalculator()
-        .getUTCSunrise(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, true);
+        .getCachedUTCSunrise(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, true);
   }
 
   /**
@@ -344,7 +344,7 @@ export class AstronomicalCalendar {
    */
   public getUTCSeaLevelSunrise(zenith: number): number {
     return this.getAstronomicalCalculator()
-        .getUTCSunrise(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, false);
+        .getCachedUTCSunrise(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, false);
   }
 
   /**
@@ -359,7 +359,7 @@ export class AstronomicalCalendar {
    */
   public getUTCSunset(zenith: number): number {
     return this.getAstronomicalCalculator()
-        .getUTCSunset(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, true);
+        .getCachedUTCSunset(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, true);
   }
 
   /**
@@ -377,7 +377,7 @@ export class AstronomicalCalendar {
    */
   public getUTCSeaLevelSunset(zenith: number): number {
     return this.getAstronomicalCalculator()
-        .getUTCSunset(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, false);
+        .getCachedUTCSunset(this.getAdjustedLocalDate(), this.getGeoLocation(), zenith, false);
   }
 
   /**
@@ -438,7 +438,7 @@ export class AstronomicalCalendar {
    */
   /*
       public getSunTransit(): DateTime | null {
-          const noon = this.getAstronomicalCalculator().getUTCNoon(this.getAdjustedLocalDate(), this.getGeoLocation());
+          const noon = this.getAstronomicalCalculator().getCachedUTCNoon(this.getAdjustedLocalDate(), this.getGeoLocation());
           return this.getInstantFromTime(noon, AstronomicalCalendar.SolarEvent.NOON);
       }
   */
@@ -461,7 +461,7 @@ export class AstronomicalCalendar {
   public getSunTransit(startOfDay: DateTime | null, endOfDay: DateTime | null): DateTime | null;
   public getSunTransit(startOfDay?: DateTime | null, endOfDay?: DateTime | null): DateTime | null {
     if (startOfDay === undefined && endOfDay === undefined) {
-      const noon = this.getAstronomicalCalculator().getUTCNoon(this.getAdjustedLocalDate(), this.getGeoLocation());
+      const noon = this.getAstronomicalCalculator().getCachedUTCNoon(this.getAdjustedLocalDate(), this.getGeoLocation());
       return this.getInstantFromTime(noon, AstronomicalCalendar.SolarEvent.NOON);
     }
 
@@ -496,7 +496,7 @@ export class AstronomicalCalendar {
    * @see com.kosherjava.zmanim.util.SunTimesCalculator#getUTCNoon(LocalDate, GeoLocation)
    */
   public getSolarMidnight(): DateTime | null {
-    const noon: number = this.getAstronomicalCalculator().getUTCMidnight(this.getAdjustedLocalDate(), this.getGeoLocation());
+    const noon: number = this.getAstronomicalCalculator().getCachedUTCMidnight(this.getAdjustedLocalDate(), this.getGeoLocation());
     return this.getInstantFromTime(noon, AstronomicalCalendar.SolarEvent.MIDNIGHT);
   }
 
@@ -548,10 +548,31 @@ export class AstronomicalCalendar {
     let date: DateTime = this.getAdjustedLocalDate();
     const localTimeHours: number = (this.getGeoLocation().getLongitude() / 15) + time;
 
+    // The calculator gives only the UTC time of day, a number from 0 to 24. It doesn't say which UTC day the event
+    // is on, so start from the calculation date and correct it.
+    //
+    // localTimeHours is that time in local mean time, which is UTC plus the longitude's hours. It can come out below 0 or
+    // above 24, which means the event is really on the day before or the day after the date. Each event has a
+    // window of local mean time that belongs to the date, and these checks move the date by a day when the event
+    // falls outside it.
+    //
+    // - Sunrise belongs to the date from 18:00 the evening before through 18:00 of the date. After 18:00 it is
+    //   really the evening before (an Arctic sunrise just after midnight, say), so go back a day. At -6:00 or
+    //   earlier the UTC time wrapped around midnight, so go forward a day. For example, just west of the date line
+    //   local mean time is about 12 hours behind UTC. A sunrise at noon local mean time is then 24:00 UTC, which
+    //   arrives as 0:00 and reads as -12:00 local mean time.
+    // - Sunset belongs from 06:00 of the date through 06:00 the next morning. Before 06:00 go forward a day. At
+    //   30:00, which is 06:00 the next morning, or later the UTC time wrapped the other way, so go back a day.
+    // - Solar midnight is the one after the date's noon, so one before 12:00 moves forward a day.
+    // - Solar noon belongs between 0:00 and 24:00. Before 0:00 go forward a day, and after 24:00 go back a day.
     if (solarEvent === AstronomicalCalendar.SolarEvent.SUNRISE && localTimeHours > 18) {
       date = date.minus({ days: 1 });
+    } else if (solarEvent === AstronomicalCalendar.SolarEvent.SUNRISE && localTimeHours <= -6) {
+      date = date.plus({ days: 1 });
     } else if (solarEvent === AstronomicalCalendar.SolarEvent.SUNSET && localTimeHours < 6) {
       date = date.plus({ days: 1 });
+    } else if (solarEvent === AstronomicalCalendar.SolarEvent.SUNSET && localTimeHours >= 30) {
+      date = date.minus({ days: 1 });
     } else if (solarEvent === AstronomicalCalendar.SolarEvent.MIDNIGHT && localTimeHours < 12) {
       date = date.plus({ days: 1 });
     } else if (solarEvent === AstronomicalCalendar.SolarEvent.NOON) {

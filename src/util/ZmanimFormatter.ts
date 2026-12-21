@@ -79,7 +79,7 @@ export class ZmanimFormatter {
   /**
    * the formatter for minutes as seconds.
    */
-  private static readonly minuteSecondNF: number = 2;
+  private readonly minuteSecondNF: number = 2;
 
   /**
    * the formatter for hours.
@@ -89,7 +89,7 @@ export class ZmanimFormatter {
   /**
    * the formatter for minutes as milliseconds.
    */
-  private static readonly milliNF: number = 3;
+  private readonly milliNF: number = 3;
 
   /**
    * The {@link DateTimeFormatter} class used by the formatter.
@@ -282,15 +282,15 @@ export class ZmanimFormatter {
     const milliseconds: number = totalMillis % 1000;
     sb += padZeros(hours, this.hourNF);
     sb += ':';
-    sb += padZeros(minutes, ZmanimFormatter.minuteSecondNF);
+    sb += padZeros(minutes, this.minuteSecondNF);
 
     if (this.useSeconds) {
       sb += ':';
-      sb += padZeros(seconds, ZmanimFormatter.minuteSecondNF);
+      sb += padZeros(seconds, this.minuteSecondNF);
     }
     if (this.useMillis) {
       sb += '.';
-      sb += padZeros(milliseconds, ZmanimFormatter.milliNF);
+      sb += padZeros(milliseconds, this.milliNF);
     }
 
     return sb;

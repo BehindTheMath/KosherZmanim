@@ -175,7 +175,8 @@ describe('Test GeoLocation', () => {
     t.plan(1);
     const geoLocation = new GeoLocation('Lakewood', 40, -74.5, 0, NY);
     t.assert.strictEqual(geoLocation.toString(), '\nLocation Name:\t\t\tLakewood\nLatitude:\t\t\t40.0\u00B0'
-        + '\nLongitude:\t\t\t-74.5\u00B0\nElevation:\t\t\t0.0 Meters\nTimezone ID:\t\t\tAmerica/New_York'
+        + '\nLongitude:\t\t\t-74.5\u00B0\nElevation:\t\t\t0.0 Meters\nHorizon Elevation At Sunrise:\t0.0 Meters'
+        + '\nHorizon Elevation At Sunset:\t0.0 Meters\nTimezone ID:\t\t\tAmerica/New_York'
         + '\nTimezone Display Name:\t\tEastern Time');
   });
 

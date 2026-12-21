@@ -38,6 +38,14 @@ import { UnsupportedError } from '../polyfills/errors.ts';
  */
 export class SunTimesCalculator extends AstronomicalCalculator {
   /**
+   * {@inheritDoc} This calculator's results depend only on the arguments and on settings whose setters clear the cache.
+   */
+  // eslint-disable-next-line class-methods-use-this
+  protected override isResultCacheable(): boolean {
+    return true;
+  }
+
+  /**
    * Default constructor of the SunTimesCalculator.
    */
   // eslint-disable-next-line @typescript-eslint/no-useless-constructor
@@ -57,7 +65,7 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @see AstronomicalCalculator#getUTCSunrise(LocalDate, GeoLocation, double, boolean)
    */
   public getUTCSunrise(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
-    const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
+    const elevation: number = adjustForElevation ? geoLocation.getSunriseElevation() : 0;
     const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
 
     return SunTimesCalculator.getTimeUTC(localDate, geoLocation, adjustedZenith, true);
@@ -67,7 +75,7 @@ export class SunTimesCalculator extends AstronomicalCalculator {
    * @see AstronomicalCalculator#getUTCSunset(LocalDate, GeoLocation, double, boolean)
    */
   public getUTCSunset(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean): number {
-    const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
+    const elevation: number = adjustForElevation ? geoLocation.getSunsetElevation() : 0;
     const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
 
     return SunTimesCalculator.getTimeUTC(localDate, geoLocation, adjustedZenith, false);

@@ -1,3 +1,53 @@
+# Unreleased
+
+This release brings KosherZmanim up to date with KosherJava v3.1.0.
+
+### Breaking changes:
+
+#### Behavior changes
+* `ZmanimCalendar.isAssurBemelacha()` now throws an `IllegalStateException` (newly added to the exported errors) when a day
+  boundary it needs can't be determined, such as in polar regions: sunset on *erev Shabbos* or *Yom Tov*, or *tzais* on
+  *Shabbos* or *Yom Tov*. It used to throw a `NullPointerException`. Results are unchanged wherever the boundaries exist.
+  Its `tzais` parameter is now typed `DateTime | null`.
+* `ZmanimCalendar.getCandleLighting()` returns `null` when candle lighting would be before *plag hamincha* GRA (very short
+  winter days).
+* `ComprehensiveZmanimCalendar` returns `null` for *zmanim* that fall outside the day on very short polar days, instead of an
+  invalid time:
+  * `getMinchaGedola30Minutes()` and `getMinchaGedolaGRAFixedLocalChatzos30Minutes()` when the result is after sunset.
+  * `getSofZmanShma3HoursBeforeChatzos()` and `getSofZmanTfila2HoursBeforeChatzos()` when the result is before sunrise.
+  * `getFixedLocalChatzosHayom()` when fixed local *chatzos* is before sunrise or after sunset, along with the half-day
+    *zmanim* based on it. Its return type is now `DateTime | null`.
+  * `getBainHashmashosYereim18Minutes()`, `getBainHashmashosYereim16Point875Minutes()` and
+    `getBainHashmashosYereim13Point5Minutes()` when the result is before *plag hamincha* GRA.
+  * `getMinchaKetanaAteretTorah()`, `getPlagHaminchaAteretTorah()`, `getMinchaKetanaAhavatShalom()` and
+    `getPlagAhavatShalom()` when the result is after sunset.
+* `ComprehensiveZmanimCalendar.getMinchaGedolaGreaterThan30()` and `getMinchaGedolaAhavatShalom()` fall back to the regular
+  *mincha gedola* when 30 minutes after *chatzos* is after sunset.
+* The `SPACalculator` was largely rewritten to match the reference implementation more closely (the full 63-term nutation
+  series, solarpositioning's ΔT estimate, and a bracketing search on days the Sun only just reaches the requested angle). Its
+  times move by up to a few hundred milliseconds, and it now reports no event on polar days where it could return an incorrect
+  time.
+
+### Features:
+* `GeoLocation` supports the elevation of the horizon at sunrise and at sunset, via a new constructor
+  `new GeoLocation(name, latitude, longitude, elevation, horizonElevationAtSunrise, horizonElevationAtSunset, zoneId)` and
+  `getHorizonElevationAtSunrise()` / `setHorizonElevationAtSunrise()`, `getHorizonElevationAtSunset()` /
+  `setHorizonElevationAtSunset()`. Sunrise and sunset use the observer's height above that horizon
+  (`getSunriseElevation()` / `getSunsetElevation()`). Both default to 0, which leaves results unchanged.
+* The calculators cache sunrise, sunset, noon and midnight results, so a day's *zmanim* no longer repeat the same astronomical
+  work. Cached results are only reused for identical inputs, so results are exactly the same as without caching. Caching is on
+  by default and can be turned off with `AstronomicalCalculator.setUseResultCache(false)`. The `SPACalculator` and
+  `MeeusCalculator` also reuse the parts of each day's calculation that are the same for every *zman*.
+
+### Bug fixes:
+* `NOAACalculator`, `MeeusCalculator`: check the Sun's position at solar midnight before reporting no event, so a *zman* the Sun
+  only just reaches is no longer missed.
+* Polar sunrises and sunsets near the date line stay on their own date.
+* `YerushalmiYomiCalculator`: a Yom Kippur or Tisha B'Av on the first day of a cycle extension is counted, so no *daf* is lost
+  (the cycle ending in 2172 used to lose Niddah 13).
+* `JewishDate`: the *molad* of Teves 3761, on December 12 of Gregorian year 0, can be calculated. Setting a Gregorian date
+  before January 1, 0001 still throws.
+
 # v0.10.0
 
 This release brings KosherZmanim up to date with newer KosherJava commits (the v3.0 modernization).

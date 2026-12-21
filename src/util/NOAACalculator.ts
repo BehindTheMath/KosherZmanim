@@ -21,6 +21,14 @@ import { IllegalArgumentException } from '../polyfills/errors.ts';
  */
 export class NOAACalculator extends AstronomicalCalculator {
   /**
+   * {@inheritDoc} This calculator's results depend only on the arguments and on settings whose setters clear the cache.
+   */
+  // eslint-disable-next-line class-methods-use-this
+  protected override isResultCacheable(): boolean {
+    return true;
+  }
+
+  /**
    * The <a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a> of January 1, 2000, known as
    * <a href="https://en.wikipedia.org/wiki/Epoch_(astronomy)#J2000">J2000.0</a>.
    */
@@ -90,7 +98,14 @@ export class NOAACalculator extends AstronomicalCalculator {
    */
   private getUTCSunRiseSet(localDate: DateTime, geoLocation: GeoLocation, zenith: number, adjustForElevation: boolean,
                            solarEvent: ValueOf<typeof NOAACalculator.SolarEvent>): number {
-    const elevation: number = adjustForElevation ? geoLocation.getElevation() : 0;
+    let elevation: number = 0;
+    if (adjustForElevation) {
+      if (solarEvent === NOAACalculator.SolarEvent.SUNRISE) {
+        elevation = geoLocation.getSunriseElevation();
+      } else {
+        elevation = geoLocation.getSunsetElevation();
+      }
+    }
     const adjustedZenith: number = this.adjustZenith(zenith, elevation, localDate);
     let riseSet: number = NOAACalculator.getSunRiseSetUTC(localDate, geoLocation.getLatitude(), -geoLocation.getLongitude(),
         adjustedZenith, solarEvent);
@@ -467,6 +482,17 @@ export class NOAACalculator extends AstronomicalCalculator {
     let equationOfTime: number = NOAACalculator.getEquationOfTime(tnoon);
     let solarDeclination: number = NOAACalculator.getSunDeclination(tnoon);
     let hourAngle: number = NOAACalculator.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent);
+    if (Number.isNaN(hourAngle)) {
+      // Using the Sun's declination at noon, the Sun never reaches this zenith today. But the declination changes
+      // during the day (by up to about 0.2° in 12 hours), so the Sun may still just reach it around midnight, when it
+      // is at its lowest. Before reporting that there is no event, try again with the declination and equation of time
+      // at that solar midnight: the one before sunrise, or the one after sunset.
+      const midnight: number = noonmin + (solarEvent === NOAACalculator.SolarEvent.SUNRISE ? -720 : 720);
+      const tmidnight: number = NOAACalculator.getJulianCenturiesFromJulianDay(julianDay + midnight / 1440.0);
+      equationOfTime = NOAACalculator.getEquationOfTime(tmidnight);
+      solarDeclination = NOAACalculator.getSunDeclination(tmidnight);
+      hourAngle = NOAACalculator.getSunHourAngle(latitude, solarDeclination, zenith, solarEvent);
+    }
 
     let delta: number = longitude - MathUtils.radiansToDegrees(hourAngle);
     let timeDiff: number = 4 * delta;

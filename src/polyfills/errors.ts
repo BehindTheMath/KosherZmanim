@@ -15,6 +15,10 @@ export class IllegalArgumentException extends BaseCustomError {
   override name = 'IllegalArgumentException';
 }
 
+export class IllegalStateException extends BaseCustomError {
+  override name = 'IllegalStateException';
+}
+
 export class UnsupportedError extends BaseCustomError {
   override name = 'UnsupportedError';
 }

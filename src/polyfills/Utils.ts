@@ -111,6 +111,176 @@ export abstract class MathUtils {
   static radiansToDegrees(radians: number): number {
     return radians * 180 / Math.PI;
   }
+
+  /**
+   * java.lang.Math.copySign: the magnitude of the first argument with the sign of the second, which, unlike a comparison,
+   * tells {@code -0.0} from {@code 0.0}.
+   * @param magnitude the value providing the magnitude
+   * @param sign the value providing the sign
+   */
+  static copySign(magnitude: number, sign: number): number {
+    const negative: boolean = sign < 0 || Object.is(sign, -0);
+    return negative ? -Math.abs(magnitude) : Math.abs(magnitude);
+  }
+
+  /**
+   * java.lang.Math.fma: {@code a * b + c} computed exactly and rounded once to the nearest double (ties to even), as a
+   * fused multiply-add does. JavaScript has no fused multiply-add, and {@code a * b + c} rounds twice, so a port of code that
+   * relies on {@code Math.fma} would differ from it in the last bit.
+   *
+   * <p>The product and the sum are first split exactly into double-double pairs (Dekker's product, Knuth's two-sum). When
+   * the two low parts add without error, the exact result is the sum of two doubles, which one addition rounds correctly.
+   * In the rare case they don't, the result is computed exactly with {@code BigInt}.
+   * @param a the first factor
+   * @param b the second factor
+   * @param c the addend
+   */
+  static fma(a: number, b: number, c: number): number {
+    if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c) || a === 0 || b === 0) {
+      // Infinities and NaN propagate as with a plain multiply-add, and a zero factor makes the product exact.
+      return a * b + c;
+    }
+    const product: number = a * b;
+    if (c === 0 && product !== 0) {
+      return product; // a single rounding, and the sign of a zero addend can't matter for a non-zero product
+    }
+    if (!Number.isFinite(product) || product === 0 || Math.abs(product) < MathUtils.FMA_MIN_EXACT
+        || Math.abs(a) > MathUtils.FMA_MAX_SPLIT || Math.abs(b) > MathUtils.FMA_MAX_SPLIT) {
+      return MathUtils.fmaExact(a, b, c); // outside the range where the exact split below is safe
+    }
+    const productError: number = MathUtils.twoProductError(a, b, product);
+    const sum: number = product + c;
+    const sumError: number = MathUtils.twoSumError(product, c, sum);
+    const low: number = sumError + productError;
+    if (MathUtils.twoSumError(sumError, productError, low) === 0) {
+      return sum + low;
+    }
+    return MathUtils.fmaExact(a, b, c);
+  }
+
+  /** 2^27 + 1, Veltkamp's splitting constant for a 53-bit significand. */
+  private static readonly SPLITTER: number = 134217729;
+
+  /** Above this the Veltkamp split can overflow. */
+  private static readonly FMA_MAX_SPLIT: number = 2 ** 996;
+
+  /** Below this the low part of a product can be subnormal and lose bits. */
+  private static readonly FMA_MIN_EXACT: number = 2 ** -969;
+
+  /**
+   * The exact rounding error of {@code a * b} (Dekker's product): {@code a * b = product + error} exactly.
+   * @param a the first factor
+   * @param b the second factor
+   * @param product {@code a * b} as rounded
+   */
+  private static twoProductError(a: number, b: number, product: number): number {
+    let t: number = MathUtils.SPLITTER * a;
+    const aHigh: number = t - (t - a);
+    const aLow: number = a - aHigh;
+    t = MathUtils.SPLITTER * b;
+    const bHigh: number = t - (t - b);
+    const bLow: number = b - bHigh;
+    return ((aHigh * bHigh - product) + aHigh * bLow + aLow * bHigh) + aLow * bLow;
+  }
+
+  /**
+   * The exact rounding error of {@code x + y} (Knuth's two-sum): {@code x + y = sum + error} exactly.
+   * @param x the first addend
+   * @param y the second addend
+   * @param sum {@code x + y} as rounded
+   */
+  private static twoSumError(x: number, y: number, sum: number): number {
+    const yVirtual: number = sum - x;
+    const xVirtual: number = sum - yVirtual;
+    return (x - xVirtual) + (y - yVirtual);
+  }
+
+  /**
+   * Splits a finite, non-zero double into an integer significand and a power-of-two exponent: {@code value = m * 2^e}.
+   * @param value the double
+   */
+  /* eslint-disable no-bitwise -- BigInt bit manipulation of IEEE 754 doubles */
+  private static decompose(value: number): [bigint, number] {
+    const view = new DataView(new ArrayBuffer(8));
+    view.setFloat64(0, value);
+    const bits: bigint = view.getBigUint64(0);
+    const negative: boolean = (bits >> 63n) === 1n;
+    const biasedExponent: number = Number((bits >> 52n) & 0x7FFn);
+    let significand: bigint = bits & 0xFFFFFFFFFFFFFn;
+    let exponent: number;
+    if (biasedExponent === 0) {
+      exponent = -1074; // subnormal
+    } else {
+      significand |= 1n << 52n;
+      exponent = biasedExponent - 1075;
+    }
+    return [negative ? -significand : significand, exponent];
+  }
+
+  /**
+   * {@code a * b + c} computed exactly with {@code BigInt} and rounded once, to the nearest double with ties to even.
+   * @param a the first factor
+   * @param b the second factor
+   * @param c the addend
+   */
+  private static fmaExact(a: number, b: number, c: number): number {
+    const [aSignificand, aExponent] = MathUtils.decompose(a);
+    const [bSignificand, bExponent] = MathUtils.decompose(b);
+    let productSignificand: bigint = aSignificand * bSignificand;
+    const productExponent: number = aExponent + bExponent;
+    let cSignificand: bigint = 0n;
+    let cExponent: number = productExponent;
+    if (c !== 0) {
+      [cSignificand, cExponent] = MathUtils.decompose(c);
+    }
+    // Bring both to the smaller exponent, so the sum is an exact integer times 2^exponent.
+    const exponent: number = Math.min(productExponent, cExponent);
+    productSignificand <<= BigInt(productExponent - exponent);
+    cSignificand <<= BigInt(cExponent - exponent);
+    const total: bigint = productSignificand + cSignificand;
+    if (total === 0n) {
+      return 0; // an exact cancellation is +0 when rounding to nearest
+    }
+    return MathUtils.roundToDouble(total, exponent);
+  }
+
+  /**
+   * Rounds {@code significand * 2^exponent} to the nearest double, ties to even.
+   * @param significand the exact integer significand
+   * @param exponent the power of two
+   */
+  private static roundToDouble(significand: bigint, exponent: number): number {
+    const negative: boolean = significand < 0n;
+    let magnitude: bigint = negative ? -significand : significand;
+    let shiftedExponent: number = exponent;
+    const bitLength: number = magnitude.toString(2).length;
+    // Keep 53 significant bits, or fewer where the result is subnormal (its last bit is worth 2^-1074).
+    const drop: number = Math.max(bitLength - 53, -1074 - shiftedExponent);
+    if (drop > 0) {
+      const dropped: bigint = BigInt(drop);
+      const remainder: bigint = magnitude & ((1n << dropped) - 1n);
+      const half: bigint = 1n << (dropped - 1n);
+      magnitude >>= dropped;
+      if (remainder > half || (remainder === half && (magnitude & 1n) === 1n)) {
+        magnitude += 1n;
+      }
+      shiftedExponent += drop;
+    }
+    // magnitude now has at most 54 bits (53, or 54 after rounding up to a power of two), so it converts exactly; the
+    // power-of-two scaling is exact unless it overflows, which gives Infinity as Java would.
+    let result: number = Number(magnitude);
+    if (shiftedExponent > 0) {
+      result *= 2 ** Math.min(shiftedExponent, 1023);
+      if (shiftedExponent > 1023) result *= 2 ** (shiftedExponent - 1023);
+    } else if (shiftedExponent < 0) {
+      // Scale in two steps so an intermediate power of two never underflows.
+      const firstStep: number = Math.max(shiftedExponent, -1022);
+      result *= 2 ** firstStep;
+      if (shiftedExponent < firstStep) result *= 2 ** (shiftedExponent - firstStep);
+    }
+    return negative ? -result : result;
+  }
+  /* eslint-enable no-bitwise */
 }
 
 /**
