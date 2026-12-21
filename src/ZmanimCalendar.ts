@@ -500,7 +500,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    *         a year where the sun does not rise, and one where it does not set, a {@code null} will be returned. See
    *         detailed explanation on top of the {@link AstronomicalCalendar} documentation.
    */
-  public getSofZmanShma(startOfDay: DateTime | null, endOfDay: DateTime | null, synchronous?: boolean): DateTime | null {
+  public getSofZmanShma(startOfDay: DateTime | null, endOfDay: DateTime | null, synchronous: boolean = false): DateTime | null {
     if (this.isUseAstronomicalChatzosForOtherZmanim() && synchronous) {
       return this.getHalfDayBasedZman(startOfDay, this.getChatzosHayom(), 3);
     }
@@ -646,7 +646,7 @@ export class ZmanimCalendar extends AstronomicalCalendar {
    *         the sun does not rise, and one where it does not set, a {@code null} will be returned. See detailed explanation
    *         on top of the {@link AstronomicalCalendar} documentation.
    */
-  public getSofZmanTfila(startOfDay: DateTime | null, endOfDay: DateTime | null, synchronous?: boolean): DateTime | null {
+  public getSofZmanTfila(startOfDay: DateTime | null, endOfDay: DateTime | null, synchronous: boolean = false): DateTime | null {
     if (this.isUseAstronomicalChatzosForOtherZmanim() && synchronous) {
       return this.getHalfDayBasedZman(startOfDay, this.getChatzosHayom(), 4);
     }
