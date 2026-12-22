@@ -1,6 +1,6 @@
 # Unreleased
 
-This release brings KosherZmanim up to date with KosherJava v3.1.0.
+This release brings KosherZmanim up to date with KosherJava v3.1.0 (KosherJava/zmanim@61587a63).
 
 ### Breaking changes:
 
@@ -59,7 +59,7 @@ This release brings KosherZmanim up to date with KosherJava v3.1.0.
 
 # v0.10.0
 
-This release brings KosherZmanim up to date with newer KosherJava commits (the v3.0 modernization).
+This release brings KosherZmanim up to date with newer KosherJava commits (the v3.0 modernization - KosherJava/zmanim@519ad42f).
 
 ### Breaking changes:
 
