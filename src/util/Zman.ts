@@ -153,7 +153,7 @@ export class Zman {
    * @see #Zman(Instant, String)
    */
   /*
-    public Zman(long duration, String label) {
+    public Zman(Duration duration, String label) {
       this.label = label;
       this.duration = duration;
     }
