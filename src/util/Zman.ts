@@ -358,9 +358,10 @@ export class Zman {
   }
 
   toString(): string {
-    // Java's StringBuilder.append() prints a missing value as "null".
+    // Java's StringBuilder.append() prints a missing value as "null". Java's Instant.toString() is ISO-8601 in UTC
+    // with a "Z" suffix, and leaves out the fraction when it is zero.
     return (`\nLabel:\t${this.label ?? 'null'}`)
-        .concat(`\nZman:\t${this.zman?.toString() ?? 'null'}`)
+        .concat(`\nZman:\t${this.zman?.toUTC().toISO({ suppressMilliseconds: true }) ?? 'null'}`)
         .concat(`\nGeoLocation:\t${this.getGeoLocation()?.toString().replace(/\n/g, '\n\t') ?? 'null'}`)
         .concat(`\nDuration:\t${this.duration ? DurationUtils.toString(this.duration) : 'null'}`)
         .concat(`\nDescription:\t${this.description ?? 'null'}`);

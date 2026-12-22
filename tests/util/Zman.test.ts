@@ -56,6 +56,14 @@ describe('Test Zman', () => {
         '\nLabel:\tx\nZman:\tnull\nGeoLocation:\tnull\nDuration:\tPT1M\nDescription:\tnull');
   });
 
+  // Java's Instant.toString() prints UTC with a "Z" suffix, and leaves out the fraction when it is zero.
+  it('toStringPrintsZmanLikeJavaInstant', (t: TestContext) => {
+    t.plan(2);
+    const zman = (millis: number): string => new Zman(DateTime.fromMillis(millis, { zone: 'America/New_York' }), 'x').toString();
+    t.assert.ok(zman(1_766_000_000_000).includes('\nZman:\t2025-12-17T19:33:20Z\n'));
+    t.assert.ok(zman(1_766_000_000_820).includes('\nZman:\t2025-12-17T19:33:20.820Z\n'));
+  });
+
   // Java wraps DATE_ORDER and DURATION_ORDER in Comparator.nullsLast() and NAME_ORDER in Comparator.nullsFirst().
   it('comparatorsHandleNullZman', (t: TestContext) => {
     t.plan(4);

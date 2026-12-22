@@ -52,6 +52,8 @@ This release brings KosherZmanim up to date with KosherJava v3.1.0.
   before January 1, 0001 still throws.
 * `Zman.toXML()` and `GeoLocation.toXML()` throw `UnsupportedError` with the message "This method is not supported.", not
   "This method is deprecated": they aren't deprecated in KosherJava, only unsupported here.
+* `Zman.toString()` prints the *zman* as KosherJava's `Instant.toString()` does: in UTC, leaving out the fraction of a second
+  when it is zero (`2025-12-17T19:33:20Z`, not `2025-12-17T19:33:20.000Z` or `2025-12-17T14:33:20.000-05:00`).
 
 # v0.10.0
 
