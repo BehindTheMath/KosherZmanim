@@ -50,6 +50,8 @@ This release brings KosherZmanim up to date with KosherJava v3.1.0.
   up use Java's scientific notation (e.g. a longitude of -0.0005 is `"-5.0E-4"`, not `"-0.0005"`), and -0 is `"-0.0"`.
 * `JewishDate`: the *molad* of Teves 3761, on December 12 of Gregorian year 0, can be calculated. Setting a Gregorian date
   before January 1, 0001 still throws.
+* `Zman.toXML()` and `GeoLocation.toXML()` throw `UnsupportedError` with the message "This method is not supported.", not
+  "This method is deprecated": they aren't deprecated in KosherJava, only unsupported here.
 
 # v0.10.0
 

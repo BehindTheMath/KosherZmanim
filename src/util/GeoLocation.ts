@@ -633,7 +633,7 @@ export class GeoLocation {
    */
   // eslint-disable-next-line class-methods-use-this
   public toXML(): void {
-    throw new UnsupportedError('This method is deprecated');
+    throw new UnsupportedError('This method is not supported.');
   }
 
   /**

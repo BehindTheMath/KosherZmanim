@@ -1,5 +1,5 @@
 // Ported from KosherJava util/SerializationRegressionTest.java
-// KosherZmanim intentionally does not implement XML serialization (Zman.toXML is deprecated and throws
+// KosherZmanim intentionally does not implement XML serialization (Zman.toXML is unsupported and throws
 // UnsupportedError, see CLAUDE.md), so the XML-output assertions are replaced by asserting that documented contract.
 // The sub-second precision test is ported directly.
 import { describe, it, type TestContext } from 'node:test';
