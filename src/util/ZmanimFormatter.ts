@@ -177,18 +177,16 @@ export class ZmanimFormatter {
   constructor(zoneId: string);
   constructor(timeFormat: number, dateTimeFormatter: string, zoneId: string);
   constructor(timeFormatOrTimeZone: number | string, dateTimeFormatter?: string, zoneId?: string) {
-    let format: number;
-    if (dateTimeFormatter) {
-      format = timeFormatOrTimeZone as number;
+    // Pick the overload by the first argument's type: a falsy dateTimeFormatter (e.g. '') is still the 3-arg form.
+    if (typeof timeFormatOrTimeZone === 'number') {
+      this.setZoneId(zoneId!);
+      this.setTimeFormat(timeFormatOrTimeZone);
+      this.setDateTimeFormatter(dateTimeFormatter!);
     } else {
-      format = ZmanimFormatter.SEXAGESIMAL_SECONDS_FORMAT;
-      dateTimeFormatter = 'h:mm:ss';
-      zoneId = timeFormatOrTimeZone as string;
+      this.setZoneId(timeFormatOrTimeZone);
+      this.setTimeFormat(ZmanimFormatter.SEXAGESIMAL_SECONDS_FORMAT);
+      this.setDateTimeFormatter('h:mm:ss');
     }
-
-    this.setZoneId(zoneId!);
-    this.setTimeFormat(format);
-    this.setDateTimeFormatter(dateTimeFormatter);
   }
 
   /**

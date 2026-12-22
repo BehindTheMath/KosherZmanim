@@ -54,6 +54,8 @@ This release brings KosherZmanim up to date with KosherJava v3.1.0.
   "This method is deprecated": they aren't deprecated in KosherJava, only unsupported here.
 * `Zman.toString()` prints the *zman* as KosherJava's `Instant.toString()` does: in UTC, leaving out the fraction of a second
   when it is zero (`2025-12-17T19:33:20Z`, not `2025-12-17T19:33:20.000Z` or `2025-12-17T14:33:20.000-05:00`).
+* `new ZmanimFormatter(timeFormat, dateTimeFormatter, zoneId)` with an empty `dateTimeFormatter` is no longer mistaken for
+  `new ZmanimFormatter(zoneId)`, which ignored `timeFormat` and `zoneId`.
 
 # v0.10.0
 

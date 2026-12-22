@@ -32,6 +32,15 @@ describe('Test ZmanimFormatter', () => {
     t.assert.strictEqual(formatter.format(Duration.fromMillis(-5403531)), '-1:30:03');
   });
 
+  // The overload is chosen by the first argument's type, so an empty pattern still selects the three-argument form.
+  it('threeArgConstructorKeepsEmptyPattern', (t: TestContext) => {
+    t.plan(3);
+    const formatter = new ZmanimFormatter(ZmanimFormatter.XSD_DURATION_FORMAT, '', 'America/New_York');
+    t.assert.strictEqual(formatter.getZoneId(), 'America/New_York');
+    t.assert.strictEqual(formatter.getDateTimeFormatter(), '');
+    t.assert.strictEqual(formatter.format(Duration.fromMillis(5_400_000)), 'PT1H30M');
+  });
+
   // Java's "XXX" offset pattern renders a zero offset as "Z" rather than "+00:00".
   it('toJsonRendersZeroOffsetAsZ', (t: TestContext) => {
     t.plan(2);
