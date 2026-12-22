@@ -4,6 +4,10 @@ This release brings KosherZmanim up to date with newer KosherJava commits (the v
 
 ### Breaking changes:
 
+#### Build changes
+* The browser bundle (`dist/kosher-zmanim.iife.min.js`) now targets ES2020 instead of ES2017, because the code uses `BigInt`
+  literals. It no longer loads in browsers without ES2020 support (roughly, before Chrome 80, Firefox 74 or Safari 14).
+
 #### Removed:
 * The deprecated `GeoLocationUtils` class has been removed.
 * The `Time` class has been removed. Durations are now Luxon `Duration`s.

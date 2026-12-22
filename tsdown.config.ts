@@ -24,7 +24,7 @@ export default defineConfig([
     deps: { alwaysBundle: ['luxon'] },
     minify: true,
     sourcemap: true,
-    target: 'es2017',
+    target: 'es2020',
     // Emit `kosher-zmanim.iife.min.js` instead of tsdown's default `.min.umd.js`.
     outputOptions: { entryFileNames: '[name].js' },
   },
