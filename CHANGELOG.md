@@ -1,4 +1,4 @@
-# Unreleased
+# v0.10.1
 
 This release brings KosherZmanim up to date with KosherJava v3.1.0 (KosherJava/zmanim@61587a63).
 
